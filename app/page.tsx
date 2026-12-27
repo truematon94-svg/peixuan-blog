@@ -122,28 +122,6 @@ export default async function Home() {
               )) : <div className="card" data-i18n="home.noPosts">还没有文章。</div>}
             </div>
           </section>
-
-          <section className="card reveal">
-            <div className="section-head">
-              <h2 data-i18n="home.news">个人新闻</h2>
-              <span className="en">News</span>
-            </div>
-            <div className="news-list">
-              {news.length ? news.map((n) => (
-                <a className="news-item" key={n.id} href={n.link || undefined} target={n.link ? '_blank' : undefined} rel={n.link ? 'noopener' : undefined}>
-                  <div className="news-thumb">{n.tag ? n.tag.slice(0, 1) : '新'}</div>
-                  <div className="news-info">
-                    <div className="news-title">{n.title}</div>
-                    <div className="news-meta">
-                      {n.tag ? <span className="news-tag">{n.tag}</span> : null}
-                      {n.date ? <span className="news-date">{n.date}</span> : null}
-                    </div>
-                    {n.descr ? <div className="news-desc">{n.descr}</div> : null}
-                  </div>
-                </a>
-              )) : <div className="card" data-i18n="home.noNews">还没有新闻，等有好消息第一时间更新 ^^</div>}
-            </div>
-          </section>
         </main>
 
         {/* 右栏 */}
@@ -180,6 +158,26 @@ export default async function Home() {
                       ))}
                     </div>
                   </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="card reveal">
+            <div className="card-title"><span data-i18n="home.news">个人新闻</span></div>
+            {news.length === 0 ? (
+              <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有新闻，等有好消息第一时间更新 ^^</div>
+            ) : (
+              <div className="home-news">
+                {news.map((n) => (
+                  <a className="home-news-row" key={n.id} href={n.link || undefined} target={n.link ? '_blank' : undefined} rel={n.link ? 'noopener' : undefined}>
+                    <span className="home-news-date">{n.date}</span>
+                    <span className="home-news-dot"></span>
+                    <span className="home-news-text">
+                      {n.tag ? <span className="home-news-tag">{n.tag}</span> : null}
+                      {n.title}
+                    </span>
+                  </a>
                 ))}
               </div>
             )}
