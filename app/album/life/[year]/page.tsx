@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { getAlbumPosts } from '@/lib/data';
 import type { AlbumPost } from '@/lib/data';
 
@@ -25,7 +26,7 @@ export default async function LifeYear({ params }: { params: Promise<{ year: str
 
   return (
     <div className="page">
-      <div className="page-inner">
+      <div className="page-inner album-year-page">
         <div className="page-head">
           <Link className="back-link" href="/album">← 返回相册</Link>
         </div>
@@ -39,8 +40,8 @@ export default async function LifeYear({ params }: { params: Promise<{ year: str
           <div className="card album-empty">这一年还空着，作者睡醒就来更新啦 ^^</div>
         ) : (
           <div className="album-card-grid">
-            {sorted.map((p: AlbumPost) => (
-              <Link className="album-card" key={p.id} href={`/album/${p.id}`}>
+            {sorted.map((p: AlbumPost, idx: number) => (
+              <Link className="album-card album-card-enter" style={{ '--d': idx } as CSSProperties} key={p.id} href={`/album/${p.id}`}>
                 {p.photos[0] ? (
                   <div className="album-card-cover">
                     <img src={p.photos[0].image} alt={p.caption || '相册'} loading="lazy" decoding="async" />
