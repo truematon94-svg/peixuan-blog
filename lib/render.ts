@@ -1,0 +1,89 @@
+// 1:1 还原 Django models.py 的 render_html 逻辑
+// 支持：## 标题、> 引用、[[img:文件名]] 配图、$$...$$ / $...$ 公式、URL 自动链接
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const urlRe = /(https?:\/\/[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+)/;
+
+function autolink(text: string): string {
+  const escaped = escapeHtml(text);
+  return escaped.replace(
+    urlRe,
+    '<a href="$1" target="_blank" rel="noopener">$1</a>'
+  );
+}
+
+export function renderHtml(rawText: string): string {
+  const out: string[] = [];
+  const blocks = rawText.split('\n\n');
+  for (const rawBlock of blocks) {
+    const block = rawBlock.trim();
+    if (!block) continue;
+
+    // 配图标记 [[img:xxx]]
+    if (block.startsWith('[[') && block.endsWith(']]')) {
+      const name = block.slice(2, -2).trim();
+      if (name.startsWith('img:')) {
+        const src = name.slice(4).trim();
+        out.push(
+          '<figure><img src="/static/blogs/img/' + escapeHtml(src) + '" alt="配图"/></figure>'
+        );
+      }
+      continue;
+    }
+
+    // 独立的块级公式：整块以 $$ 开头并以 $$ 结尾
+    // 用 <div class="math-block"> 包裹，避免 $$ 跨 <p> 边界导致 MathJax 无法配对
+    if (block.startsWith('$$') && block.endsWith('$$')) {
+      out.push('<div class="math-block">' + block + '</div>');
+      continue;
+    }
+
+    const lines = block.split('\n');
+    // 引用块
+    if (lines.every((l) => l.trimStart().startsWith('> '))) {
+      const content = lines
+        .map((l) => autolink(l.trimStart().slice(2)))
+        .join('<br>');
+      out.push('<blockquote>' + content + '</blockquote>');
+      continue;
+    }
+    // 标题
+    if (lines.every((l) => l.trimStart().startsWith('## '))) {
+      for (const line of lines) {
+        const heading = line.trimStart().slice(3).trim();
+        out.push('<h2>' + escapeHtml(heading) + '</h2>');
+      }
+    } else {
+      const content = autolink(block).replace(/\n/g, '<br>');
+      out.push('<p>' + content + '</p>');
+    }
+  }
+  return out.join('');
+}
+
+// 阅读时长（每分钟约 400 字）
+export function readingTime(text: string): number {
+  return Math.max(1, Math.ceil(text.length / 400));
+}
+
+// 日期格式化（对应 Django date:"Y 年 n 月 j 日"）
+export function formatDateCn(iso: string): string {
+  const d = new Date(iso.replace(' ', 'T') + 'Z');
+  return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+}
+
+// 日期格式化（对应 Django date:"Y.m.d"）
+export function formatDateDot(iso: string): string {
+  const d = new Date(iso.replace(' ', 'T') + 'Z');
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '.' + m + '.' + day;
+}

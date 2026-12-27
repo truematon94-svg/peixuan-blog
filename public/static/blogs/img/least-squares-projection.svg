@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" font-family="Inter, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14141d"/>
+      <stop offset="1" stop-color="#0f0f15"/>
+    </linearGradient>
+    <linearGradient id="colspace" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c5cfc"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="720" height="400" rx="14" fill="url(#bg)"/>
+  <rect x="0" y="0" width="720" height="400" rx="14" fill="none" stroke="#22222e" stroke-width="1"/>
+
+  <!-- 列空间 C(A)：过原点的一条直线，方向 (3,-2) -->
+  <line x1="-30" y1="410" x2="690" y2="-70" stroke="url(#colspace)" stroke-width="3" filter="url(#glow)"/>
+  <text x="660" y="60" font-size="15" fill="#a78bfa" text-anchor="end" font-weight="600">列空间 C(A)</text>
+
+  <!-- 原点 O -->
+  <circle cx="150" cy="290" r="4.5" fill="#e5e7eb"/>
+  <text x="150" y="318" font-size="14" fill="#8b8ba0" text-anchor="middle">O</text>
+
+  <!-- 目标向量 b：O -> B -->
+  <line x1="150" y1="290" x2="520" y2="80" stroke="#f472b6" stroke-width="2.4" filter="url(#glow)"/>
+  <circle cx="520" cy="80" r="6" fill="#f472b6" filter="url(#glow)"/>
+  <text x="536" y="86" font-size="17" fill="#f472b6" font-weight="600">b</text>
+
+  <!-- 投影向量 p：O -> P(垂足) -->
+  <line x1="150" y1="290" x2="503" y2="55" stroke="#a78bfa" stroke-width="3" filter="url(#glow)"/>
+  <circle cx="503" cy="55" r="6" fill="#a78bfa" filter="url(#glow)"/>
+  <text x="496" y="42" font-size="17" fill="#a78bfa" font-weight="600">p = A x̂</text>
+
+  <!-- 误差向量 e = b - p：P -> B，垂直于直线（虚线） -->
+  <line x1="503" y1="55" x2="520" y2="80" stroke="#63e0c0" stroke-width="2.6" stroke-dasharray="6 5" filter="url(#glow)"/>
+  <text x="528" y="56" font-size="16" fill="#63e0c0" font-weight="600">e = b − p</text>
+
+  <!-- 底部说明 -->
+  <g font-size="13" fill="#63636f" text-anchor="middle">
+    <text x="360" y="368">误差向量 e = b − p 与列空间 C(A) 垂直时，‖e‖ 最短</text>
+    <text x="360" y="386">AᵀA x̂ = Aᵀb</text>
+  </g>
+</svg>
