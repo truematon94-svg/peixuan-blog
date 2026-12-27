@@ -615,13 +615,31 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .album-card-meta { margin-top: 8px; font-size: .76rem; color: var(--ink-3); display: flex; gap: 12px; }
 .album-meta-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); margin-right: 10px; }
 
-/* ---- 相册年份入口（生活分类按年份分层） ---- */
-.album-year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.album-year-card { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .2s, box-shadow .2s; }
-.album-year-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-.album-year-cover { position: relative; aspect-ratio: 4/3; background: var(--bg-2); display: flex; align-items: center; justify-content: center; }
-.album-year-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.album-year-label { position: absolute; left: 12px; bottom: 12px; font-size: 1.6rem; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); letter-spacing: 1px; }
+/* ---- 相册年份入口（生活分类按年份分层，相框叠放） ---- */
+.album-year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.album-year-card { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s; }
+.album-year-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.album-year-stack { position: relative; aspect-ratio: 4/3; background: var(--bg-2); }
+.album-year-stack-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .85rem; }
+.album-year-stack-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  border-radius: 8px; background: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,.18);
+  transition: transform .45s cubic-bezier(.22,.61,.36,1);
+}
+/* 叠放：第 2、3 张错位偏移 + 轻微旋转，像一叠相片 */
+.album-year-stack-img:nth-child(1) { transform: rotate(-4deg) translate(-5%, -3%); z-index: 3; }
+.album-year-stack-img:nth-child(2) { transform: rotate(3deg) translate(5%, -2%); z-index: 2; }
+.album-year-stack-img:nth-child(3) { transform: rotate(-1deg) translate(2%, 4%); z-index: 1; }
+/* 悬停时叠放的相片轻轻展开 */
+.album-year-card:hover .album-year-stack-img:nth-child(1) { transform: rotate(-7deg) translate(-10%, -6%); }
+.album-year-card:hover .album-year-stack-img:nth-child(2) { transform: rotate(6deg) translate(10%, -4%); }
+.album-year-card:hover .album-year-stack-img:nth-child(3) { transform: rotate(-3deg) translate(4%, 8%); }
+.album-year-label {
+  position: absolute; left: 12px; bottom: 12px; z-index: 4;
+  font-size: 1.6rem; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 6px rgba(0,0,0,.65); letter-spacing: 1px;
+}
 .album-year-count { padding: 10px 14px; font-size: .8rem; color: var(--ink-2); }
 
 /* ---- 相册详情页 ---- */
