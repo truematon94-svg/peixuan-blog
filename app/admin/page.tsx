@@ -272,7 +272,7 @@ function TagManager({ items, onReload, flash }: { items: Tag[]; onReload: () => 
 
 /* ---------- 照片 ---------- */
 function PhotoManager({ items, onReload, flash }: { items: Photo[]; onReload: () => void; flash: (m: string) => void }) {
-  const empty = { title: '', image: '', caption: '', location: '', date_taken: '' };
+  const empty = { title: '', image: '', caption: '', location: '', date_taken: '', category: '' };
   const [form, setForm] = useState(empty);
   const [editId, setEditId] = useState<number | null>(null);
 
@@ -293,6 +293,7 @@ function PhotoManager({ items, onReload, flash }: { items: Photo[]; onReload: ()
         <input placeholder="标题" value={form.title} onChange={(e) => set('title', e.target.value)} />
         <input placeholder="图片地址（必填，如 /static/... 或 https://...）" value={form.image} onChange={(e) => set('image', e.target.value)} />
         <input placeholder="文案/说明" value={form.caption} onChange={(e) => set('caption', e.target.value)} />
+        <input placeholder="分组（如 山野 / 深圳 / 旅行，留空归入未分组）" value={form.category} onChange={(e) => set('category', e.target.value)} />
         <input placeholder="地点" value={form.location} onChange={(e) => set('location', e.target.value)} />
         <input placeholder="拍摄时间（如 2026）" value={form.date_taken} onChange={(e) => set('date_taken', e.target.value)} />
       </div>
@@ -307,10 +308,10 @@ function PhotoManager({ items, onReload, flash }: { items: Photo[]; onReload: ()
             {p.image ? <img className="admin-thumb" src={p.image} alt={p.title} /> : null}
             <div className="admin-row-main">
               <strong>{p.title || p.caption || '（无标题）'}</strong>
-              <span className="admin-row-sub">{p.location}{p.date_taken ? ' · ' + p.date_taken : ''}</span>
+              <span className="admin-row-sub">{p.category ? p.category + ' · ' : ''}{p.location}{p.date_taken ? ' · ' + p.date_taken : ''}</span>
             </div>
             <div className="admin-row-btns">
-              <button className="btn-ghost" onClick={() => { setEditId(p.id); setForm({ title: p.title, image: p.image, caption: p.caption, location: p.location, date_taken: p.date_taken }); }}>编辑</button>
+              <button className="btn-ghost" onClick={() => { setEditId(p.id); setForm({ title: p.title, image: p.image, caption: p.caption, location: p.location, date_taken: p.date_taken, category: p.category || '' }); }}>编辑</button>
               <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这张照片？')) { await deletePhoto(p.id); flash('已删除'); onReload(); } }}>删除</button>
             </div>
           </div>

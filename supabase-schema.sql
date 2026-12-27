@@ -39,6 +39,7 @@ create table if not exists photos (
   caption text not null default '',
   location text not null default '',
   date_taken text not null default '',
+  category text not null default '',
   "order" int not null default 0
 );
 
@@ -355,10 +356,10 @@ insert into posts (id,title,text,date_added,category_id,is_featured,cover) value
 insert into educations (id,school,college,major,degree,start_date,end_date,description,"order") values (8,'深圳大学','经济学院','金融学（创新班）','本科 · 经济学学士','2025.09','2029.06','',10) on conflict (id) do nothing;
 insert into educations (id,school,college,major,degree,start_date,end_date,description,"order") values (9,'深圳大学','数学科学学院','数学与应用数学','辅修 · 双学位','2026.09','2029.06','',9) on conflict (id) do nothing;
 -- 照片
-insert into photos (id,title,image,caption,location,date_taken,"order") values (1,'清晨雾山','/static/blogs/img/photos/p1.jpg','清晨的雾山','山野','2026',4) on conflict (id) do nothing;
-insert into photos (id,title,image,caption,location,date_taken,"order") values (2,'云雾缭绕','/static/blogs/img/photos/p2.jpg','云与雾覆盖的山峰','山野','2026',3) on conflict (id) do nothing;
-insert into photos (id,title,image,caption,location,date_taken,"order") values (3,'林间晨雾','/static/blogs/img/photos/p3.jpg','森林里的晨雾','森林','2026',2) on conflict (id) do nothing;
-insert into photos (id,title,image,caption,location,date_taken,"order") values (4,'林雾幽径','/static/blogs/img/photos/p4.jpg','深圳的雾林','森林','2026',1) on conflict (id) do nothing;
+insert into photos (id,title,image,caption,location,date_taken,category,"order") values (1,'清晨雾山','/static/blogs/img/photos/p1.jpg','清晨的雾山','山野','2026','山野',4) on conflict (id) do nothing;
+insert into photos (id,title,image,caption,location,date_taken,category,"order") values (2,'云雾缭绕','/static/blogs/img/photos/p2.jpg','云与雾覆盖的山峰','山野','2026','山野',3) on conflict (id) do nothing;
+insert into photos (id,title,image,caption,location,date_taken,category,"order") values (3,'林间晨雾','/static/blogs/img/photos/p3.jpg','森林里的晨雾','森林','2026','山野',2) on conflict (id) do nothing;
+insert into photos (id,title,image,caption,location,date_taken,category,"order") values (4,'林雾幽径','/static/blogs/img/photos/p4.jpg','深圳的雾林','森林','2026','山野',1) on conflict (id) do nothing;
 
 -- 论文与研究
 insert into papers (title,tag,period,abstract,link,"order") values ('市场感知与多股票关联的机器学习选股研究','个人项目','2026.11 至今','在沪深 300 日频面板上统一信息集，比较 OLS、Ridge、LightGBM、XGBoost、MLP、Transformer 与 MASTER 八类模型，并以冻结锁箱检验真实可交易收益。','https://github.com/truematon94-svg/a-share-ml-return-prediction',10) on conflict (id) do nothing;
@@ -393,3 +394,12 @@ GPA 4.17 / 4.50，专业排名第一；拿过 2026 美国大学生数学建模�
 -- 可以直接复制上面「6. 论文与研究」「7. 标签」的 create table 语句，
 -- 以及 create policy 里的 public_read_papers / public_read_tags / auth_all_educations /
 -- auth_all_photos / auth_all_papers / auth_all_tags 这 6 条策略运行即可。
+
+-- ===== 兼容已建库的情况：photos 表补 category（相册分组）字段 =====
+-- 如果 photos 表之前已建好（没有 category 字段），运行下面这行：
+-- alter table photos add column if not exists category text not null default '';
+--
+-- ===== 兼容已建库的情况：首页介绍 site_profile 表 =====
+-- 如果之前已经建过库，需要单独跑上面「8. 首页介绍」的 create table 语句，
+-- 以及 create policy 里的 public_read_site_profile / auth_all_site_profile 两条策略，
+-- 和末尾 site_profile 的种子数据（insert ... on conflict do update）。

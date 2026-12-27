@@ -31,6 +31,7 @@ export type Photo = {
   caption: string;
   location: string;
   date_taken: string;
+  category: string;
   order: number;
 };
 export type Message = {
@@ -290,6 +291,7 @@ export async function upsertPhoto(p: Partial<Photo> & { id?: number }): Promise<
     caption: p.caption || '',
     location: p.location || '',
     date_taken: p.date_taken || '',
+    category: p.category || '',
     order: p.order ?? 0,
   };
   if (p.id) {

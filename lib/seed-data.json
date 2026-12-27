@@ -96,7 +96,8 @@
       "caption": "清晨的雾山",
       "location": "山野",
       "date_taken": "2026",
-      "order": 4
+      "order": 4,
+      "category": "山野"
     },
     {
       "id": 2,
@@ -105,7 +106,8 @@
       "caption": "云与雾覆盖的山峰",
       "location": "山野",
       "date_taken": "2026",
-      "order": 3
+      "order": 3,
+      "category": "山野"
     },
     {
       "id": 3,
@@ -114,7 +116,8 @@
       "caption": "森林里的晨雾",
       "location": "森林",
       "date_taken": "2026",
-      "order": 2
+      "order": 2,
+      "category": "山野"
     },
     {
       "id": 4,
@@ -123,7 +126,8 @@
       "caption": "深圳的雾林",
       "location": "森林",
       "date_taken": "2026",
-      "order": 1
+      "order": 1,
+      "category": "山野"
     }
   ]
 }
