@@ -692,6 +692,56 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 }
 @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 
+/* ---- 移动端导航折叠 ---- */
+.nav-burger {
+    display: none; flex-direction: column; justify-content: center; gap: 5px;
+    width: 42px; height: 42px; padding: 0; border: none; border-radius: 10px;
+    background: rgba(16, 20, 36, .72); cursor: pointer; align-items: center;
+    border: 1px solid rgba(255,255,255,.10);
+}
+.nav-burger .bar {
+    display: block; width: 20px; height: 2px; background: #fff; border-radius: 2px;
+    transition: transform .25s ease, opacity .2s ease;
+}
+[data-theme="light"] .nav-burger { background: rgba(255,255,255,.6); border-color: rgba(255,255,255,.75); }
+[data-theme="light"] .nav-burger .bar { background: #22364a; }
+.nav-burger .bar.open:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-burger .bar.open:nth-child(2) { opacity: 0; }
+.nav-burger .bar.open:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.nav-mobile-menu {
+    display: none; flex-direction: column; gap: 4px;
+    margin: 12px 20px 0; padding: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow-hover);
+    position: absolute; left: 0; right: 0; z-index: 40;
+}
+.nav-mobile-menu a {
+    display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+    border-radius: 10px; color: var(--ink); font-size: .95rem; font-weight: 500;
+}
+.nav-mobile-menu a .ic { width: 18px; height: 18px; }
+.nav-mobile-menu a:hover { background: var(--accent-soft); }
+.nav-mobile-menu a.active { color: var(--accent); font-weight: 600; }
+.nav-mobile-menu .nav-mobile-actions { display: flex; gap: 10px; margin-top: 8px; padding: 0 6px; }
+.nav-mobile-menu .nav-mobile-actions .nav-en,
+.nav-mobile-menu .nav-mobile-actions .nav-dark {
+    flex: 1; text-align: center; padding: 9px 0;
+}
+
+@media (max-width: 720px) {
+    .nav-desktop { display: none !important; }
+    .nav-burger { display: flex; }
+    .nav-mobile-menu { display: flex; }
+    .navbar-inner { padding: 0 20px; }
+}
+
+/* ---- 图表自适应 ---- */
+.donut-wrap, .heatmap-wrap { width: 100%; }
+.donut-svg { width: 150px; height: 150px; max-width: 100%; }
+.heatmap-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.heatmap-svg { min-width: 320px; }
+
 /* ---- 正文发光粒子跟随（鼠标跟踪） ---- */
 .cursor-particles {
     position: fixed; inset: 0; z-index: 30;

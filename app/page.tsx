@@ -147,7 +147,7 @@ export default async function Home() {
             <div className="photo-mini">
               {photos.length ? photos.map((ph) => (
                 <Link key={ph.id} href="/album">
-                  <img src={ph.image} alt={ph.title} />
+                  <img src={ph.image} alt={ph.title} loading="lazy" decoding="async" />
                   <span className="cap">{ph.caption || ph.title}</span>
                 </Link>
               )) : <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有照片。</div>}

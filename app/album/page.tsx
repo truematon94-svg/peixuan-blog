@@ -14,7 +14,7 @@ export default async function Album() {
         <div className="photo-grid">
           {photos.length ? photos.map((ph) => (
             <div className="photo-item" key={ph.id}>
-              <img src={ph.image} alt={ph.title} />
+              <img src={ph.image} alt={ph.title} loading="lazy" decoding="async" />
               <div className="cap">
                 <div>{ph.caption || ph.title}</div>
                 {ph.location ? <div className="loc">{ph.location}{ph.date_taken ? ' · ' + ph.date_taken : ''}</div> : null}
