@@ -622,15 +622,15 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .album-year-cover { position: relative; aspect-ratio: 4/3; overflow: hidden; }
 .album-year-noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .85rem; background: var(--bg-2); }
 
-/* 纯图片叠放容器：三张照片直接错位叠加，无底板无白框 */
+/* 白边照片叠放容器：三张图直接错位叠加，每张带白色相框边，无灰白底板 */
 .album-year-polaroids { position: absolute; inset: 0; }
 .album-year-pola {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  overflow: hidden; border-radius: 8px;
+  background: #fff; padding: 7px 7px 20px; border-radius: 4px;
   box-shadow: 0 4px 14px rgba(0,0,0,.22);
   transition: transform .4s cubic-bezier(.22,.61,.36,1);
 }
-.album-year-pola img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album-year-pola img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 2px; }
 /* 三张照片统一朝一边斜：最上最正，越往下越往右下歪，像一摞随手摆放的相片 */
 .album-year-pola[data-i="0"] { transform: rotate(-2deg) translate(-4%, -7%); z-index: 1; }
 .album-year-pola[data-i="1"] { transform: rotate(3deg) translate(4%, -3%); z-index: 2; }
