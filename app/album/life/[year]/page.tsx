@@ -36,7 +36,7 @@ export default async function LifeYear({ params }: { params: Promise<{ year: str
         </div>
 
         {sorted.length === 0 ? (
-          <div className="card album-empty">这一年还没有动态。</div>
+          <div className="card album-empty">这一年还空着，作者睡醒就来更新啦 ^^</div>
         ) : (
           <div className="album-card-grid">
             {sorted.map((p: AlbumPost) => (

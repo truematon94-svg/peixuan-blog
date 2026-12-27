@@ -46,7 +46,7 @@ export default async function Album() {
         </div>
 
         {categories.length === 0 && posts.length === 0 ? (
-          <div className="card" data-i18n="album.noPhotos">还没有照片。</div>
+          <div className="card" data-i18n="album.noPhotos">作者还没更新呢，睡一觉起来就发啦 ^^</div>
         ) : (
           <div className="album-cats">
             {categories.map((c) => {
@@ -63,7 +63,7 @@ export default async function Album() {
                     /* 生活分类：按年份分层，显示年份入口 */
                     <YearEntries posts={matched} />
                   ) : matched.length === 0 ? (
-                    <div className="card album-empty">该分类下还没有动态。</div>
+                    <div className="card album-empty">这个分类还空着，作者睡醒就来填啦 ^^</div>
                   ) : (
                     <div className="album-card-grid">
                       {matched.map((p) => <PostCard key={p.id} p={p} />)}
@@ -106,7 +106,7 @@ function YearEntries({ posts }: { posts: AlbumPost[] }) {
   const years = Array.from(yearMap.entries()).sort((a, b) => Number(b[0]) - Number(a[0]));
 
   if (years.length === 0 && uncounted.length === 0) {
-    return <div className="card album-empty">该分类下还没有动态。</div>;
+    return <div className="card album-empty">这个分类还空着，作者睡醒就来填啦 ^^</div>;
   }
 
   return (

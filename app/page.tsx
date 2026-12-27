@@ -129,7 +129,7 @@ export default async function Home() {
           <div className="card reveal">
             <div className="card-title"><span data-i18n="home.photos">最新影像</span> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
             {albumCats.length === 0 ? (
-              <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有照片。</div>
+              <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>作者还没更新呢，睡一觉起来就发啦 ^^</div>
             ) : (
               <div className="home-album">
                 {albumCats.map((c: any) => (
@@ -140,14 +140,14 @@ export default async function Home() {
                     </div>
                     <div className="home-album-cards">
                       {c.cards.length === 0 ? (
-                        <div style={{ fontSize: '.8rem', color: 'var(--ink-3)' }}>暂无</div>
-                      ) : c.cards.slice(0, 2).map((card: any) => (
+                        <div style={{ fontSize: '.8rem', color: 'var(--ink-3)' }}>还没更新呢，睡一觉起来作者就发啦 ^^</div>
+                      ) : c.cards.slice(0, 3).map((card: any) => (
                         <Link className="home-album-card" key={card.id} href={`/album/${card.id}`}>
                           <div className="home-album-card-cover">
                             <img src={card.cover} alt={card.caption} loading="lazy" decoding="async" />
                             {card.count > 1 ? <span className="album-card-badge">{card.count} 张</span> : null}
                           </div>
-                          <div className="home-album-card-text">{card.caption}</div>
+                          {card.caption ? <div className="home-album-card-text">{card.caption}</div> : null}
                         </Link>
                       ))}
                     </div>
