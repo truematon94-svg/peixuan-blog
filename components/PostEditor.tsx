@@ -6,6 +6,62 @@ import { uploadImage } from '@/lib/storage';
 
 type Cat = { id: number; name: string };
 
+// 语法帮助内容（与 render.ts 实际支持一一对应）
+const SYNTAX_GROUPS: { title: string; items: { syntax: string; desc: string }[] }[] = [
+  {
+    title: '标题',
+    items: [
+      { syntax: '## 二级标题', desc: '## 开头' },
+      { syntax: '### 三级标题', desc: '### 开头' },
+      { syntax: '#### 四级标题', desc: '#### 开头' },
+    ],
+  },
+  {
+    title: '文字样式',
+    items: [
+      { syntax: '**加粗**', desc: '两个星号包裹' },
+      { syntax: '*斜体*', desc: '一个星号包裹' },
+      { syntax: '`行内代码`', desc: '反引号包裹' },
+    ],
+  },
+  {
+    title: '列表',
+    items: [
+      { syntax: '- 项目一', desc: '减号开头，逐行写' },
+      { syntax: '1. 第一步', desc: '数字+点开头' },
+    ],
+  },
+  {
+    title: '引用',
+    items: [{ syntax: '> 引用内容', desc: '大于号开头，多行可连写' }],
+  },
+  {
+    title: '图片',
+    items: [
+      { syntax: '![描述](图片地址)', desc: '单独成段即为大图' },
+      { syntax: '[[img:文件名]]', desc: '旧版配图写法（兼容）' },
+    ],
+  },
+  {
+    title: '公式',
+    items: [
+      { syntax: '$$ E=mc^2 $$', desc: '整块独立公式' },
+      { syntax: '$x^2$', desc: '行内公式' },
+    ],
+  },
+  {
+    title: '代码块',
+    items: [{ syntax: '```\n代码\n```', desc: '三个反引号包裹' }],
+  },
+  {
+    title: '其它',
+    items: [
+      { syntax: '---', desc: '分隔线（单独成段）' },
+      { syntax: 'https://...', desc: '网址自动变成链接' },
+    ],
+  },
+];
+
 export default function PostEditor({
   initialTitle = '',
   initialText = '',
@@ -33,10 +89,13 @@ export default function PostEditor({
   const [uploading, setUploading] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [error, setError] = useState('');
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const textRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const coverRef = useRef<HTMLInputElement>(null);
+
+  const wordCount = text.replace(/\s/g, '').length;
 
   // 切换到预览时，渲染完 HTML 后触发 MathJax 重排
   useEffect(() => {
@@ -47,6 +106,52 @@ export default function PostEditor({
       }
     }
   }, [mode, text]);
+
+  // 点击面板外关闭语法帮助
+  useEffect(() => {
+    if (!helpOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      if (!el.closest('.syntax-pop')) setHelpOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [helpOpen]);
+
+  // 在光标处插入文本（支持选区包裹）
+  function insertAtCursor(before: string, after = '', placeholder = '') {
+    const ta = textRef.current;
+    if (!ta) return;
+    const start = ta.selectionStart ?? text.length;
+    const end = ta.selectionEnd ?? text.length;
+    const selected = text.slice(start, end) || placeholder;
+    const next = text.slice(0, start) + before + selected + after + text.slice(end);
+    setText(next);
+    requestAnimationFrame(() => {
+      ta.focus();
+      const pos = start + before.length + selected.length + after.length;
+      ta.selectionStart = ta.selectionEnd = pos;
+    });
+  }
+
+  function wrapSelection(left: string, right: string, placeholder = '') {
+    const ta = textRef.current;
+    if (!ta) return;
+    const start = ta.selectionStart ?? text.length;
+    const end = ta.selectionEnd ?? text.length;
+    const selected = text.slice(start, end) || placeholder;
+    const next = text.slice(0, start) + left + selected + right + text.slice(end);
+    setText(next);
+    requestAnimationFrame(() => {
+      ta.focus();
+      if (!text.slice(start, end)) {
+        ta.selectionStart = start + left.length;
+        ta.selectionEnd = start + left.length + selected.length;
+      } else {
+        ta.selectionStart = ta.selectionEnd = start + left.length + selected.length + right.length;
+      }
+    });
+  }
 
   async function onPickImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -87,6 +192,20 @@ export default function PostEditor({
     onSubmit({ title: title.trim(), text, categoryId, cover });
   }
 
+  // 快捷工具栏按钮定义
+  const tools: { icon: string; label: string; run: () => void }[] = [
+    { icon: 'H2', label: '二级标题', run: () => insertAtCursor('## ', '', '标题') },
+    { icon: 'B', label: '加粗', run: () => wrapSelection('**', '**', '加粗文字') },
+    { icon: 'I', label: '斜体', run: () => wrapSelection('*', '*', '斜体文字') },
+    { icon: '❝', label: '引用', run: () => insertAtCursor('> ', '', '引用内容') },
+    { icon: '≡', label: '无序列表', run: () => insertAtCursor('- ', '', '列表项') },
+    { icon: '1.', label: '有序列表', run: () => insertAtCursor('1. ', '', '列表项') },
+    { icon: '</>', label: '代码块', run: () => insertAtCursor('```\n', '\n```', '代码') },
+    { icon: '∑', label: '公式', run: () => insertAtCursor('$$\n', '\n$$', 'E=mc^2') },
+    { icon: '🔗', label: '链接', run: () => wrapSelection('[', '](https://)', '链接文字') },
+    { icon: '―', label: '分隔线', run: () => insertAtCursor('\n\n---\n\n') },
+  ];
+
   return (
     <form onSubmit={handleSubmit}>
       <div className="form-field">
@@ -119,22 +238,51 @@ export default function PostEditor({
       <div className="form-field">
         <div className="editor-head">
           <label htmlFor="text">正文</label>
-          <div className="editor-tabs">
-            <button type="button" className={mode === 'edit' ? 'tab active' : 'tab'} onClick={() => setMode('edit')}>编辑</button>
-            <button type="button" className={mode === 'preview' ? 'tab active' : 'tab'} onClick={() => setMode('preview')}>预览</button>
+          <div className="editor-head-right">
+            <span className="editor-count">{wordCount} 字</span>
+            <div className="editor-tabs">
+              <button type="button" className={mode === 'edit' ? 'tab active' : 'tab'} onClick={() => setMode('edit')}>编辑</button>
+              <button type="button" className={mode === 'preview' ? 'tab active' : 'tab'} onClick={() => setMode('preview')}>预览</button>
+            </div>
           </div>
         </div>
 
         {mode === 'edit' ? (
           <>
-            <textarea id="text" ref={textRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="在这里写正文……" required />
             <div className="editor-toolbar">
+              {tools.map((t) => (
+                <button key={t.label} type="button" className="tool-btn" title={t.label} onClick={t.run}>
+                  {t.icon}
+                </button>
+              ))}
               <button type="button" className="btn-ghost" onClick={() => fileRef.current?.click()} disabled={uploading}>
-                {uploading ? '上传中…' : '🖼 插入图片'}
+                {uploading ? '上传中…' : '🖼 插图'}
               </button>
               <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onPickImage} />
-              <span className="gb-note">支持 `![描述](图片地址)` 配图、`$$公式$$`、`## 标题`、`&gt; 引用`。</span>
+
+              <div className="syntax-wrap">
+                <button type="button" className="syntax-btn" onClick={() => setHelpOpen((v) => !v)}>
+                  ? 语法
+                </button>
+                {helpOpen ? (
+                  <div className="syntax-pop">
+                    <div className="syntax-pop-title">常用语法</div>
+                    {SYNTAX_GROUPS.map((g) => (
+                      <div className="syntax-group" key={g.title}>
+                        <div className="syntax-group-title">{g.title}</div>
+                        {g.items.map((it) => (
+                          <div className="syntax-row" key={it.syntax}>
+                            <code className="syntax-code">{it.syntax}</code>
+                            <span className="syntax-desc">{it.desc}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             </div>
+            <textarea id="text" ref={textRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="在这里写正文……" required />
           </>
         ) : (
           <div className="editor-preview post card">

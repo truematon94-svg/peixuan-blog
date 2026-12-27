@@ -416,7 +416,43 @@ html[data-theme="light"] body:has(.top-banner) .nav-links a.active { color: #fff
 }
 .btn-ghost:hover { color: var(--accent); border-color: var(--accent); }
 .btn-ghost:disabled { opacity: .55; cursor: not-allowed; }
-.editor-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.editor-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding: 8px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; }
+.editor-toolbar .tool-btn {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 7px;
+    border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+    font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .16s; font-family: inherit; line-height: 1;
+}
+.editor-toolbar .tool-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.editor-toolbar .tool-btn:active { transform: translateY(1px); }
+.editor-head-right { display: flex; align-items: center; gap: 12px; }
+.editor-count { font-size: .8rem; color: var(--ink-3); white-space: nowrap; }
+
+/* 语法帮助按钮 + 弹出面板 */
+.syntax-wrap { position: relative; margin-left: auto; }
+.syntax-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: transparent; color: var(--ink-2);
+    font-size: .84rem; font-weight: 500; cursor: pointer; transition: all .18s; font-family: inherit;
+}
+.syntax-btn:hover { color: var(--accent); border-color: var(--accent); }
+.syntax-pop {
+    position: absolute; right: 0; top: calc(100% + 8px); width: 320px; max-height: 420px; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-hover);
+    padding: 12px 14px; z-index: 70;
+}
+.syntax-pop-title { font-size: .82rem; font-weight: 700; color: var(--ink); margin-bottom: 8px; letter-spacing: .3px; }
+.syntax-group { margin-bottom: 10px; }
+.syntax-group:last-child { margin-bottom: 0; }
+.syntax-group-title { font-size: .72rem; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+.syntax-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; }
+.syntax-code {
+    flex-shrink: 0; font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: .76rem; color: var(--ink); background: var(--bg-2); padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+}
+.syntax-desc { font-size: .76rem; color: var(--ink-3); }
+
+/* 编辑器 textarea 加高，容纳长文 */
+textarea#text { min-height: 320px; }
 
 /* 写文页：编辑/预览切换 + 封面 */
 .editor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -481,6 +517,29 @@ article.post .body .math-block { margin: 1.4em 0; overflow-x: auto; }
 article.post .body .math-block mjx-container { margin: 0; }
 article.post .body figure { margin: 1.8em 0; }
 article.post .body figure img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+
+/* 扩展 Markdown 语法样式（文章正文 + 编辑预览共用） */
+.body strong { font-weight: 700; color: var(--ink); }
+.body em { font-style: italic; }
+.body code {
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: .88em; background: var(--bg-2); color: var(--accent-2);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border-soft);
+}
+.body pre {
+    margin: 1.4em 0; padding: 16px 18px; background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 10px; overflow-x: auto; line-height: 1.6;
+}
+.body pre code { background: transparent; border: none; padding: 0; color: var(--ink); font-size: .88rem; }
+.body h2, .body h3, .body h4 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+.body h3 { font-size: 1.18rem; margin: 1.8em 0 .7em; }
+.body h4 { font-size: 1.05rem; margin: 1.5em 0 .6em; }
+.body ul, .body ol { margin: 1.2em 0; padding-left: 1.6em; }
+.body ul { list-style: disc; }
+.body ol { list-style: decimal; }
+.body li { margin: .4em 0; }
+.body li::marker { color: var(--accent); }
+.body hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .post-nav { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
 
 /* ---- 相册页 ---- */

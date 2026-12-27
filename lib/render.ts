@@ -1,5 +1,6 @@
-// 1:1 还原 Django models.py 的 render_html 逻辑
-// 支持：## 标题、> 引用、[[img:文件名]] 配图、$$...$$ / $...$ 公式、URL 自动链接
+// 1:1 还原 Django models.py 的 render_html 逻辑，并扩展了完整 Markdown 语法
+// 支持：## 标题、> 引用、[[img:文件名]] 配图、![alt](url) 插图、$$...$$ / $...$ 公式、
+//       **加粗**、*斜体*、`行内代码`、- 无序列表、1. 有序列表、```代码块```、--- 分隔线、URL 自动链接
 
 function escapeHtml(s: string): string {
   return s
@@ -18,6 +19,23 @@ function autolink(text: string): string {
     urlRe,
     '<a href="$1" target="_blank" rel="noopener">$1</a>'
   );
+}
+
+// 行内 Markdown：加粗 **x**、斜体 *x*、行内代码 `x`（先做代码，避免 ** 里的反引号被误处理）
+function inline(text: string): string {
+  let s = escapeHtml(text);
+  // 行内代码 `...`
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // 加粗 **...**
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // 斜体 *...*（不匹配 ** 已处理后的内容）
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+  // 自动链接
+  s = s.replace(
+    urlRe,
+    '<a href="$1" target="_blank" rel="noopener">$1</a>'
+  );
+  return s;
 }
 
 export function renderHtml(rawText: string): string {
@@ -63,25 +81,51 @@ export function renderHtml(rawText: string): string {
       continue;
     }
 
+    // 分隔线 --- 或 ***
+    if (/^(-{3,}|\*{3,})$/.test(block)) {
+      out.push('<hr/>');
+      continue;
+    }
+
+    // 代码块 ```...```
+    if (block.startsWith('```')) {
+      const code = block.replace(/^```[^\n]*\n?/, '').replace(/\n?```$/, '');
+      out.push('<pre><code>' + escapeHtml(code) + '</code></pre>');
+      continue;
+    }
+
     const lines = block.split('\n');
     // 引用块
     if (lines.every((l) => l.trimStart().startsWith('> '))) {
       const content = lines
-        .map((l) => autolink(l.trimStart().slice(2)))
+        .map((l) => inline(l.trimStart().slice(2)))
         .join('<br>');
       out.push('<blockquote>' + content + '</blockquote>');
       continue;
     }
-    // 标题
-    if (lines.every((l) => l.trimStart().startsWith('## '))) {
-      for (const line of lines) {
-        const heading = line.trimStart().slice(3).trim();
-        out.push('<h2>' + escapeHtml(heading) + '</h2>');
-      }
-    } else {
-      const content = autolink(block).replace(/\n/g, '<br>');
-      out.push('<p>' + content + '</p>');
+    // 无序列表
+    if (lines.every((l) => /^\s*[-*+]\s+/.test(l))) {
+      const items = lines.map((l) => '<li>' + inline(l.replace(/^\s*[-*+]\s+/, '')) + '</li>').join('');
+      out.push('<ul>' + items + '</ul>');
+      continue;
     }
+    // 有序列表
+    if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l))) {
+      const items = lines.map((l) => '<li>' + inline(l.replace(/^\s*\d+[.)]\s+/, '')) + '</li>').join('');
+      out.push('<ol>' + items + '</ol>');
+      continue;
+    }
+    // 标题（## / ### / #### 三级）
+    const headingMatch = lines.length === 1 ? lines[0].trimStart().match(/^(#{2,4})\s+(.+)$/) : null;
+    if (headingMatch) {
+      const level = headingMatch[1].length; // 2/3/4
+      const tag = 'h' + Math.min(level, 4);
+      out.push('<' + tag + '>' + inline(headingMatch[2].trim()) + '</' + tag + '>');
+      continue;
+    }
+
+    const content = inline(block).replace(/\n/g, '<br>');
+    out.push('<p>' + content + '</p>');
   }
   return out.join('');
 }
