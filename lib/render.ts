@@ -21,8 +21,10 @@ function autolink(text: string): string {
 }
 
 export function renderHtml(rawText: string): string {
+  // 归一化换行符：Supabase 返回的文本含 \r\n（Windows 换行），会导致空行切分失败、公式/标题无法识别
+  const text = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const out: string[] = [];
-  const blocks = rawText.split('\n\n');
+  const blocks = text.split('\n\n');
   for (const rawBlock of blocks) {
     const block = rawBlock.trim();
     if (!block) continue;
@@ -74,15 +76,26 @@ export function readingTime(text: string): number {
   return Math.max(1, Math.ceil(text.length / 400));
 }
 
+// 归一化日期字符串：兼容 Supabase 的 ISO（含 +00:00 / 微秒）与本地 seed 的 "YYYY-MM-DD HH:mm:ss"
+function parseDate(iso: string): Date {
+  if (!iso) return new Date(NaN);
+  // "YYYY-MM-DD HH:mm:ss"（本地 seed 格式）→ 补 T 与 Z
+  let s = iso.trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) {
+    s = s.replace(' ', 'T') + 'Z';
+  }
+  return new Date(s);
+}
+
 // 日期格式化（对应 Django date:"Y 年 n 月 j 日"）
 export function formatDateCn(iso: string): string {
-  const d = new Date(iso.replace(' ', 'T') + 'Z');
+  const d = parseDate(iso);
   return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
 }
 
 // 日期格式化（对应 Django date:"Y.m.d"）
 export function formatDateDot(iso: string): string {
-  const d = new Date(iso.replace(' ', 'T') + 'Z');
+  const d = parseDate(iso);
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return d.getFullYear() + '.' + m + '.' + day;
