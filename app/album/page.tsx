@@ -132,8 +132,8 @@ function YearEntries({ posts }: { posts: AlbumPost[] }) {
                 </div>
               )}
               <span className="album-year-label">{year}</span>
+              <span className="album-year-count">{list.length} 条</span>
             </div>
-            <div className="album-year-count">{list.length} 条动态</div>
           </Link>
         );
       })}

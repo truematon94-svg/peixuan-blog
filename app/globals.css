@@ -617,39 +617,42 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 
 /* ---- 相册年份入口（生活分类按年份分层，拍立得叠放） ---- */
 .album-year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.album-year-card { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .25s cubic-bezier(.22,.61,.36,1), box-shadow .25s; }
-.album-year-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-.album-year-cover { position: relative; aspect-ratio: 4/3; background: var(--bg-2); overflow: hidden; }
-.album-year-noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .85rem; }
+.album-year-card { display: block; border-radius: 12px; overflow: hidden; text-decoration: none; transition: transform .25s cubic-bezier(.22,.61,.36,1), box-shadow .25s; }
+.album-year-card:hover { transform: translateY(-4px); }
+.album-year-cover { position: relative; aspect-ratio: 4/3; overflow: hidden; }
+.album-year-noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .85rem; background: var(--bg-2); }
 
-/* 拍立得叠放容器：三张照片居中，错落有序 */
-.album-year-polaroids { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* 纯图片叠放容器：三张照片直接错位叠加，无底板无白框 */
+.album-year-polaroids { position: absolute; inset: 0; }
 .album-year-pola {
-  position: absolute; width: 62%; aspect-ratio: 3/4;
-  background: #fff; border-radius: 4px; padding: 6px 6px 18px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.22), 0 1px 3px rgba(0,0,0,.12);
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: hidden; border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.22);
   transition: transform .4s cubic-bezier(.22,.61,.36,1);
 }
-.album-year-pola img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 2px; }
+.album-year-pola img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* 三张照片统一朝一边斜：最上最正，越往下越往右下歪，像一摞随手摆放的相片 */
-.album-year-pola[data-i="0"] { transform: rotate(-1deg) translate(-3%, -6%); z-index: 1; }
-.album-year-pola[data-i="1"] { transform: rotate(3deg) translate(3%, -2%); z-index: 2; }
-.album-year-pola[data-i="2"] { transform: rotate(6deg) translate(8%, 4%); z-index: 3; }
+.album-year-pola[data-i="0"] { transform: rotate(-2deg) translate(-4%, -7%); z-index: 1; }
+.album-year-pola[data-i="1"] { transform: rotate(3deg) translate(4%, -3%); z-index: 2; }
+.album-year-pola[data-i="2"] { transform: rotate(7deg) translate(9%, 5%); z-index: 3; }
 /* 只有 1 张时居中 */
 .album-year-pola[data-i="0"]:only-child { transform: none; }
 
 /* 悬停：整摞相片往同一边再斜一点、微微散开 */
-.album-year-card:hover .album-year-pola[data-i="0"] { transform: rotate(-2deg) translate(-6%, -10%); }
-.album-year-card:hover .album-year-pola[data-i="1"] { transform: rotate(4deg) translate(5%, -3%); }
-.album-year-card:hover .album-year-pola[data-i="2"] { transform: rotate(8deg) translate(12%, 6%); }
+.album-year-card:hover .album-year-pola[data-i="0"] { transform: rotate(-3deg) translate(-7%, -11%); }
+.album-year-card:hover .album-year-pola[data-i="1"] { transform: rotate(5deg) translate(6%, -4%); }
+.album-year-card:hover .album-year-pola[data-i="2"] { transform: rotate(9deg) translate(13%, 7%); }
 
 /* 年份数字：底部渐变遮罩，压在最上层 */
 .album-year-label {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
-  padding: 28px 14px 10px; font-size: 1.5rem; font-weight: 700; color: #fff;
-  background: linear-gradient(transparent, rgba(0,0,0,.6)); letter-spacing: 1px;
+  position: absolute; left: 14px; bottom: 10px; z-index: 5;
+  font-size: 1.5rem; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 6px rgba(0,0,0,.65); letter-spacing: 1px;
 }
-.album-year-count { padding: 10px 14px; font-size: .8rem; color: var(--ink-2); }
+.album-year-count {
+  position: absolute; right: 14px; bottom: 14px; z-index: 5;
+  font-size: .72rem; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
 
 /* ---- 年份子页面进入动画 ---- */
 .album-year-page { animation: albumFadeIn .45s cubic-bezier(.22,.61,.36,1); }
