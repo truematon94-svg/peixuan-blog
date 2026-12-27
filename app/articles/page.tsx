@@ -19,7 +19,6 @@ export default async function Articles() {
       <div className="page-inner">
         <div className="page-head">
           <h1>博客</h1>
-          <div className="sub">数学、统计与金融的学习笔记。共 {posts.length} 篇。</div>
         </div>
 
         <div className="articles-layout">

@@ -1,12 +1,13 @@
 // 环形成分占比图（纯 SVG，数据驱动）
+// 强调色统一：深色=金属紫系，浅色=天空蓝系（通过 CSS 变量自适应）
 const PALETTE = [
-  'var(--accent-2)',   // 青
-  'var(--accent)',     // 深青蓝
-  '#8b5cf6',           // 紫
-  '#d97706',           // 橙
-  '#4a7c94',           // 蓝灰
-  '#e11d48',           // 玫红
-  '#2aa198',           // 青绿
+  'var(--accent)',     // 主强调色
+  'var(--accent-2)',   // 亮强调色
+  '#8b5cf6',           // 紫（深色）/ 下方用变量已够，此处保留深紫过渡
+  '#6d28d9',           // 深紫
+  '#a5b4fc',           // 淡紫蓝
+  '#c4b5fd',           // 淡紫
+  '#7c3aed',           // 深紫
 ];
 
 export default function DonutChart({ data }: { data: { name: string; count: number }[] }) {

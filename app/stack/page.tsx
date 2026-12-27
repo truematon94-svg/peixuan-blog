@@ -75,7 +75,6 @@ export default function Stack() {
           <div className="stack-head">
             <span className="path-badge">/stack</span>
             <h1>我的技术栈</h1>
-            <div className="desc">这里记录我在金融数学、量化研究与统计学习中用到的语言、库与工具。最后更新于 2026.12。</div>
           </div>
 
           {GROUPS.map((g) => (

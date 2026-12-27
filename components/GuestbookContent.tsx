@@ -46,7 +46,6 @@ export default function GuestbookContent() {
         <div className="page-head">
           <span className="path-badge">/guestbook</span>
           <h1>留言板</h1>
-          <div className="sub">欢迎交流，或给我留言。</div>
         </div>
 
         <div className="gb-layout">
@@ -55,8 +54,8 @@ export default function GuestbookContent() {
             <h2>找我聊</h2>
             <p>关于数学、量化、或者任何有趣的事，都欢迎来信。</p>
             <div className="contact">
-              <a href="mailto:truemon94@126.com">📧 邮箱</a>
-              <a href="https://github.com/truemon94-svg" target="_blank" rel="noopener">🐙 GitHub</a>
+              <a href="mailto:truematon94@126.com">📧 邮箱</a>
+              <a href="https://github.com/truematon94-svg" target="_blank" rel="noopener">🐙 GitHub</a>
               <a href="https://www.xiaohongshu.com/user/profile/60bb880a000000002002b824" target="_blank" rel="noopener">📕 小红书</a>
             </div>
           </div>

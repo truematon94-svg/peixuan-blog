@@ -4,7 +4,6 @@ export default function Research() {
       <div className="page-inner">
         <div className="page-head">
           <h1>科研</h1>
-          <div className="sub">研究方向与兴趣。</div>
         </div>
         <div className="learning">
           <div className="icon">🌱</div>

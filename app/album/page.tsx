@@ -10,7 +10,6 @@ export default async function Album() {
       <div className="page-inner">
         <div className="page-head">
           <h1>相册</h1>
-          <div className="sub">一些想记住的瞬间。共 {photos.length} 张。</div>
         </div>
         <div className="photo-grid">
           {photos.length ? photos.map((ph) => (
