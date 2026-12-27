@@ -517,6 +517,12 @@ textarea#text { min-height: 320px; }
     font-size: 1rem; line-height: 1; padding: 0 2px; transition: color .15s;
 }
 .tag-x:hover { color: #e11; }
+.album-sort-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 8px; }
+.album-sort-item { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg-2); }
+.album-sort-item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.album-sort-bar { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px; }
+.album-sort-bar .btn-ghost { padding: 3px 8px; font-size: .85rem; }
+.album-sort-idx { font-size: .78rem; color: var(--ink-3); min-width: 18px; text-align: center; }
 @media (max-width: 640px) { .admin-grid { grid-template-columns: 1fr; } }
 
 /* 文章封面 */
@@ -591,11 +597,18 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .body hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .post-nav { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
 
-/* ---- 相册页 ---- */
-.album-timeline { display: flex; flex-direction: column; gap: 34px; }
-.album-group-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
-.album-group-title { font-size: 1.15rem; font-weight: 650; color: var(--ink); letter-spacing: .5px; }
-.album-group-count { font-size: .8rem; color: var(--ink-3); }
+/* ---- 相册页（朋友圈风格） ---- */
+.album-feed { display: flex; flex-direction: column; gap: 20px; }
+.album-post { padding: 20px; }
+.album-post-text { font-size: .95rem; line-height: 1.7; color: var(--ink); margin-bottom: 14px; white-space: pre-wrap; }
+.album-post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.album-post-grid.single { grid-template-columns: 1fr; }
+.album-post-photo { border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: var(--bg-2); }
+.album-post-grid.single .album-post-photo { aspect-ratio: 4/3; }
+.album-post-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+.album-post-photo:hover img { transform: scale(1.05); }
+.album-post-meta { margin-top: 12px; font-size: .78rem; color: var(--ink-3); display: flex; align-items: center; gap: 10px; }
+.album-meta-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); margin-right: 10px; }
 .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .photo-item { border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 4/3; background: var(--bg-2); }
 .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }

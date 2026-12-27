@@ -8,10 +8,10 @@ import {
   getPapers, upsertPaper, deletePaper,
   getTags, addTag, deleteTag,
   getEducations, upsertEducation, deleteEducation,
-  getPhotos, upsertPhoto, deletePhoto,
+  getAlbumPosts, createAlbumPost, updateAlbumPost, deleteAlbumPost,
   getSiteProfile, saveSiteProfile,
 } from '@/lib/data';
-import type { Paper, Tag, Education, Photo, SiteProfile } from '@/lib/data';
+import type { Paper, Tag, Education, AlbumPost, SiteProfile } from '@/lib/data';
 
 type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'photo';
 
@@ -24,7 +24,7 @@ export default function AdminPage() {
   const [educations, setEducations] = useState<Education[]>([]);
   const [papers, setPapers] = useState<Paper[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [albumPosts, setAlbumPosts] = useState<AlbumPost[]>([]);
   const [profile, setProfile] = useState<SiteProfile | null>(null);
 
   // 登录态
@@ -38,8 +38,8 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [e, p, t, ph, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getPhotos(), getSiteProfile()]);
-    setEducations(e); setPapers(p); setTags(t); setPhotos(ph); setProfile(pr);
+    const [e, p, t, al, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getAlbumPosts(), getSiteProfile()]);
+    setEducations(e); setPapers(p); setTags(t); setAlbumPosts(al); setProfile(pr);
     setLoading(false);
   }, []);
 
@@ -92,7 +92,7 @@ export default function AdminPage() {
             {tab === 'edu' && <EduManager items={educations} onReload={loadAll} flash={flash} />}
             {tab === 'paper' && <PaperManager items={papers} onReload={loadAll} flash={flash} />}
             {tab === 'tag' && <TagManager items={tags} onReload={loadAll} flash={flash} />}
-            {tab === 'photo' && <PhotoManager items={photos} onReload={loadAll} flash={flash} />}
+            {tab === 'photo' && <AlbumManager items={albumPosts} onReload={loadAll} flash={flash} />}
           </>
         )}
       </div>
@@ -271,78 +271,133 @@ function TagManager({ items, onReload, flash }: { items: Tag[]; onReload: () => 
   );
 }
 
-/* ---------- 照片 ---------- */
-function PhotoManager({ items, onReload, flash }: { items: Photo[]; onReload: () => void; flash: (m: string) => void }) {
-  const empty = { title: '', image: '', caption: '', location: '', date_taken: '', category: '' };
-  const [form, setForm] = useState(empty);
-  const [editId, setEditId] = useState<number | null>(null);
+/* ---------- 相册动态（朋友圈风格） ---------- */
+function AlbumManager({ items, onReload, flash }: { items: AlbumPost[]; onReload: () => void; flash: (m: string) => void }) {
+  const [caption, setCaption] = useState('');
+  const [category, setCategory] = useState('');
+  const [location, setLocation] = useState('');
+  const [dateTaken, setDateTaken] = useState('');
+  // 待发布的图列表（按顺序，存 URL）
+  const [images, setImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadCount, setUploadCount] = useState(0);
+  const [publishing, setPublishing] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  function set(f: string, v: string) { setForm((s) => ({ ...s, [f]: v })); }
-  function reset() { setForm(empty); setEditId(null); }
-
-  async function save() {
-    if (!form.image.trim()) { flash('请上传图片或填写图片地址'); return; }
-    const ok = await upsertPhoto(editId ? { ...form, id: editId } : form);
-    flash(ok ? '已保存' : '保存失败');
-    if (ok) { reset(); onReload(); }
+  function resetForm() {
+    setCaption(''); setCategory(''); setLocation(''); setDateTaken('');
+    setImages([]); setEditId(null);
   }
 
-  async function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  function startEdit(p: AlbumPost) {
+    setEditId(p.id);
+    setCaption(p.caption);
+    setCategory(p.category);
+    setLocation(p.location);
+    setDateTaken(p.date_taken);
+    setImages(p.photos.map((ph) => ph.image));
+  }
+
+  async function onPickFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
-    if (!file) return;
+    if (!files.length) return;
     setUploading(true);
-    const url = await uploadImage(file, 'photos');
+    const uploaded: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      setUploadCount(i + 1);
+      const url = await uploadImage(files[i], 'album');
+      if (url) uploaded.push(url);
+    }
     setUploading(false);
-    if (!url) { flash('上传失败，请确认已创建 blog-images 桶并配置权限'); return; }
-    set('image', url);
-    flash('上传成功，地址已填入');
+    setUploadCount(0);
+    if (!uploaded.length) { flash('上传失败，请确认已创建 blog-images 桶并配置权限'); return; }
+    setImages((prev) => [...prev, ...uploaded]);
+    flash(`已上传 ${uploaded.length} 张，可在下方调整顺序`);
+  }
+
+  function moveImage(index: number, dir: -1 | 1) {
+    setImages((prev) => {
+      const next = [...prev];
+      const j = index + dir;
+      if (j < 0 || j >= next.length) return prev;
+      [next[index], next[j]] = [next[j], next[index]];
+      return next;
+    });
+  }
+
+  function removeImage(index: number) {
+    setImages((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  async function publish() {
+    if (!images.length) { flash('请先上传至少一张图片'); return; }
+    setPublishing(true);
+    const payload = { caption: caption.trim(), category: category.trim(), location: location.trim(), date_taken: dateTaken.trim() };
+    const ok = editId
+      ? await updateAlbumPost(editId, { ...payload, images })
+      : await createAlbumPost({ ...payload, images });
+    setPublishing(false);
+    flash(ok ? '已发布' : '发布失败');
+    if (ok) { resetForm(); onReload(); }
   }
 
   return (
     <div className="card admin-panel">
-      <h3 className="admin-panel-title">{editId ? '编辑照片' : '新增照片'}</h3>
-      <div className="admin-grid">
-        <input placeholder="标题" value={form.title} onChange={(e) => set('title', e.target.value)} />
-        <div className="admin-upload">
-          <input
-            placeholder="图片地址（自动填入或手动粘贴）"
-            value={form.image}
-            onChange={(e) => set('image', e.target.value)}
-          />
-          <button
-            className="btn btn-primary"
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={uploading}
-          >
-            {uploading ? '上传中…' : '上传图片'}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onPickPhoto} />
-        </div>
-        <input placeholder="文案/说明" value={form.caption} onChange={(e) => set('caption', e.target.value)} />
-        <input placeholder="分组（如 山野 / 深圳 / 旅行，留空归入未分组）" value={form.category} onChange={(e) => set('category', e.target.value)} />
-        <input placeholder="地点" value={form.location} onChange={(e) => set('location', e.target.value)} />
-        <input placeholder="拍摄时间（如 2026）" value={form.date_taken} onChange={(e) => set('date_taken', e.target.value)} />
-      </div>
-      <div className="admin-actions">
-        <button className="btn btn-primary" onClick={save}>{editId ? '保存修改' : '添加'}</button>
-        {editId ? <button className="btn-ghost" onClick={reset}>取消</button> : null}
+      <h3 className="admin-panel-title">{editId ? '编辑动态' : '发布新动态'}</h3>
+      <div className="admin-hint">写一段文字 + 批量选图，可拖拽/按钮调整顺序，发布后成为相册里的一条动态。</div>
+
+      <label className="admin-label">文字（这条动态的文案，整组共用）</label>
+      <textarea className="admin-textarea" style={{ minHeight: '72px' }} placeholder="写点什么…（如：广州阿那亚的一天）" value={caption} onChange={(e) => setCaption(e.target.value)} />
+
+      <div className="admin-grid" style={{ marginTop: '10px' }}>
+        <input placeholder="分组（如 旅行 / 深圳，选填）" value={category} onChange={(e) => setCategory(e.target.value)} />
+        <input placeholder="地点（选填）" value={location} onChange={(e) => setLocation(e.target.value)} />
+        <input placeholder="时间（如 2026.09，选填）" value={dateTaken} onChange={(e) => setDateTaken(e.target.value)} />
       </div>
 
+      <div className="admin-actions">
+        <button className="btn btn-primary" type="button" onClick={() => fileRef.current?.click()} disabled={uploading}>
+          {uploading ? `上传中 ${uploadCount}/${uploadCount || '…'}…` : '＋ 批量选图'}
+        </button>
+        <button className="btn btn-primary" type="button" onClick={publish} disabled={publishing || uploading}>
+          {publishing ? '发布中…' : editId ? '保存修改' : '发布动态'}
+        </button>
+        {editId ? <button className="btn-ghost" type="button" onClick={resetForm}>取消</button> : null}
+        <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={onPickFiles} />
+      </div>
+
+      {images.length ? (
+        <div className="album-sort">
+          <div className="admin-label" style={{ marginTop: '12px' }}>待发布图片（点击 ← → 调整顺序，共 {images.length} 张）</div>
+          <div className="album-sort-grid">
+            {images.map((img, i) => (
+              <div className="album-sort-item" key={i}>
+                <img src={img} alt={`图${i + 1}`} />
+                <div className="album-sort-bar">
+                  <button className="btn-ghost" onClick={() => moveImage(i, -1)} disabled={i === 0} title="前移">←</button>
+                  <span className="album-sort-idx">{i + 1}</span>
+                  <button className="btn-ghost" onClick={() => moveImage(i, 1)} disabled={i === images.length - 1} title="后移">→</button>
+                  <button className="btn-ghost admin-del" onClick={() => removeImage(i)} title="移除">×</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="admin-list">
-        {items.map((p) => (
+        {items.length === 0 ? <div className="admin-hint" style={{ margin: 0 }}>还没有动态。</div> : items.map((p) => (
           <div className="admin-row" key={p.id}>
-            {p.image ? <img className="admin-thumb" src={p.image} alt={p.title} /> : null}
+            {p.photos[0] ? <img className="admin-thumb" src={p.photos[0].image} alt="" /> : null}
             <div className="admin-row-main">
-              <strong>{p.title || p.caption || '（无标题）'}</strong>
-              <span className="admin-row-sub">{p.category ? p.category + ' · ' : ''}{p.location}{p.date_taken ? ' · ' + p.date_taken : ''}</span>
+              <strong>{p.caption || '（无文字）'}</strong>
+              <span className="admin-row-sub">{p.photos.length} 张{p.category ? ' · ' + p.category : ''}{p.location ? ' · ' + p.location : ''}{p.date_taken ? ' · ' + p.date_taken : ''}</span>
             </div>
             <div className="admin-row-btns">
-              <button className="btn-ghost" onClick={() => { setEditId(p.id); setForm({ title: p.title, image: p.image, caption: p.caption, location: p.location, date_taken: p.date_taken, category: p.category || '' }); }}>编辑</button>
-              <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这张照片？')) { await deletePhoto(p.id); flash('已删除'); onReload(); } }}>删除</button>
+              <button className="btn-ghost" onClick={() => startEdit(p)}>编辑</button>
+              <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这条动态？')) { await deleteAlbumPost(p.id); flash('已删除'); onReload(); } }}>删除</button>
             </div>
           </div>
         ))}

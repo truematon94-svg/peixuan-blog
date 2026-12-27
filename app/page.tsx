@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPosts, getEducations, getPhotos, getStats, getCategories, getPapers, getTags, getSiteProfile } from '@/lib/data';
+import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getSiteProfile, getLatestAlbumPhotos } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
@@ -10,7 +10,7 @@ export default async function Home() {
   const [posts, educations, photos, stats, categories, papers, tags, profile] = await Promise.all([
     getPosts(6),
     getEducations(),
-    getPhotos(6),
+    getLatestAlbumPhotos(6),
     getStats(),
     getCategories(),
     getPapers(),
@@ -129,10 +129,10 @@ export default async function Home() {
           <div className="card reveal">
             <div className="card-title"><span data-i18n="home.photos">最新影像</span> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
             <div className="photo-mini">
-              {photos.length ? photos.map((ph) => (
-                <Link key={ph.id} href="/album">
-                  <img src={ph.image} alt={ph.title} loading="lazy" decoding="async" />
-                  <span className="cap">{ph.caption || ph.title}</span>
+              {photos.length ? photos.map((ph, i) => (
+                <Link key={i} href="/album">
+                  <img src={ph.image} alt={ph.caption} loading="lazy" decoding="async" />
+                  <span className="cap">{ph.caption}</span>
                 </Link>
               )) : <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有照片。</div>}
             </div>

@@ -34,6 +34,16 @@ export type Photo = {
   category: string;
   order: number;
 };
+// 相册动态（朋友圈风格）：一条动态 = 一段文案 + 一组图
+export type AlbumPost = {
+  id: number;
+  caption: string;
+  category: string;
+  location: string;
+  date_taken: string;
+  created_at: string;
+  photos: { id: number; image: string; sort_order: number }[];
+};
 export type Message = {
   id: number;
   name: string;
@@ -118,17 +128,8 @@ export async function getEducations(): Promise<Education[]> {
 }
 
 export async function getPhotos(limit?: number): Promise<Photo[]> {
-  let photos: any[];
-  if (!hasSupabase) {
-    photos = seed.photos as any[];
-  } else {
-    let q = supabase!.from('photos').select('*').order('order', { ascending: false });
-    if (limit) q = q.limit(limit);
-    const { data, error } = await q;
-    photos = (data as Photo[]) || [];
-  }
-  if (limit) photos = photos.slice(0, limit);
-  return photos;
+  // 兼容旧接口：返回空数组（相册已改为动态结构，旧 photos 表不再使用）
+  return [];
 }
 
 export async function getMessages(showPrivate: boolean = false): Promise<Message[]> {
@@ -163,7 +164,7 @@ export async function getStats() {
   const posts = await getPosts();
   const totalPosts = posts.length;
   const totalWords = posts.reduce((s, p) => s + (p.text ? p.text.length : 0), 0);
-  const photos = await getPhotos();
+  const photos = await getLatestAlbumPhotos(100);
   return { totalPosts, totalWords, photosCount: photos.length, papersCount: 2 };
 }
 
@@ -282,28 +283,97 @@ export async function deleteEducation(id: number): Promise<boolean> {
   return !error;
 }
 
-// ===== 照片（增删改）=====
-export async function upsertPhoto(p: Partial<Photo> & { id?: number }): Promise<boolean> {
-  if (!hasSupabase) return false;
-  const row = {
-    title: p.title || '',
-    image: p.image || '',
+// ===== 相册动态（朋友圈风格）=====
+export async function getAlbumPosts(): Promise<AlbumPost[]> {
+  if (!hasSupabase) return [];
+  const { data: posts, error } = await supabase!
+    .from('album_posts')
+    .select('*, album_photos(*)')
+    .order('created_at', { ascending: false });
+  if (error || !posts) return [];
+  return (posts as any[]).map((p) => ({
+    id: p.id,
     caption: p.caption || '',
+    category: p.category || '',
     location: p.location || '',
     date_taken: p.date_taken || '',
-    category: p.category || '',
-    order: p.order ?? 0,
-  };
-  if (p.id) {
-    const { error } = await supabase!.from('photos').update(row).eq('id', p.id);
-    return !error;
-  }
-  const { error } = await supabase!.from('photos').insert(row);
-  return !error;
+    created_at: p.created_at,
+    photos: (p.album_photos || [])
+      .map((ph: any) => ({ id: ph.id, image: ph.image, sort_order: ph.sort_order ?? 0 }))
+      .sort((a: any, b: any) => a.sort_order - b.sort_order),
+  }));
 }
 
-export async function deletePhoto(id: number): Promise<boolean> {
+export async function getLatestAlbumPhotos(limit = 6): Promise<{ image: string; caption: string }[]> {
+  if (!hasSupabase) return [];
+  const posts = await getAlbumPosts();
+  const out: { image: string; caption: string }[] = [];
+  for (const p of posts) {
+    for (const ph of p.photos) {
+      out.push({ image: ph.image, caption: p.caption });
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+
+// 创建一条动态（含多张图）
+export async function createAlbumPost(p: {
+  caption: string;
+  category: string;
+  location: string;
+  date_taken: string;
+  images: string[];
+}): Promise<boolean> {
   if (!hasSupabase) return false;
-  const { error } = await supabase!.from('photos').delete().eq('id', id);
+  const { data: post, error: e1 } = await supabase!
+    .from('album_posts')
+    .insert({
+      caption: p.caption,
+      category: p.category,
+      location: p.location,
+      date_taken: p.date_taken,
+    })
+    .select('id')
+    .single();
+  if (e1 || !post) return false;
+
+  const rows = p.images.map((image, i) => ({ post_id: post.id, image, sort_order: i }));
+  if (rows.length) {
+    const { error: e2 } = await supabase!.from('album_photos').insert(rows);
+    if (e2) {
+      // 回滚：删掉已建的空动态
+      await supabase!.from('album_posts').delete().eq('id', post.id);
+      return false;
+    }
+  }
+  return true;
+}
+
+// 更新一条动态（重写文案与图）
+export async function updateAlbumPost(
+  id: number,
+  p: { caption: string; category: string; location: string; date_taken: string; images: string[] }
+): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error: e1 } = await supabase!
+    .from('album_posts')
+    .update({ caption: p.caption, category: p.category, location: p.location, date_taken: p.date_taken })
+    .eq('id', id);
+  if (e1) return false;
+
+  // 删除旧图，重插
+  await supabase!.from('album_photos').delete().eq('post_id', id);
+  const rows = p.images.map((image, i) => ({ post_id: id, image, sort_order: i }));
+  if (rows.length) {
+    const { error: e2 } = await supabase!.from('album_photos').insert(rows);
+    if (e2) return false;
+  }
+  return true;
+}
+
+export async function deleteAlbumPost(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('album_posts').delete().eq('id', id);
   return !error;
 }
