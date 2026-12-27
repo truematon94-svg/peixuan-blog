@@ -64,6 +64,7 @@ create policy "public_read_educations" on educations for select using (true);
 create policy "public_read_photos" on photos for select using (true);
 create policy "public_read_messages" on messages for select using (true);
 create policy "public_insert_messages" on messages for insert with check (true);
+create policy "auth_delete_messages" on messages for delete to authenticated using (true);
 
 -- 已登录用户可写/改自己的文章（owner_id = 自己的 auth uid）
 create policy "auth_insert_posts" on posts for insert to authenticated with check (auth.uid() = owner_id);

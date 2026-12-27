@@ -612,6 +612,8 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .gb-item .meta { display: flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--ink-3); }
 .gb-item .meta .who { font-weight: 600; color: var(--ink); }
 .gb-item .txt { margin-top: 6px; font-size: .9rem; line-height: 1.6; color: var(--ink-2); }
+.gb-item .gb-del { align-self: flex-start; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--ink-3); font-size: .76rem; cursor: pointer; transition: all .18s; flex-shrink: 0; }
+.gb-item .gb-del:hover { color: #e11; border-color: #e11; }
 
 /* 登录/写文章表单页 */
 .form-card { max-width: 480px; margin: 0 auto; }

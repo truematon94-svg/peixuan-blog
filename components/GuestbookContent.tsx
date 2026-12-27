@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getMessages, addMessage } from '@/lib/data';
+import { getMessages, addMessage, deleteMessage } from '@/lib/data';
+import { supabase, hasSupabase } from '@/lib/supabase';
 
 type Msg = { id: number; name: string; contact: string; message: string; created_at: string };
 
@@ -14,6 +15,7 @@ function esc(s: string) {
 export default function GuestbookContent() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loggedIn, setLoggedIn] = useState(false);
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [message, setMessage] = useState('');
@@ -22,6 +24,9 @@ export default function GuestbookContent() {
 
   useEffect(() => {
     getMessages().then((m) => { setMessages(m); setLoading(false); });
+    if (hasSupabase && supabase) {
+      supabase.auth.getUser().then(({ data }) => setLoggedIn(Boolean(data.user)));
+    }
   }, []);
 
   async function onSubmit(e: React.FormEvent) {
@@ -37,6 +42,17 @@ export default function GuestbookContent() {
       setMessages(m);
     } else {
       setNote('留言功能需要配置 Supabase 数据库后才能使用。');
+    }
+  }
+
+  async function onDelete(id: number) {
+    if (!window.confirm('确定删除这条留言？')) return;
+    const ok = await deleteMessage(id);
+    if (ok) {
+      setMessages((prev) => prev.filter((m) => m.id !== id));
+      setNote('已删除该留言。');
+    } else {
+      setNote('删除失败，请稍后重试。');
     }
   }
 
@@ -96,6 +112,9 @@ export default function GuestbookContent() {
                       <div className="meta"><span className="who">{esc(m.name)}</span><span>{esc(m.created_at)}</span></div>
                       <div className="txt">{esc(m.message)}</div>
                     </div>
+                    {loggedIn ? (
+                      <button className="gb-del" onClick={() => onDelete(m.id)} title="删除留言">删除</button>
+                    ) : null}
                   </div>
                 ))
               ) : (

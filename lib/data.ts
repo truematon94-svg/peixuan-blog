@@ -115,6 +115,12 @@ export async function addMessage(m: { name: string; contact: string; message: st
   return !error;
 }
 
+export async function deleteMessage(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('messages').delete().eq('id', id);
+  return !error;
+}
+
 // 统计
 export async function getStats() {
   const posts = await getPosts();

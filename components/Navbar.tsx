@@ -138,11 +138,10 @@ export default function Navbar() {
           {loggedIn ? (
             <>
               <Link href="/posts/new" className="nav-login"><span>{t('写文章', 'Write')}</span></Link>
+              <Link href="/guestbook" className="nav-login" style={{ background: 'transparent' }}><span>{t('管理留言', 'Messages')}</span></Link>
               <a href="/logout" className="nav-login" style={{ background: 'transparent' }}><span>{t('退出', 'Logout')}</span></a>
             </>
-          ) : (
-            <Link href="/login" className="nav-login"><span>{t('登录', 'Login')}</span></Link>
-          )}
+          ) : null}
           <span className="nav-en" id="nav-en" role="button" tabIndex={0} title="Switch language" onClick={toggleLang}>
             {lang === 'en' ? '中文' : 'EN'}
           </span>
