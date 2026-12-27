@@ -14,7 +14,8 @@ create table if not exists posts (
   date_added timestamptz not null default now(),
   category_id bigint references categories(id) on delete set null,
   is_featured smallint not null default 0,
-  cover text not null default ''
+  cover text not null default '',
+  owner_id uuid references auth.users(id) on delete set null
 );
 
 -- 3. 教育经历
@@ -63,6 +64,14 @@ create policy "public_read_educations" on educations for select using (true);
 create policy "public_read_photos" on photos for select using (true);
 create policy "public_read_messages" on messages for select using (true);
 create policy "public_insert_messages" on messages for insert with check (true);
+
+-- 已登录用户可写/改自己的文章（owner_id = 自己的 auth uid）
+create policy "auth_insert_posts" on posts for insert to authenticated with check (auth.uid() = owner_id);
+create policy "auth_update_posts" on posts for update to authenticated using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+
+-- ===== 兼容已建库的情况：给 posts 补 owner_id 列 =====
+-- 如果之前已经建过 posts 表（没有 owner_id），取消下面这行的注释再运行一次：
+-- alter table posts add column if not exists owner_id uuid references auth.users(id) on delete set null;
 
 -- ===== 种子数据 =====
 -- 分类

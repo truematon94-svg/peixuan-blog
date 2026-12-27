@@ -13,6 +13,7 @@ const NAV = [
 ];
 
 const LEFT_NAV = [
+  { href: '/cv', key: 'cv', zh: '简历', en: 'CV', icon: 'file' },
   { href: '/stack', key: 'stack', zh: '技术栈', en: 'Stack', icon: 'book' },
   { href: '/friends', key: 'friends', zh: '友链', en: 'Links', icon: 'users' },
   { href: '/guestbook', key: 'guestbook', zh: '留言板', en: 'Guestbook', icon: 'chat' },
@@ -44,6 +45,13 @@ function Icon({ name }: { name: string | null }) {
     return (
       <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    );
+  }
+  if (name === 'file') {
+    return (
+      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8M8 17h5" />
       </svg>
     );
   }
@@ -98,10 +106,16 @@ export default function Navbar() {
       <div className="navbar-inner">
         <div className="nav-left">
           <Link className="nav-brand" href="/">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 5h12a2 2 0 0 1 2 2v3a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5V7a2 2 0 0 1 2-2z" />
-              <path d="M5 15v2a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2" />
-              <path d="M9 8h6" />
+            <svg className="brand-logo" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+              <path d="M30 12 L36 12 L36 74 L74 74 L74 80 L30 80 Z" />
+              <path d="M22 8 L38 8 L38 14 L30 14 L30 20 L26 20 Z" />
+              <path d="M30 8 L34 8 L34 14 L30 14 Z" />
+              <path d="M74 74 L82 74 L78 80 L70 80 Z" />
+              <path d="M30 58 C 44 52 52 56 58 66 C 62 74 60 78 56 78 C 52 78 50 74 52 70" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M44 26 C 50 22 56 22 58 26 C 60 30 58 34 54 34 C 50 34 48 30 50 26" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <path d="M50 34 C 56 30 62 30 64 34 C 66 38 64 42 60 42 C 56 42 54 38 56 34" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <path d="M56 42 C 62 40 68 42 68 48 C 68 54 64 58 58 58 C 54 58 52 54 54 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <path d="M54 50 C 58 52 60 56 58 60 C 56 64 50 64 48 60 C 46 56 50 52 54 52" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
             Peixuan Li
           </Link>

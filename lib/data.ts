@@ -123,3 +123,26 @@ export async function getStats() {
   const photos = await getPhotos();
   return { totalPosts, totalWords, photosCount: photos.length, papersCount: 2 };
 }
+
+// 分类占比统计（供环形图使用）
+export async function getCategoryStats() {
+  const posts = await getPosts();
+  const map = new Map<string, number>();
+  for (const p of posts) {
+    const name = p.category ? p.category.name : '未分类';
+    map.set(name, (map.get(name) || 0) + 1);
+  }
+  return Array.from(map.entries()).map(([name, count]) => ({ name, count }));
+}
+
+// 文章发布热力图（按日期统计篇数，供 GitHub 风格日历热力图使用）
+export async function getPublishHeatmap() {
+  const posts = await getPosts();
+  const map = new Map<string, number>();
+  for (const p of posts) {
+    // date_added 是 ISO 或 "YYYY-MM-DD HH:mm:ss"，统一取日期部分 YYYY-MM-DD
+    const d = (p.date_added || '').trim().slice(0, 10);
+    if (d) map.set(d, (map.get(d) || 0) + 1);
+  }
+  return Array.from(map.entries()).map(([date, count]) => ({ date, count }));
+}

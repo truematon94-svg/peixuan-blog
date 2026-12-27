@@ -21,6 +21,8 @@ const GROUPS = [
     items: [
       { name: 'pandas', badge: '数据处理', d: '表格数据的读取、清洗与变换。' },
       { name: 'NumPy', badge: '数值', d: '数组与向量化计算。' },
+      { name: 'SciPy', badge: '科学计算', d: '优化、数值积分与统计分布。' },
+      { name: 'statsmodels', badge: '统计', d: '回归、面板与时序建模。' },
       { name: 'Tushare', badge: '数据源', d: 'A 股行情与财务数据接口。' },
       { name: '聚宽 JoinQuant', badge: '回测平台', d: '在线量化研究环境。' },
       { name: 'CSMAR', badge: '学术数据', d: '财经学术研究数据库。' },
@@ -38,10 +40,12 @@ const GROUPS = [
   {
     id: 'eng', icon: '🛠️', iconBg: '#fdf1e2', iconColor: '#d97706', title: '工程 & 工具',
     items: [
-      { name: 'Git / GitHub', badge: '版本管理', d: '代码托管与协作。' },
+      { name: 'Next.js', badge: 'Web', d: '这个网站的前端框架，基于 React + TypeScript。' },
+      { name: 'TypeScript', badge: '前端', d: '类型安全的前端开发。' },
+      { name: 'Supabase', badge: '后端', d: '这个网站的数据、认证与存储后端。' },
+      { name: 'Git / GitHub', badge: '版本管理', d: '代码托管、协作与 Vercel 自动部署。' },
       { name: 'Jupyter', badge: '交互', d: '探索性分析与演示。' },
       { name: 'Excel', badge: '办公', d: '快速数据处理与建模。' },
-      { name: 'Django', badge: 'Web', d: '就是这个网站。' },
     ],
   },
 ];
