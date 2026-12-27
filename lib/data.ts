@@ -293,11 +293,16 @@ export async function deleteEducation(id: number): Promise<boolean> {
 // ===== 相册动态（朋友圈风格）=====
 export async function getAlbumCategories(): Promise<AlbumCategory[]> {
   if (!hasSupabase) return [];
-  const { data, error } = await supabase!
-    .from('album_categories')
-    .select('*')
-    .order('order', { ascending: false });
-  return (data as AlbumCategory[]) || [];
+  try {
+    const { data, error } = await supabase!
+      .from('album_categories')
+      .select('*')
+      .order('order', { ascending: false });
+    return (data as AlbumCategory[]) || [];
+  } catch (err) {
+    console.error('getAlbumCategories 失败:', err);
+    return [];
+  }
 }
 
 export async function addAlbumCategory(name: string): Promise<boolean> {
@@ -314,23 +319,28 @@ export async function deleteAlbumCategory(id: number): Promise<boolean> {
 
 export async function getAlbumPosts(): Promise<AlbumPost[]> {
   if (!hasSupabase) return [];
-  const { data: posts, error } = await supabase!
-    .from('album_posts')
-    .select('*, album_photos(*), album_categories(name)')
-    .order('created_at', { ascending: false });
-  if (error || !posts) return [];
-  return (posts as any[]).map((p) => ({
-    id: p.id,
-    caption: p.caption || '',
-    category_id: p.category_id ?? null,
-    category_name: p.album_categories?.name || '未分类',
-    location: p.location || '',
-    date_taken: p.date_taken || '',
-    created_at: p.created_at,
-    photos: (p.album_photos || [])
-      .map((ph: any) => ({ id: ph.id, image: ph.image, sort_order: ph.sort_order ?? 0 }))
-      .sort((a: any, b: any) => a.sort_order - b.sort_order),
-  }));
+  try {
+    const { data: posts, error } = await supabase!
+      .from('album_posts')
+      .select('*, album_photos(*), album_categories(name)')
+      .order('created_at', { ascending: false });
+    if (error || !posts) return [];
+    return (posts as any[]).map((p) => ({
+      id: p.id,
+      caption: p.caption || '',
+      category_id: p.category_id ?? null,
+      category_name: p.album_categories?.name || '未分类',
+      location: p.location || '',
+      date_taken: p.date_taken || '',
+      created_at: p.created_at,
+      photos: (p.album_photos || [])
+        .map((ph: any) => ({ id: ph.id, image: ph.image, sort_order: ph.sort_order ?? 0 }))
+        .sort((a: any, b: any) => a.sort_order - b.sort_order),
+    }));
+  } catch (err) {
+    console.error('getAlbumPosts 失败:', err);
+    return [];
+  }
 }
 
 export async function getAlbumPost(id: number): Promise<AlbumPost | null> {
@@ -384,28 +394,33 @@ export async function createAlbumPost(p: {
   images: string[];
 }): Promise<boolean> {
   if (!hasSupabase) return false;
-  const { data: post, error: e1 } = await supabase!
-    .from('album_posts')
-    .insert({
-      caption: p.caption,
-      category_id: p.category_id,
-      location: p.location,
-      date_taken: p.date_taken,
-    })
-    .select('id')
-    .single();
-  if (e1 || !post) return false;
+  try {
+    const { data: post, error: e1 } = await supabase!
+      .from('album_posts')
+      .insert({
+        caption: p.caption,
+        category_id: p.category_id,
+        location: p.location,
+        date_taken: p.date_taken,
+      })
+      .select('id')
+      .single();
+    if (e1 || !post) return false;
 
-  const rows = p.images.map((image, i) => ({ post_id: post.id, image, sort_order: i }));
-  if (rows.length) {
-    const { error: e2 } = await supabase!.from('album_photos').insert(rows);
-    if (e2) {
-      // 回滚：删掉已建的空动态
-      await supabase!.from('album_posts').delete().eq('id', post.id);
-      return false;
+    const rows = p.images.map((image, i) => ({ post_id: post.id, image, sort_order: i }));
+    if (rows.length) {
+      const { error: e2 } = await supabase!.from('album_photos').insert(rows);
+      if (e2) {
+        // 回滚：删掉已建的空动态
+        await supabase!.from('album_posts').delete().eq('id', post.id);
+        return false;
+      }
     }
+    return true;
+  } catch (err) {
+    console.error('createAlbumPost 失败:', err);
+    return false;
   }
-  return true;
 }
 
 // 更新一条动态（重写文案与图）
@@ -414,20 +429,25 @@ export async function updateAlbumPost(
   p: { caption: string; category_id: number | null; location: string; date_taken: string; images: string[] }
 ): Promise<boolean> {
   if (!hasSupabase) return false;
-  const { error: e1 } = await supabase!
-    .from('album_posts')
-    .update({ caption: p.caption, category_id: p.category_id, location: p.location, date_taken: p.date_taken })
-    .eq('id', id);
-  if (e1) return false;
+  try {
+    const { error: e1 } = await supabase!
+      .from('album_posts')
+      .update({ caption: p.caption, category_id: p.category_id, location: p.location, date_taken: p.date_taken })
+      .eq('id', id);
+    if (e1) return false;
 
-  // 删除旧图，重插
-  await supabase!.from('album_photos').delete().eq('post_id', id);
-  const rows = p.images.map((image, i) => ({ post_id: id, image, sort_order: i }));
-  if (rows.length) {
-    const { error: e2 } = await supabase!.from('album_photos').insert(rows);
-    if (e2) return false;
+    // 删除旧图，重插
+    await supabase!.from('album_photos').delete().eq('post_id', id);
+    const rows = p.images.map((image, i) => ({ post_id: id, image, sort_order: i }));
+    if (rows.length) {
+      const { error: e2 } = await supabase!.from('album_photos').insert(rows);
+      if (e2) return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('updateAlbumPost 失败:', err);
+    return false;
   }
-  return true;
 }
 
 export async function deleteAlbumPost(id: number): Promise<boolean> {
