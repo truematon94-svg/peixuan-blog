@@ -9,7 +9,7 @@ export default async function Album() {
     <div className="page">
       <div className="page-inner">
         <div className="page-head">
-          <h1>相册</h1>
+          <h1 data-i18n="album.title">相册</h1>
         </div>
         <div className="photo-grid">
           {photos.length ? photos.map((ph) => (
@@ -20,7 +20,7 @@ export default async function Album() {
                 {ph.location ? <div className="loc">{ph.location}{ph.date_taken ? ' · ' + ph.date_taken : ''}</div> : null}
               </div>
             </div>
-          )) : <div className="card">还没有照片。</div>}
+          )) : <div className="card" data-i18n="album.noPhotos">还没有照片。</div>}
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { getInitialLang, applyTranslations } from '@/lib/i18n';
 
 // 全局交互：阅读进度条、滚动淡入、多邮箱展开复制、MathJax 兜底、scroll-down
 export default function GlobalScripts() {
@@ -17,6 +18,14 @@ export default function GlobalScripts() {
     } catch (e) {
       document.documentElement.setAttribute('data-theme', 'light');
     }
+
+    // 语言初始化：读取持久化语言并应用翻译
+    const initLang = getInitialLang();
+    document.documentElement.setAttribute('lang', initLang === 'en' ? 'en' : 'zh-hans');
+    applyTranslations(initLang);
+    // 语言变化时应用翻译（由 i18n.setLang 广播）
+    const onLang = () => applyTranslations(getInitialLang());
+    window.addEventListener('app:lang', onLang);
 
     // 阅读进度条
     const bar = document.getElementById('progress');
@@ -98,13 +107,27 @@ export default function GlobalScripts() {
         row.appendChild(btn);
         panel.appendChild(row);
       });
-      trigger.style.position = 'relative';
       trigger.appendChild(panel);
 
-      // 点击邮箱图标：展开/收起
+      // 点击邮箱图标：展开/收起（fixed 定位到图标正下方，防超出屏幕）
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        const willOpen = !panel.classList.contains('open');
+        if (willOpen) {
+          const r = trigger.getBoundingClientRect();
+          const panelW = panel.offsetWidth || 260;
+          const gap = 10;
+          let left = r.left + r.width / 2 - panelW / 2; // 水平居中于图标
+          left = Math.max(12, Math.min(left, window.innerWidth - panelW - 12));
+          let top = r.bottom + gap;
+          const panelH = panel.offsetHeight || 120;
+          if (top + panelH > window.innerHeight - 12) {
+            top = r.top - gap - panelH; // 放不下则翻到图标上方
+          }
+          panel.style.left = left + 'px';
+          panel.style.top = top + 'px';
+        }
         panel.classList.toggle('open');
       });
     }
@@ -165,7 +188,10 @@ export default function GlobalScripts() {
       }
       if (changed) {
         clearTimeout(mathTimer);
-        mathTimer = setTimeout(() => typesetMath(), 120);
+        mathTimer = setTimeout(() => {
+          typesetMath();
+          applyTranslations(getInitialLang());
+        }, 120);
       }
     });
     mo.observe(document.body, { childList: true, subtree: true });
@@ -173,6 +199,7 @@ export default function GlobalScripts() {
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('load', typesetMath);
+      window.removeEventListener('app:lang', onLang);
       io.disconnect();
       mo.disconnect();
       clearTimeout(mathTimer);

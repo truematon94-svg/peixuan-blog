@@ -22,7 +22,7 @@ export default async function CV() {
         </div>
 
         <div className="section">
-          <h2>教育经历</h2>
+          <h2 data-i18n="cv.edu">教育经历</h2>
           {educations.length ? educations.map((e) => (
             <div className="edu-item" key={e.id}>
               <div className="edu-time">{e.start_date}{e.end_date ? ' — ' + e.end_date : ''}</div>
@@ -36,7 +36,7 @@ export default async function CV() {
         </div>
 
         <div className="section">
-          <h2>技能</h2>
+          <h2 data-i18n="cv.skills">技能</h2>
           <div className="skills">
             <span className="skill">Python</span>
             <span className="skill">NumPy</span>
@@ -49,7 +49,7 @@ export default async function CV() {
         </div>
 
         <div className="section">
-          <h2>兴趣方向</h2>
+          <h2 data-i18n="cv.interests">兴趣方向</h2>
           <div className="skills">
             <span className="skill">量化金融</span>
             <span className="skill">统计学习</span>

@@ -64,7 +64,7 @@ export default function Stack() {
       <div className="stack-wrap">
         <aside className="toc">
           <div className="card">
-            <div className="toc-title">目录</div>
+            <div className="toc-title" data-i18n="stack.toc">目录</div>
             {TOC.map((t) => (
               <a key={t.id} href={'#' + t.id}><span className="dot" style={{ background: t.color }}></span>{t.label}</a>
             ))}
@@ -74,7 +74,7 @@ export default function Stack() {
         <div className="stack-main">
           <div className="stack-head">
             <span className="path-badge">/stack</span>
-            <h1>我的技术栈</h1>
+            <h1 data-i18n="stack.title">我的技术栈</h1>
           </div>
 
           {GROUPS.map((g) => (

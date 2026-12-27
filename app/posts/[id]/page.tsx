@@ -26,7 +26,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
         <div className="body" dangerouslySetInnerHTML={{ __html: renderHtml(post.text) }} />
       </article>
       <div className="post-nav">
-        <Link className="btn" href="/">← 返回</Link>
+        <Link className="btn" href="/" data-i18n="post.back">← 返回</Link>
       </div>
     </main>
   );

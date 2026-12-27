@@ -40,14 +40,14 @@ export default async function Home() {
               </a>
             </div>
             <div className="stats">
-              <div className="stat"><div className="num">4</div><div className="lbl">项目</div></div>
-              <div className="stat"><div className="num">{stats.totalPosts}</div><div className="lbl">随笔</div></div>
-              <div className="stat"><div className="num">{stats.photosCount || 4}</div><div className="lbl">照片</div></div>
+              <div className="stat"><div className="num">4</div><div className="lbl" data-i18n="home.projects">项目</div></div>
+              <div className="stat"><div className="num">{stats.totalPosts}</div><div className="lbl" data-i18n="home.postsStat">随笔</div></div>
+              <div className="stat"><div className="num">{stats.photosCount || 4}</div><div className="lbl" data-i18n="home.photosStat">照片</div></div>
             </div>
           </div>
 
           <div className="card side-card reveal">
-            <div className="card-title">教育经历</div>
+            <div className="card-title" data-i18n="home.edu">教育经历</div>
             <div className="edu-timeline">
               {educations.length ? educations.map((e) => (
                 <div className="edu-node" key={e.id}>
@@ -63,7 +63,7 @@ export default async function Home() {
                     {e.description ? <div className="edu-desc">{e.description}</div> : null}
                   </div>
                 </div>
-              )) : <div className="edu-node"><div className="edu-content"><div className="edu-name">暂无教育经历</div></div></div>}
+              )) : <div className="edu-node"><div className="edu-content"><div className="edu-name" data-i18n="home.noEdu">暂无教育经历</div></div></div>}
             </div>
           </div>
         </aside>
@@ -89,9 +89,9 @@ export default async function Home() {
 
           <section className="card reveal">
             <div className="section-head">
-              <h2>论文与代表研究</h2>
+              <h2 data-i18n="home.papers">论文与代表研究</h2>
               <span className="en">Research</span>
-              <a className="more" href="/research">全部科研 →</a>
+              <a className="more" href="/research" data-i18n="home.allResearch">全部科研 →</a>
             </div>
             <div className="papers">
               <a className="paper" href="https://github.com/truematon94-svg/a-share-ml-return-prediction" target="_blank" rel="noopener">
@@ -123,9 +123,9 @@ export default async function Home() {
 
           <section className="card reveal">
             <div className="section-head">
-              <h2>最新随笔</h2>
+              <h2 data-i18n="home.posts">最新随笔</h2>
               <span className="en">Posts</span>
-              <a className="more" href="/articles">全部文章 →</a>
+              <a className="more" href="/articles" data-i18n="home.allPosts">全部文章 →</a>
             </div>
             <div className="posts">
               {posts.length ? posts.map((post) => (
@@ -134,7 +134,7 @@ export default async function Home() {
                   <span className="t">{post.title}</span>
                   {post.category ? <span className="cat">{post.category.name}</span> : null}
                 </Link>
-              )) : <div className="card">还没有文章。</div>}
+              )) : <div className="card" data-i18n="home.noPosts">还没有文章。</div>}
             </div>
           </section>
         </main>
@@ -143,7 +143,7 @@ export default async function Home() {
         <aside className="side-col">
           <WeatherClock />
           <div className="card reveal">
-            <div className="card-title">最新影像 <a className="more" href="/album">查看全部 →</a></div>
+            <div className="card-title"><span data-i18n="home.photos">最新影像</span> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
             <div className="photo-mini">
               {photos.length ? photos.map((ph) => (
                 <Link key={ph.id} href="/album">

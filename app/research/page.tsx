@@ -3,12 +3,12 @@ export default function Research() {
     <div className="page">
       <div className="page-inner">
         <div className="page-head">
-          <h1>科研</h1>
+          <h1 data-i18n="research.title">科研</h1>
         </div>
         <div className="learning">
           <div className="icon">🌱</div>
-          <h2>正在学习中</h2>
-          <p>科研板块正在搭建，之后会在这里记录研究方向与进展。</p>
+          <h2 data-i18n="research.learning">正在学习中</h2>
+          <p data-i18n="research.desc">科研板块正在搭建，之后会在这里记录研究方向与进展。</p>
         </div>
         <div className="dirs">
           <div className="dir">

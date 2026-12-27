@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabase, hasSupabase } from '@/lib/supabase';
+import { useLanguage, setLang } from '@/lib/i18n';
 
 const NAV = [
   { href: '/', key: 'home', zh: '首页', en: 'Home', icon: 'home' },
@@ -60,17 +61,15 @@ function Icon({ name }: { name: string | null }) {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [lang, setLang] = useState<'zh' | 'en'>('zh');
+  const [lang, t] = useLanguage();
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
-    // 读取持久化的主题和语言
+    // 读取持久化的主题
     try {
       const t = localStorage.getItem('theme');
       if (t === 'dark') setTheme('dark');
-      const l = localStorage.getItem('lang');
-      if (l === 'en') setLang('en');
     } catch (e) {}
     // 检测登录状态
     if (hasSupabase && supabase) {
@@ -89,12 +88,8 @@ export default function Navbar() {
   };
 
   const toggleLang = () => {
-    const next = lang === 'en' ? 'zh' : 'en';
-    setLang(next);
-    try { localStorage.setItem('lang', next); } catch (e) {}
+    setLang(lang === 'en' ? 'zh' : 'en');
   };
-
-  const t = (zh: string, en: string) => (lang === 'en' ? en : zh);
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';

@@ -4,7 +4,7 @@ export default function Friends() {
       <div className="page-inner">
         <div className="page-head">
           <span className="path-badge">/friends</span>
-          <h1>友链</h1>
+          <h1 data-i18n="friends.title">友链</h1>
         </div>
 
         <div className="friend-list">
@@ -19,7 +19,7 @@ export default function Friends() {
         </div>
 
         <div className="hint">
-          想交换友链？把你的博客地址发到 <a href="mailto:truematon94@126.com">truematon94@126.com</a>。
+          <span data-i18n="friends.hint">想交换友链？把你的博客地址发到</span> <a href="mailto:truematon94@126.com">truematon94@126.com</a>。
         </div>
       </div>
     </div>

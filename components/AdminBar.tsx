@@ -6,9 +6,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { deletePost } from '@/lib/data';
+import { useLanguage } from '@/lib/i18n';
 
 export default function AdminBar({ postId }: { postId?: number }) {
   const router = useRouter();
+  const [lang, t] = useLanguage();
   const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -21,10 +23,10 @@ export default function AdminBar({ postId }: { postId?: number }) {
 
   async function onDelete() {
     if (!postId) return;
-    if (!window.confirm('确定删除这篇文章？此操作不可恢复。')) return;
+    if (!window.confirm(t('确定删除这篇文章？此操作不可恢复。', 'Delete this post? This cannot be undone.'))) return;
     const ok = await deletePost(postId);
     if (!ok) {
-      window.alert('删除失败，请稍后重试。');
+      window.alert(t('删除失败，请稍后重试。', 'Delete failed, please try again.'));
       return;
     }
     router.push('/articles');
@@ -33,11 +35,11 @@ export default function AdminBar({ postId }: { postId?: number }) {
 
   return (
     <div className="admin-bar">
-      <Link className="admin-btn" href="/posts/new">＋ 写文章</Link>
+      <Link className="admin-btn" href="/posts/new">{t('＋ 写文章', '＋ New post')}</Link>
       {postId ? (
         <>
-          <Link className="admin-btn" href={`/posts/${postId}/edit`}>✎ 编辑</Link>
-          <button className="admin-btn admin-del" onClick={onDelete}>🗑 删除</button>
+          <Link className="admin-btn" href={`/posts/${postId}/edit`}>{t('✎ 编辑', '✎ Edit')}</Link>
+          <button className="admin-btn admin-del" onClick={onDelete}>{t('🗑 删除', '🗑 Delete')}</button>
         </>
       ) : null}
     </div>

@@ -19,7 +19,7 @@ export default async function Articles() {
       <div className="layout-block"></div>
       <div className="page-inner">
         <div className="page-head">
-          <h1>博客</h1>
+          <h1 data-i18n="articles.title">博客</h1>
         </div>
 
         <AdminBar />
@@ -27,11 +27,11 @@ export default async function Articles() {
         <div className="articles-layout">
           <aside className="articles-side">
             <div className="card chart-card">
-              <div className="card-title">分类占比</div>
+              <div className="card-title" data-i18n="articles.category">分类占比</div>
               <DonutChart data={categoryStats} />
             </div>
             <div className="card chart-card">
-              <div className="card-title">发布热力</div>
+              <div className="card-title" data-i18n="articles.heatmap">发布热力</div>
               <Heatmap data={heatmap} />
             </div>
           </aside>
@@ -49,7 +49,7 @@ export default async function Articles() {
                 </div>
                 {post.category ? <span className="cat">{post.category.name}</span> : null}
               </Link>
-            )) : <div className="card">还没有文章。</div>}
+            )) : <div className="card" data-i18n="articles.noPosts">还没有文章。</div>}
           </div>
         </div>
       </div>
