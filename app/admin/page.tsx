@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { supabase, hasSupabase } from '@/lib/supabase';
+import { uploadImage } from '@/lib/storage';
 import {
   getPapers, upsertPaper, deletePaper,
   getTags, addTag, deleteTag,
@@ -275,15 +276,29 @@ function PhotoManager({ items, onReload, flash }: { items: Photo[]; onReload: ()
   const empty = { title: '', image: '', caption: '', location: '', date_taken: '', category: '' };
   const [form, setForm] = useState(empty);
   const [editId, setEditId] = useState<number | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   function set(f: string, v: string) { setForm((s) => ({ ...s, [f]: v })); }
   function reset() { setForm(empty); setEditId(null); }
 
   async function save() {
-    if (!form.image.trim()) { flash('请填写图片地址'); return; }
+    if (!form.image.trim()) { flash('请上传图片或填写图片地址'); return; }
     const ok = await upsertPhoto(editId ? { ...form, id: editId } : form);
     flash(ok ? '已保存' : '保存失败');
     if (ok) { reset(); onReload(); }
+  }
+
+  async function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    const url = await uploadImage(file, 'photos');
+    setUploading(false);
+    if (!url) { flash('上传失败，请确认已创建 blog-images 桶并配置权限'); return; }
+    set('image', url);
+    flash('上传成功，地址已填入');
   }
 
   return (
@@ -291,7 +306,22 @@ function PhotoManager({ items, onReload, flash }: { items: Photo[]; onReload: ()
       <h3 className="admin-panel-title">{editId ? '编辑照片' : '新增照片'}</h3>
       <div className="admin-grid">
         <input placeholder="标题" value={form.title} onChange={(e) => set('title', e.target.value)} />
-        <input placeholder="图片地址（必填，如 /static/... 或 https://...）" value={form.image} onChange={(e) => set('image', e.target.value)} />
+        <div className="admin-upload">
+          <input
+            placeholder="图片地址（自动填入或手动粘贴）"
+            value={form.image}
+            onChange={(e) => set('image', e.target.value)}
+          />
+          <button
+            className="btn btn-primary"
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+          >
+            {uploading ? '上传中…' : '上传图片'}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onPickPhoto} />
+        </div>
         <input placeholder="文案/说明" value={form.caption} onChange={(e) => set('caption', e.target.value)} />
         <input placeholder="分组（如 山野 / 深圳 / 旅行，留空归入未分组）" value={form.category} onChange={(e) => set('category', e.target.value)} />
         <input placeholder="地点" value={form.location} onChange={(e) => set('location', e.target.value)} />

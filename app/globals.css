@@ -494,6 +494,10 @@ textarea#text { min-height: 320px; }
 .admin-textarea { min-height: 72px; resize: vertical; margin-top: 10px; }
 .admin-inline { display: flex; gap: 10px; }
 .admin-inline input { flex: 1; }
+.admin-upload { display: flex; gap: 8px; align-items: center; }
+.admin-upload input { flex: 1; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: .88rem; font-family: inherit; }
+.admin-upload input:focus { outline: none; border-color: var(--accent); }
+.admin-upload .btn { flex-shrink: 0; white-space: nowrap; }
 .admin-actions { display: flex; gap: 10px; margin-top: 12px; }
 .admin-list { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
 .admin-row {
