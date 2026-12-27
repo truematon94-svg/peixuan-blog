@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" font-family="Inter, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f6f6fb"/>
+    </linearGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c5cfc"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="760" height="620" rx="16" fill="url(#bg)"/>
+  <rect x="0" y="0" width="760" height="620" rx="16" fill="none" stroke="#e7e7f0" stroke-width="1"/>
+
+  <text x="38" y="42" font-size="22" font-weight="700" fill="#1a1a2e">建站方案对比</text>
+  <text x="38" y="64" font-size="13" fill="#8a8aa3">四种主流路线 · 越往右越「重」、越灵活</text>
+
+  <!-- 表头 -->
+  <rect x="38" y="86" width="684" height="44" rx="10" fill="#1a1a2e"/>
+  <text x="120" y="113" font-size="13" font-weight="700" fill="#ffffff">方案</text>
+  <text x="300" y="113" font-size="13" font-weight="700" fill="#ffffff">上手难度</text>
+  <text x="430" y="113" font-size="13" font-weight="700" fill="#ffffff">灵活度</text>
+  <text x="560" y="113" font-size="13" font-weight="700" fill="#ffffff">适合谁</text>
+
+  <!-- 行1 静态托管 -->
+  <rect x="38" y="132" width="684" height="86" rx="10" fill="#ffffff" stroke="#e2e2ee"/>
+  <text x="56" y="160" font-size="14.5" font-weight="700" fill="#1a1a2e">纯静态（Hexo / Hugo / Jekyll）</text>
+  <text x="56" y="180" font-size="12" fill="#6b6b83">Markdown → 生成 HTML → 扔到 GitHub Pages / Vercel</text>
+  <text x="56" y="199" font-size="12" fill="#6b6b83">无后端、无数据库，评论靠第三方</text>
+  <text x="300" y="178" font-size="12.5" fill="#2f8f5b" font-weight="600">低 ★</text>
+  <text x="430" y="178" font-size="12.5" fill="#c98a2b" font-weight="600">中 ★★</text>
+  <text x="560" y="178" font-size="12" fill="#6b6b83">纯写作、要极简</text>
+
+  <!-- 行2 WordPress -->
+  <rect x="38" y="220" width="684" height="86" rx="10" fill="#ffffff" stroke="#e2e2ee"/>
+  <text x="56" y="248" font-size="14.5" font-weight="700" fill="#1a1a2e">WordPress（CMS）</text>
+  <text x="56" y="268" font-size="12" fill="#6b6b83">后台可视化编辑，主题插件生态庞大</text>
+  <text x="56" y="287" font-size="12" fill="#6b6b83">需买服务器/空间，PHP + MySQL 环境</text>
+  <text x="300" y="266" font-size="12.5" fill="#c98a2b" font-weight="600">低 ★</text>
+  <text x="430" y="266" font-size="12.5" fill="#c98a2b" font-weight="600">中 ★★</text>
+  <text x="560" y="266" font-size="12" fill="#6b6b83">非技术、要现成功能</text>
+
+  <!-- 行3 全栈框架（我们） -->
+  <rect x="38" y="308" width="684" height="98" rx="10" fill="#f6f3ff" stroke="#a78bfa" stroke-width="2"/>
+  <text x="56" y="336" font-size="14.5" font-weight="700" fill="#5b3cc4">Next.js + Supabase ★ 我们的选择</text>
+  <text x="56" y="356" font-size="12" fill="#6b5a9e">前后端一套代码、SSR 快、TS 类型安全</text>
+  <text x="56" y="375" font-size="12" fill="#6b5a9e">Supabase 白送 Postgres + 认证 + 存储 + 行级安全</text>
+  <text x="56" y="394" font-size="12" fill="#6b5a9e">Vercel 一键托管，git push 即上线</text>
+  <text x="300" y="360" font-size="12.5" fill="#5b3cc4" font-weight="600">中 ★★★</text>
+  <text x="430" y="360" font-size="12.5" fill="#5b3cc4" font-weight="600">高 ★★★★</text>
+  <text x="560" y="360" font-size="12" fill="#5b3cc4" font-weight="600">想学全栈、要自定义</text>
+
+  <!-- 行4 后端自建 -->
+  <rect x="38" y="408" width="684" height="86" rx="10" fill="#ffffff" stroke="#e2e2ee"/>
+  <text x="56" y="436" font-size="14.5" font-weight="700" fill="#1a1a2e">前后端完全分离（Django/Spring + React/Vue）</text>
+  <text x="56" y="456" font-size="12" fill="#6b6b83">自己写 API + 自己管服务器 + 自己配数据库</text>
+  <text x="56" y="475" font-size="12" fill="#6b6b83">最大自由，但运维成本高</text>
+  <text x="300" y="454" font-size="12.5" fill="#c0392b" font-weight="600">高 ★★★★</text>
+  <text x="430" y="454" font-size="12.5" fill="#2f8f5b" font-weight="600">最高 ★★★★★</text>
+  <text x="560" y="454" font-size="12" fill="#6b6b83">大项目 / 复杂业务</text>
+
+  <!-- 底部说明 -->
+  <rect x="38" y="514" width="684" height="86" rx="12" fill="#fafafd" stroke="#e7e7f0"/>
+  <text x="56" y="540" font-size="13" font-weight="700" fill="#1a1a2e">为什么我们选 Next.js + Supabase？</text>
+  <text x="56" y="562" font-size="12.5" fill="#6b6b83">① 一个 TypeScript 搞定前后端，类型全程可追溯，改起来不容易出错；</text>
+  <text x="56" y="582" font-size="12.5" fill="#6b6b83">② Supabase 免费用 Postgres + 认证 + 图片存储，个人站完全够用、零运维；</text>
+  <text x="56" y="602" font-size="12.5" fill="#6b6b83">③ Vercel 连 GitHub 自动部署，写完 push 一下，全世界就能访问。</text>
+</svg>
