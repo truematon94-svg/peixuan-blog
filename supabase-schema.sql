@@ -82,6 +82,23 @@ create policy "auth_delete_posts" on posts for delete to authenticated using (au
 -- alter table messages add column if not exists private boolean not null default false;
 -- alter table messages add column if not exists parent_id bigint references messages(id) on delete cascade;
 
+-- ===== 图片桶 blog-images（文章插图 / 封面 / 相册图） =====
+-- 推荐直接去 Supabase 控制台 → Storage → New Bucket 建桶：
+--   名字：blog-images
+--   勾选 Public bucket（公开可读）
+--
+-- 或者用 SQL 建桶（若 storage schema 可用）：
+-- insert into storage.buckets (id, name, public) values ('blog-images', 'blog-images', true)
+--   on conflict (id) do nothing;
+--
+-- 访问策略（在 Storage → Policies 里给 blog-images 桶配置，或运行下面三条）：
+-- 任何人可公开读：
+-- create policy "public_read_images" on storage.objects for select using (bucket_id = 'blog-images');
+-- 仅已登录用户可上传：
+-- create policy "auth_upload_images" on storage.objects for insert to authenticated with check (bucket_id = 'blog-images');
+-- 仅已登录用户可删除：
+-- create policy "auth_delete_images" on storage.objects for delete to authenticated using (bucket_id = 'blog-images');
+
 -- ===== 种子数据 =====
 -- 分类
 insert into categories (id,name) values (1,'编程') on conflict (id) do nothing;

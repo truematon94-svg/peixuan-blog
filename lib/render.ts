@@ -29,15 +29,30 @@ export function renderHtml(rawText: string): string {
     const block = rawBlock.trim();
     if (!block) continue;
 
-    // 配图标记 [[img:xxx]]
+    // 配图标记 [[img:xxx]] —— 兼容旧文章；支持本地路径或完整 URL
     if (block.startsWith('[[') && block.endsWith(']]')) {
       const name = block.slice(2, -2).trim();
       if (name.startsWith('img:')) {
-        const src = name.slice(4).trim();
+        let src = name.slice(4).trim();
+        // 完整 URL（http/https）直接使用；否则当作本地静态图
+        if (!/^https?:\/\//i.test(src)) {
+          src = '/static/blogs/img/' + src;
+        }
         out.push(
-          '<figure><img src="/static/blogs/img/' + escapeHtml(src) + '" alt="配图"/></figure>'
+          '<figure><img src="' + escapeHtml(src) + '" alt="配图" loading="lazy"/></figure>'
         );
       }
+      continue;
+    }
+
+    // Markdown 图片语法 ![alt](url) —— 支持自由插图
+    const mdImg = block.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (mdImg) {
+      const alt = mdImg[1] || '配图';
+      const src = mdImg[2];
+      out.push(
+        '<figure><img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/></figure>'
+      );
       continue;
     }
 

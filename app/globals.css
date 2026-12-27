@@ -409,6 +409,14 @@ html[data-theme="light"] body:has(.top-banner) .nav-links a.active { color: #fff
 .btn:hover { color: var(--accent); border-color: var(--accent); }
 .btn-primary { background: var(--accent-grad); color: #fff; border: none; }
 .btn-primary:hover { background: var(--accent-grad); color: #fff; filter: brightness(1.08); }
+.btn-ghost {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+    font-size: .86rem; font-weight: 500; cursor: pointer; transition: all .18s; font-family: inherit;
+}
+.btn-ghost:hover { color: var(--accent); border-color: var(--accent); }
+.btn-ghost:disabled { opacity: .55; cursor: not-allowed; }
+.editor-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 
 footer.site-footer {
     max-width: 1560px; margin: 0 auto; padding: 24px 40px 44px;
