@@ -9,9 +9,10 @@ import {
   getTags, addTag, deleteTag,
   getEducations, upsertEducation, deleteEducation,
   getAlbumPosts, createAlbumPost, updateAlbumPost, deleteAlbumPost,
+  getAlbumCategories, addAlbumCategory, deleteAlbumCategory,
   getSiteProfile, saveSiteProfile,
 } from '@/lib/data';
-import type { Paper, Tag, Education, AlbumPost, SiteProfile } from '@/lib/data';
+import type { Paper, Tag, Education, AlbumPost, AlbumCategory, SiteProfile } from '@/lib/data';
 
 type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'photo';
 
@@ -25,6 +26,7 @@ export default function AdminPage() {
   const [papers, setPapers] = useState<Paper[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [albumPosts, setAlbumPosts] = useState<AlbumPost[]>([]);
+  const [albumCategories, setAlbumCategories] = useState<AlbumCategory[]>([]);
   const [profile, setProfile] = useState<SiteProfile | null>(null);
 
   // 登录态
@@ -38,8 +40,8 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [e, p, t, al, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getAlbumPosts(), getSiteProfile()]);
-    setEducations(e); setPapers(p); setTags(t); setAlbumPosts(al); setProfile(pr);
+    const [e, p, t, al, ac, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getAlbumPosts(), getAlbumCategories(), getSiteProfile()]);
+    setEducations(e); setPapers(p); setTags(t); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr);
     setLoading(false);
   }, []);
 
@@ -92,7 +94,7 @@ export default function AdminPage() {
             {tab === 'edu' && <EduManager items={educations} onReload={loadAll} flash={flash} />}
             {tab === 'paper' && <PaperManager items={papers} onReload={loadAll} flash={flash} />}
             {tab === 'tag' && <TagManager items={tags} onReload={loadAll} flash={flash} />}
-            {tab === 'photo' && <AlbumManager items={albumPosts} onReload={loadAll} flash={flash} />}
+            {tab === 'photo' && <AlbumManager items={albumPosts} categories={albumCategories} onReload={loadAll} flash={flash} />}
           </>
         )}
       </div>
@@ -272,9 +274,9 @@ function TagManager({ items, onReload, flash }: { items: Tag[]; onReload: () => 
 }
 
 /* ---------- 相册动态（朋友圈风格） ---------- */
-function AlbumManager({ items, onReload, flash }: { items: AlbumPost[]; onReload: () => void; flash: (m: string) => void }) {
+function AlbumManager({ items, categories, onReload, flash }: { items: AlbumPost[]; categories: AlbumCategory[]; onReload: () => void; flash: (m: string) => void }) {
   const [caption, setCaption] = useState('');
-  const [category, setCategory] = useState('');
+  const [categoryId, setCategoryId] = useState<string>('');
   const [location, setLocation] = useState('');
   const [dateTaken, setDateTaken] = useState('');
   // 待发布的图列表（按顺序，存 URL）
@@ -283,17 +285,18 @@ function AlbumManager({ items, onReload, flash }: { items: AlbumPost[]; onReload
   const [uploadCount, setUploadCount] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
+  const [newCat, setNewCat] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   function resetForm() {
-    setCaption(''); setCategory(''); setLocation(''); setDateTaken('');
+    setCaption(''); setCategoryId(''); setLocation(''); setDateTaken('');
     setImages([]); setEditId(null);
   }
 
   function startEdit(p: AlbumPost) {
     setEditId(p.id);
     setCaption(p.caption);
-    setCategory(p.category);
+    setCategoryId(p.category_id != null ? String(p.category_id) : '');
     setLocation(p.location);
     setDateTaken(p.date_taken);
     setImages(p.photos.map((ph) => ph.image));
@@ -334,7 +337,12 @@ function AlbumManager({ items, onReload, flash }: { items: AlbumPost[]; onReload
   async function publish() {
     if (!images.length) { flash('请先上传至少一张图片'); return; }
     setPublishing(true);
-    const payload = { caption: caption.trim(), category: category.trim(), location: location.trim(), date_taken: dateTaken.trim() };
+    const payload = {
+      caption: caption.trim(),
+      category_id: categoryId ? Number(categoryId) : null,
+      location: location.trim(),
+      date_taken: dateTaken.trim(),
+    };
     const ok = editId
       ? await updateAlbumPost(editId, { ...payload, images })
       : await createAlbumPost({ ...payload, images });
@@ -343,23 +351,49 @@ function AlbumManager({ items, onReload, flash }: { items: AlbumPost[]; onReload
     if (ok) { resetForm(); onReload(); }
   }
 
+  async function addCat() {
+    if (!newCat.trim()) { flash('请输入分类名'); return; }
+    const ok = await addAlbumCategory(newCat.trim());
+    flash(ok ? '已添加分类' : '添加失败');
+    if (ok) { setNewCat(''); onReload(); }
+  }
+
   return (
     <div className="card admin-panel">
-      <h3 className="admin-panel-title">{editId ? '编辑动态' : '发布新动态'}</h3>
-      <div className="admin-hint">写一段文字 + 批量选图，可拖拽/按钮调整顺序，发布后成为相册里的一条动态。</div>
+      <h3 className="admin-panel-title">相册分类</h3>
+      <div className="admin-hint">动态按分类归档，相册页与主页会按分类分栏展示。</div>
+      <div className="admin-inline">
+        <input placeholder="新分类名（如 活动 / 生活 / 旅行）" value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addCat()} />
+        <button className="btn btn-primary" onClick={addCat}>添加分类</button>
+      </div>
+      <div className="tags" style={{ marginTop: '12px' }}>
+        {categories.map((c) => (
+          <span className="tag admin-tag" key={c.id}>
+            {c.name}
+            <button className="tag-x" onClick={async () => { if (confirm(`删除分类「${c.name}」？该分类下的动态会变为未分类。`)) { await deleteAlbumCategory(c.id); flash('已删除'); onReload(); } }} title="删除">×</button>
+          </span>
+        ))}
+        {categories.length === 0 ? <span className="admin-hint" style={{ margin: 0 }}>还没有分类，先添加一个。</span> : null}
+      </div>
 
+      <hr style={{ margin: '20px 0', border: 'none', borderTop: '1px solid var(--border)' }} />
+
+      <h3 className="admin-panel-title">{editId ? '编辑动态' : '发布新动态'}</h3>
       <label className="admin-label">文字（这条动态的文案，整组共用）</label>
       <textarea className="admin-textarea" style={{ minHeight: '72px' }} placeholder="写点什么…（如：广州阿那亚的一天）" value={caption} onChange={(e) => setCaption(e.target.value)} />
 
       <div className="admin-grid" style={{ marginTop: '10px' }}>
-        <input placeholder="分组（如 旅行 / 深圳，选填）" value={category} onChange={(e) => setCategory(e.target.value)} />
+        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <option value="">选择分类…</option>
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
         <input placeholder="地点（选填）" value={location} onChange={(e) => setLocation(e.target.value)} />
         <input placeholder="时间（如 2026.09，选填）" value={dateTaken} onChange={(e) => setDateTaken(e.target.value)} />
       </div>
 
       <div className="admin-actions">
         <button className="btn btn-primary" type="button" onClick={() => fileRef.current?.click()} disabled={uploading}>
-          {uploading ? `上传中 ${uploadCount}/${uploadCount || '…'}…` : '＋ 批量选图'}
+          {uploading ? `上传中 ${uploadCount}…` : '＋ 批量选图'}
         </button>
         <button className="btn btn-primary" type="button" onClick={publish} disabled={publishing || uploading}>
           {publishing ? '发布中…' : editId ? '保存修改' : '发布动态'}
@@ -393,7 +427,7 @@ function AlbumManager({ items, onReload, flash }: { items: AlbumPost[]; onReload
             {p.photos[0] ? <img className="admin-thumb" src={p.photos[0].image} alt="" /> : null}
             <div className="admin-row-main">
               <strong>{p.caption || '（无文字）'}</strong>
-              <span className="admin-row-sub">{p.photos.length} 张{p.category ? ' · ' + p.category : ''}{p.location ? ' · ' + p.location : ''}{p.date_taken ? ' · ' + p.date_taken : ''}</span>
+              <span className="admin-row-sub">{p.photos.length} 张{p.category_name ? ' · ' + p.category_name : ''}{p.location ? ' · ' + p.location : ''}{p.date_taken ? ' · ' + p.date_taken : ''}</span>
             </div>
             <div className="admin-row-btns">
               <button className="btn-ghost" onClick={() => startEdit(p)}>编辑</button>

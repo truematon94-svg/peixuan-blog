@@ -486,11 +486,11 @@ textarea#text { min-height: 320px; }
 .admin-panel > input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: .88rem; font-family: inherit; }
 .admin-panel > input:focus { outline: none; border-color: var(--accent); }
 .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.admin-grid input, .admin-inline input, .admin-textarea {
+.admin-grid input, .admin-inline input, .admin-textarea, .admin-grid select {
     width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
     background: var(--surface); color: var(--ink); font-size: .88rem; font-family: inherit;
 }
-.admin-grid input:focus, .admin-inline input:focus, .admin-textarea:focus { outline: none; border-color: var(--accent); }
+.admin-grid input:focus, .admin-inline input:focus, .admin-textarea:focus, .admin-grid select:focus { outline: none; border-color: var(--accent); }
 .admin-textarea { min-height: 72px; resize: vertical; margin-top: 10px; }
 .admin-inline { display: flex; gap: 10px; }
 .admin-inline input { flex: 1; }
@@ -597,18 +597,48 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .body hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .post-nav { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
 
-/* ---- 相册页（朋友圈风格） ---- */
-.album-feed { display: flex; flex-direction: column; gap: 20px; }
-.album-post { padding: 20px; }
-.album-post-text { font-size: .95rem; line-height: 1.7; color: var(--ink); margin-bottom: 14px; white-space: pre-wrap; }
-.album-post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.album-post-grid.single { grid-template-columns: 1fr; }
-.album-post-photo { border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: var(--bg-2); }
-.album-post-grid.single .album-post-photo { aspect-ratio: 4/3; }
-.album-post-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
-.album-post-photo:hover img { transform: scale(1.05); }
-.album-post-meta { margin-top: 12px; font-size: .78rem; color: var(--ink-3); display: flex; align-items: center; gap: 10px; }
+/* ---- 相册页（分类 + 卡片流） ---- */
+.album-cats { display: flex; flex-direction: column; gap: 34px; }
+.album-cat-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.album-cat-title { font-size: 1.15rem; font-weight: 650; color: var(--ink); letter-spacing: .5px; }
+.album-cat-count { font-size: .8rem; color: var(--ink-3); }
+.album-empty { padding: 24px; color: var(--ink-3); font-size: .88rem; }
+.album-card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.album-card { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.album-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.album-card-cover { position: relative; aspect-ratio: 4/3; background: var(--bg-2); }
+.album-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album-card-cover-empty { display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .85rem; }
+.album-card-badge { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: .72rem; }
+.album-card-body { padding: 12px 14px; }
+.album-card-text { font-size: .9rem; color: var(--ink); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.album-card-meta { margin-top: 8px; font-size: .76rem; color: var(--ink-3); display: flex; gap: 12px; }
 .album-meta-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); margin-right: 10px; }
+
+/* ---- 相册详情页 ---- */
+.album-detail { padding: 24px; }
+.album-detail-text { font-size: 1rem; line-height: 1.8; color: var(--ink); white-space: pre-wrap; margin-bottom: 12px; }
+.album-detail-meta { font-size: .8rem; color: var(--ink-3); display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.album-detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.album-detail-grid:has(.album-detail-photo:only-child) { grid-template-columns: 1fr; }
+.album-detail-photo { border-radius: 10px; overflow: hidden; background: var(--bg-2); }
+.album-detail-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.back-link { display: inline-block; margin-bottom: 16px; font-size: .88rem; color: var(--ink-2); text-decoration: none; }
+.back-link:hover { color: var(--accent); }
+
+/* ---- 首页「最新影像」分栏卡片 ---- */
+.home-album { display: flex; flex-direction: column; gap: 16px; }
+.home-album-col-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.home-album-col-title { font-size: .92rem; font-weight: 600; color: var(--ink); }
+.home-album-col-more { font-size: .78rem; color: var(--ink-3); text-decoration: none; }
+.home-album-col-more:hover { color: var(--accent); }
+.home-album-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.home-album-card { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .2s; }
+.home-album-card:hover { transform: translateY(-2px); }
+.home-album-card-cover { position: relative; aspect-ratio: 4/3; background: var(--bg-2); }
+.home-album-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.home-album-card-text { padding: 8px 10px; font-size: .78rem; color: var(--ink); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
 .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .photo-item { border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 4/3; background: var(--bg-2); }
 .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
@@ -839,6 +869,7 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 }
 @media (max-width: 720px) {
     .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    .album-card-grid { grid-template-columns: repeat(2, 1fr); }
     .dirs { grid-template-columns: 1fr; }
     .cv-head { flex-direction: column; text-align: center; }
     .edu-item { flex-direction: column; gap: 6px; }

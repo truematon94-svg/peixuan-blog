@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getSiteProfile, getLatestAlbumPhotos } from '@/lib/data';
+import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getSiteProfile, getAlbumHomeCards } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
@@ -7,10 +7,10 @@ import Hero from '@/components/Hero';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [posts, educations, photos, stats, categories, papers, tags, profile] = await Promise.all([
+  const [posts, educations, albumCats, stats, categories, papers, tags, profile] = await Promise.all([
     getPosts(6),
     getEducations(),
-    getLatestAlbumPhotos(6),
+    getAlbumHomeCards(),
     getStats(),
     getCategories(),
     getPapers(),
@@ -128,14 +128,33 @@ export default async function Home() {
           <WeatherClock />
           <div className="card reveal">
             <div className="card-title"><span data-i18n="home.photos">最新影像</span> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
-            <div className="photo-mini">
-              {photos.length ? photos.map((ph, i) => (
-                <Link key={i} href="/album">
-                  <img src={ph.image} alt={ph.caption} loading="lazy" decoding="async" />
-                  <span className="cap">{ph.caption}</span>
-                </Link>
-              )) : <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有照片。</div>}
-            </div>
+            {albumCats.length === 0 ? (
+              <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有照片。</div>
+            ) : (
+              <div className="home-album">
+                {albumCats.map((c: any) => (
+                  <div className="home-album-col" key={c.id}>
+                    <div className="home-album-col-head">
+                      <span className="home-album-col-title">{c.name}</span>
+                      <Link className="home-album-col-more" href="/album">查看全部 →</Link>
+                    </div>
+                    <div className="home-album-cards">
+                      {c.cards.length === 0 ? (
+                        <div style={{ fontSize: '.8rem', color: 'var(--ink-3)' }}>暂无</div>
+                      ) : c.cards.slice(0, 2).map((card: any) => (
+                        <Link className="home-album-card" key={card.id} href={`/album/${card.id}`}>
+                          <div className="home-album-card-cover">
+                            <img src={card.cover} alt={card.caption} loading="lazy" decoding="async" />
+                            {card.count > 1 ? <span className="album-card-badge">{card.count} 张</span> : null}
+                          </div>
+                          <div className="home-album-card-text">{card.caption}</div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </aside>
       </div>
