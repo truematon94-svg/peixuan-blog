@@ -52,7 +52,6 @@ export default function NewPostPage() {
         <div className="card form-card form-card-wide">
           <div className="page-head">
             <h1>写文章</h1>
-            <div className="sub">支持标题、引用、插图、$$公式$$，可实时预览。</div>
           </div>
           {error && !hasSupabase ? <div className="gb-note" style={{ color: '#e11', marginBottom: '12px' }}>{error}</div> : null}
           <PostEditor

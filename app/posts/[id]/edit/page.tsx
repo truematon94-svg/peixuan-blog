@@ -61,7 +61,6 @@ export default function EditPostPage() {
         <div className="card form-card form-card-wide">
           <div className="page-head">
             <h1>编辑文章</h1>
-            <div className="sub">支持标题、引用、插图、$$公式$$，可实时预览。</div>
           </div>
           {loading && !error ? <div className="gb-note">加载中…</div> : null}
           {error && !initial ? <div className="gb-note" style={{ color: '#e11', marginBottom: '12px' }}>{error}</div> : null}
