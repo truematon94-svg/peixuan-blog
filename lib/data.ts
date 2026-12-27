@@ -325,18 +325,21 @@ export async function getAlbumPosts(): Promise<AlbumPost[]> {
       .select('*, album_photos(*), album_categories(name)')
       .order('created_at', { ascending: false });
     if (error || !posts) return [];
-    return (posts as any[]).map((p) => ({
-      id: p.id,
-      caption: p.caption || '',
-      category_id: p.category_id ?? null,
-      category_name: p.album_categories?.name || '未分类',
-      location: p.location || '',
-      date_taken: p.date_taken || '',
-      created_at: p.created_at,
-      photos: (p.album_photos || [])
-        .map((ph: any) => ({ id: ph.id, image: ph.image, sort_order: ph.sort_order ?? 0 }))
-        .sort((a: any, b: any) => a.sort_order - b.sort_order),
-    }));
+    return (posts as any[])
+      .map((p) => ({
+        id: p.id,
+        caption: p.caption || '',
+        category_id: p.category_id ?? null,
+        category_name: p.album_categories?.name || '未分类',
+        location: p.location || '',
+        date_taken: p.date_taken || '',
+        created_at: p.created_at,
+        photos: (p.album_photos || [])
+          .map((ph: any) => ({ id: ph.id, image: ph.image, sort_order: ph.sort_order ?? 0 }))
+          .sort((a: any, b: any) => a.sort_order - b.sort_order),
+      }))
+      // 按拍摄日期倒序（最新在前）；日期格式为 YYYY.MM.DD，字符串倒序即时间倒序
+      .sort((a: any, b: any) => (b.date_taken || '').localeCompare(a.date_taken || ''));
   } catch (err) {
     console.error('getAlbumPosts 失败:', err);
     return [];
