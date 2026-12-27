@@ -426,7 +426,7 @@ function AlbumManager({ items, categories, onReload, flash }: { items: AlbumPost
           <div className="admin-row" key={p.id}>
             {p.photos[0] ? <img className="admin-thumb" src={p.photos[0].image} alt="" /> : null}
             <div className="admin-row-main">
-              <strong>{p.caption || '（无文字）'}</strong>
+              <strong>{p.caption || (p.location || p.date_taken ? '（未填文案）' : '')}</strong>
               <span className="admin-row-sub">{p.photos.length} 张{p.category_name ? ' · ' + p.category_name : ''}{p.location ? ' · ' + p.location : ''}{p.date_taken ? ' · ' + p.date_taken : ''}</span>
             </div>
             <div className="admin-row-btns">

@@ -43,7 +43,7 @@ export default async function Album() {
                             <div className="album-card-cover album-card-cover-empty">无图</div>
                           )}
                           <div className="album-card-body">
-                            <div className="album-card-text">{p.caption || '（无文字）'}</div>
+                            {p.caption ? <div className="album-card-text">{p.caption}</div> : null}
                             <div className="album-card-meta">
                               {p.location ? <span>{p.location}</span> : null}
                               {p.date_taken ? <span>{p.date_taken}</span> : null}
@@ -72,7 +72,7 @@ export default async function Album() {
                         </div>
                       ) : <div className="album-card-cover album-card-cover-empty">无图</div>}
                       <div className="album-card-body">
-                        <div className="album-card-text">{p.caption || '（无文字）'}</div>
+                        {p.caption ? <div className="album-card-text">{p.caption}</div> : null}
                         <div className="album-card-meta">
                           {p.location ? <span>{p.location}</span> : null}
                           {p.date_taken ? <span>{p.date_taken}</span> : null}
