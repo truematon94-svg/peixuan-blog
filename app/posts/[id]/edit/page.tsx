@@ -13,7 +13,7 @@ export default function EditPostPage() {
   const params = useParams();
   const id = parseInt(params.id as string, 10);
   const [categories, setCategories] = useState<Cat[]>([]);
-  const [initial, setInitial] = useState<{ title: string; text: string; categoryId: string; cover: string } | null>(null);
+  const [initial, setInitial] = useState<{ title: string; text: string; categoryId: string; cover: string; date: string } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -31,23 +31,28 @@ export default function EditPostPage() {
         text: post.text,
         categoryId: post.category_id ? String(post.category_id) : '',
         cover: post.cover || '',
+        date: post.date_added ? String(post.date_added).slice(0, 10) : '',
       });
       setLoading(false);
     });
   }, [id, router]);
 
-  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string }) {
+  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string; date: string }) {
     setError('');
     setSaving(true);
     if (!hasSupabase || !supabase) return;
+    const updateRow: Record<string, unknown> = {
+      title: payload.title,
+      text: payload.text,
+      cover: payload.cover,
+      category_id: payload.categoryId ? parseInt(payload.categoryId) : null,
+    };
+    if (payload.date) {
+      updateRow.date_added = new Date(payload.date + 'T12:00:00').toISOString();
+    }
     const { error: updErr } = await supabase
       .from('posts')
-      .update({
-        title: payload.title,
-        text: payload.text,
-        cover: payload.cover,
-        category_id: payload.categoryId ? parseInt(payload.categoryId) : null,
-      })
+      .update(updateRow)
       .eq('id', id);
     setSaving(false);
     if (updErr) { setError(updErr.message); return; }
@@ -70,6 +75,7 @@ export default function EditPostPage() {
               initialText={initial.text}
               initialCategoryId={initial.categoryId}
               initialCover={initial.cover}
+              initialDate={initial.date}
               categories={categories}
               submitting={saving}
               submitLabel="保存"

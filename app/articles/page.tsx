@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getPosts, getCategoryStats, getPublishHeatmap } from '@/lib/data';
-import { formatDateDot, readingTime } from '@/lib/render';
+import { formatDateDot, readingTime, wordCount } from '@/lib/render';
 import DonutChart from '@/components/DonutChart';
 import Heatmap from '@/components/Heatmap';
 import AdminBar from '@/components/AdminBar';
@@ -48,7 +48,8 @@ export default async function Articles() {
                   <div className="t">{post.title}</div>
                   <div className="meta">
                     <span>{formatDateDot(post.date_added)}</span>
-                    <span>{readingTime(post.text)} min read</span>
+                    <span>{wordCount(post.text)} 字</span>
+                    <span>{readingTime(post.text)} 分钟</span>
                   </div>
                 </div>
                 {post.category ? <span className="cat">{post.category.name}</span> : null}

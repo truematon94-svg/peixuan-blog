@@ -120,7 +120,14 @@ export function renderHtml(rawText: string): string {
     if (headingMatch) {
       const level = headingMatch[1].length; // 2/3/4
       const tag = 'h' + Math.min(level, 4);
-      out.push('<' + tag + '>' + inline(headingMatch[2].trim()) + '</' + tag + '>');
+      const rawTitle = headingMatch[2].trim();
+      const plain = rawTitle
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .trim();
+      const id = slugify(plain);
+      out.push('<' + tag + ' id="' + escapeHtml(id) + '">' + inline(rawTitle) + '</' + tag + '>');
       continue;
     }
 
@@ -130,9 +137,80 @@ export function renderHtml(rawText: string): string {
   return out.join('');
 }
 
-// 阅读时长（每分钟约 400 字）
+// 生成标题锚点 id（中文友好：保留中英文数字，空格转连字符，去重）
+function slugify(s: string): string {
+  const base = s
+    .trim()
+    .toLowerCase()
+    .replace(/[^\w\u4e00-\u9fa5]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return base || 'section';
+}
+
+// 从 Markdown 提取标题，生成目录（返回 [{ id, text, level }]）
+export type TocItem = { id: string; text: string; level: number };
+export function extractToc(rawText: string): TocItem[] {
+  const text = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const items: TocItem[] = [];
+  const seen = new Set<string>();
+  for (const rawLine of text.split('\n')) {
+    const m = rawLine.trimStart().match(/^(#{2,4})\s+(.+)$/);
+    if (!m) continue;
+    const level = m[1].length;
+    const title = m[2].trim();
+    // 去掉标题里的行内 markdown 符号，得到纯文本
+    const plain = title
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+      .trim();
+    if (!plain) continue;
+    let id = slugify(plain);
+    let n = 2;
+    while (seen.has(id)) { id = slugify(plain) + '-' + n; n++; }
+    seen.add(id);
+    items.push({ id, text: plain, level });
+  }
+  return items;
+}
+
+// 统计正文真实可见字数（剔除 Markdown 语法符号、图片标记、代码块、公式等）
+export function wordCount(rawText: string): number {
+  const text = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  let s = text
+    // 图片：[[img:xxx]] 与 ![alt](url)
+    .replace(/\[\[img:[^\]]*\]\]/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    // 代码块（```...```）
+    .replace(/```[\s\S]*?```/g, '')
+    // 公式块 $$...$$
+    .replace(/\$\$[\s\S]*?\$\$/g, '')
+    // 行内公式 $...$
+    .replace(/\$[^$\n]+\$/g, '')
+    // 标题 # 符号
+    .replace(/^#{2,4}\s+/gm, '')
+    // 引用 > 符号
+    .replace(/^>\s?/gm, '')
+    // 列表符号 - * + 和 数字.
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/^\s*\d+[.)]\s+/gm, '')
+    // 分隔线 --- ***
+    .replace(/^(-{3,}|\*{3,})$/gm, '')
+    // 加粗/斜体/行内代码标记
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1');
+  // 去掉所有空白，剩下的就是实际可读字符数（中文+英文+数字）
+  const visible = s.replace(/\s/g, '');
+  return visible.length;
+}
+
+// 阅读时长：按真实字数估算（中文约 300 字/分钟，中英混合取 300，更贴近真实阅读速度）
 export function readingTime(text: string): number {
-  return Math.max(1, Math.ceil(text.length / 400));
+  const n = wordCount(text);
+  if (n === 0) return 1;
+  return Math.max(1, Math.round(n / 300));
 }
 
 // 归一化日期字符串：兼容 Supabase 的 ISO（含 +00:00 / 微秒）与本地 seed 的 "YYYY-MM-DD HH:mm:ss"

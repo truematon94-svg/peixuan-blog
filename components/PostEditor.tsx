@@ -67,6 +67,7 @@ export default function PostEditor({
   initialText = '',
   initialCategoryId = '',
   initialCover = '',
+  initialDate = '',
   categories,
   submitting,
   submitLabel,
@@ -76,15 +77,17 @@ export default function PostEditor({
   initialText?: string;
   initialCategoryId?: string;
   initialCover?: string;
+  initialDate?: string;
   categories: Cat[];
   submitting: boolean;
   submitLabel: string;
-  onSubmit: (payload: { title: string; text: string; categoryId: string; cover: string }) => void;
+  onSubmit: (payload: { title: string; text: string; categoryId: string; cover: string; date: string }) => void;
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [text, setText] = useState(initialText);
   const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [cover, setCover] = useState(initialCover);
+  const [date, setDate] = useState(initialDate);
   const [mode, setMode] = useState<'edit' | 'preview'>('edit');
   const [uploading, setUploading] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -190,7 +193,7 @@ export default function PostEditor({
     setError('');
     if (!title.trim()) { setError('请先填写标题'); return; }
     if (!text.trim()) { setError('请先填写正文'); return; }
-    onSubmit({ title: title.trim(), text, categoryId, cover });
+    onSubmit({ title: title.trim(), text, categoryId, cover, date });
   }
 
   // 快捷工具栏按钮定义
@@ -220,6 +223,12 @@ export default function PostEditor({
           <option value="">（无分类）</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="date">发布日期</label>
+        <input type="date" id="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <span className="field-hint">留空则使用当前时间；设置后文章按此日期排序显示</span>
       </div>
 
       <div className="form-field">

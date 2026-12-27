@@ -624,6 +624,50 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .body hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .post-nav { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
 
+/* ---- 文章页左侧目录 (TOC) ---- */
+.post-layout {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 760px);
+  gap: 40px;
+  justify-content: center;
+  align-items: start;
+}
+.post-layout .post-nav { grid-column: 1 / -1; }
+.post-layout > .post { grid-column: 2; min-width: 0; }
+
+.toc-side { position: sticky; top: 90px; grid-column: 1; }
+.toc { font-size: .86rem; }
+.toc-title {
+  font-family: var(--serif); font-weight: 600; font-size: .78rem;
+  text-transform: uppercase; letter-spacing: .12em;
+  color: var(--ink-3); margin-bottom: 14px; padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+.toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 160px); overflow-y: auto; }
+.toc-list .toc-sub { padding-left: 14px; }
+.toc-link {
+  display: block; padding: 6px 10px; border-radius: 8px;
+  color: var(--ink-2); text-decoration: none; line-height: 1.45;
+  border-left: 2px solid transparent;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.toc-link:hover { color: var(--accent); background: var(--accent-soft); }
+.toc-link.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+/* 锚点跳转留出顶部空间 */
+article.post .body h2, article.post .body h3, article.post .body h4 { scroll-margin-top: 90px; }
+
+/* 移动端：目录隐藏，正文单栏 */
+@media (max-width: 900px) {
+  .post-layout { grid-template-columns: 1fr; gap: 0; }
+  .post-layout > .post { grid-column: 1; }
+  .toc-side { display: none; }
+}
+
 /* ---- 相册页（分类 + 卡片流） ---- */
 .album-cats { display: flex; flex-direction: column; gap: 34px; }
 .album-cat-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
@@ -935,6 +979,8 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 }
 .form-card .form-field input:focus, .form-card .form-field textarea:focus, .form-card .form-field select:focus { outline: none; border-color: var(--accent); }
 .form-card .form-field textarea { resize: vertical; min-height: 320px; font-family: monospace; }
+.form-card .form-field input[type="date"] { width: auto; max-width: 220px; }
+.form-card .field-hint { font-size: .76rem; color: var(--ink-3); line-height: 1.5; }
 
 @media (max-width: 980px) {
     .layout { grid-template-columns: 1fr; }

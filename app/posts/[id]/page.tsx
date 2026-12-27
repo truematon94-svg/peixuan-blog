@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPost } from '@/lib/data';
-import { renderHtml, readingTime, formatDateCn } from '@/lib/render';
+import { renderHtml, readingTime, formatDateCn, extractToc, wordCount } from '@/lib/render';
 import AdminBar from '@/components/AdminBar';
+import Toc from '@/components/Toc';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,15 +13,23 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
   const post = await getPost(id);
   if (!post) notFound();
 
+  const tocItems = extractToc(post.text);
+
   return (
-    <main className="main-col" style={{ gridColumn: '1 / -1', maxWidth: '760px', margin: '0 auto' }}>
+    <main className="post-layout">
       <AdminBar postId={id} />
+      {tocItems.length > 0 ? (
+        <aside className="toc-side">
+          <Toc items={tocItems} />
+        </aside>
+      ) : null}
       <article className="post card" style={{ padding: '36px' }}>
         <div className="cat">{post.category ? post.category.name : ''}</div>
         <h1>{post.title}</h1>
         <div className="meta">
           <span>{formatDateCn(post.date_added)}</span>
-          <span>{readingTime(post.text)} min read</span>
+          <span>{wordCount(post.text)} 字</span>
+          <span>{readingTime(post.text)} 分钟</span>
           <span>by Peixuan Li</span>
         </div>
         {post.cover ? <figure className="post-cover"><img src={post.cover} alt={post.title} /></figure> : null}
