@@ -53,7 +53,7 @@ export default function NewPostPage() {
           <div className="page-head">
             <h1>写文章</h1>
           </div>
-          {error && !hasSupabase ? <div className="gb-note" style={{ color: '#e11', marginBottom: '12px' }}>{error}</div> : null}
+          {error ? <div className="gb-note" style={{ color: '#e11', marginBottom: '12px' }}>{error}</div> : null}
           <PostEditor
             categories={categories}
             submitting={loading}

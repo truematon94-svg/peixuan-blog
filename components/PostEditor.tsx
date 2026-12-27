@@ -188,7 +188,8 @@ export default function PostEditor({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!title.trim() || !text.trim()) return;
+    if (!title.trim()) { setError('请先填写标题'); return; }
+    if (!text.trim()) { setError('请先填写正文'); return; }
     onSubmit({ title: title.trim(), text, categoryId, cover });
   }
 
