@@ -470,6 +470,47 @@ textarea#text { min-height: 320px; }
 .cover-picker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .cover-preview { width: 120px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
 
+/* ---- 后台内容管理页 /admin ---- */
+.admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.admin-tab {
+    padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink-2); font-size: .86rem; font-weight: 500;
+    cursor: pointer; transition: all .18s; font-family: inherit;
+}
+.admin-tab.active { color: #fff; background: var(--accent-grad); border-color: transparent; }
+.admin-tab:not(.active):hover { color: var(--accent); border-color: var(--accent); }
+.admin-panel { padding: 20px; }
+.admin-panel-title { font-size: .95rem; font-weight: 600; margin-bottom: 12px; }
+.admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.admin-grid input, .admin-inline input, .admin-textarea {
+    width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); font-size: .88rem; font-family: inherit;
+}
+.admin-grid input:focus, .admin-inline input:focus, .admin-textarea:focus { outline: none; border-color: var(--accent); }
+.admin-textarea { min-height: 72px; resize: vertical; margin-top: 10px; }
+.admin-inline { display: flex; gap: 10px; }
+.admin-inline input { flex: 1; }
+.admin-actions { display: flex; gap: 10px; margin-top: 12px; }
+.admin-list { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.admin-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2);
+}
+.admin-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.admin-row-main strong { font-size: .9rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-row-sub { font-size: .78rem; color: var(--ink-3); }
+.admin-row-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.admin-row-btns .btn-ghost { padding: 5px 10px; font-size: .8rem; }
+.admin-del:hover { color: #e11; border-color: #e11; }
+.admin-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); flex-shrink: 0; }
+.admin-tag { display: inline-flex; align-items: center; gap: 6px; }
+.tag-x {
+    border: none; background: transparent; color: var(--ink-3); cursor: pointer;
+    font-size: 1rem; line-height: 1; padding: 0 2px; transition: color .15s;
+}
+.tag-x:hover { color: #e11; }
+@media (max-width: 640px) { .admin-grid { grid-template-columns: 1fr; } }
+
 /* 文章封面 */
 .post-cover { margin: 18px 0 8px; }
 .post-cover img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; }

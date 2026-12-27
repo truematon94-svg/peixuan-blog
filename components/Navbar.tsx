@@ -139,6 +139,7 @@ export default function Navbar() {
           {loggedIn ? (
             <>
               <Link href="/posts/new" className="nav-login"><span>{t('写文章', 'Write')}</span></Link>
+              <Link href="/admin" className="nav-login" style={{ background: 'transparent' }}><span>{t('管理后台', 'Admin')}</span></Link>
               <Link href="/guestbook" className="nav-login" style={{ background: 'transparent' }}><span>{t('管理留言', 'Messages')}</span></Link>
               <a href="/logout" className="nav-login" style={{ background: 'transparent' }}><span>{t('退出', 'Logout')}</span></a>
             </>
@@ -171,6 +172,7 @@ export default function Navbar() {
           {loggedIn ? (
             <>
               <Link href="/posts/new" className="nav-login"><span>{t('写文章', 'Write')}</span></Link>
+              <Link href="/admin" className="nav-login"><span>{t('管理后台', 'Admin')}</span></Link>
               <Link href="/guestbook" className="nav-login"><span>{t('管理留言', 'Messages')}</span></Link>
               <a href="/logout" className="nav-login"><span>{t('退出', 'Logout')}</span></a>
             </>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPosts, getEducations, getPhotos, getStats, getCategories } from '@/lib/data';
+import { getPosts, getEducations, getPhotos, getStats, getCategories, getPapers, getTags } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
@@ -7,12 +7,14 @@ import Hero from '@/components/Hero';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [posts, educations, photos, stats, categories] = await Promise.all([
+  const [posts, educations, photos, stats, categories, papers, tags] = await Promise.all([
     getPosts(6),
     getEducations(),
     getPhotos(6),
     getStats(),
     getCategories(),
+    getPapers(),
+    getTags(),
   ]);
 
   return (
@@ -78,12 +80,9 @@ export default async function Home() {
             <p>工具栈上，Python 是主力，pandas / NumPy / PyTorch / LightGBM 用得最熟，配 SQL 取数、LaTeX 写论文、Zotero 管文献，Git / GitHub 做版本管理。</p>
             <p>不写代码的时候，我听音乐、一个人去旅行，或找一家安静的咖啡馆坐一下午。</p>
             <div className="tags">
-              <span className="tag">量化研究</span>
-              <span className="tag">多因子</span>
-              <span className="tag">机器学习</span>
-              <span className="tag">Python</span>
-              <span className="tag">PyTorch</span>
-              <span className="tag">LightGBM</span>
+              {tags.length ? tags.map((t) => (
+                <span className="tag" key={t.id}>{t.name}</span>
+              )) : null}
             </div>
           </section>
 
@@ -94,30 +93,16 @@ export default async function Home() {
               <a className="more" href="/research" data-i18n="home.allResearch">全部科研 →</a>
             </div>
             <div className="papers">
-              <a className="paper" href="https://github.com/truematon94-svg/a-share-ml-return-prediction" target="_blank" rel="noopener">
-                <div className="thumb">机</div>
-                <div className="info">
-                  <h3>市场感知与多股票关联的机器学习选股研究</h3>
-                  <div className="meta"><span className="tag">个人项目</span>2026.11 至今</div>
-                  <div className="abs">在沪深 300 日频面板上统一信息集，比较 OLS、Ridge、LightGBM、XGBoost、MLP、Transformer 与 MASTER 八类模型，并以冻结锁箱检验真实可交易收益。</div>
-                </div>
-              </a>
-              <a className="paper" href="https://github.com/truematon94-svg/csi300-multifactor-alpha-enhancement" target="_blank" rel="noopener">
-                <div className="thumb">因</div>
-                <div className="info">
-                  <h3>沪深 300 多因子 Alpha 与约束型指数增强</h3>
-                  <div className="meta"><span className="tag">个人项目</span>2026.11</div>
-                  <div className="abs">构建 9 个价值、质量、成长、动量、低波与流动性因子，完成中性化与 RankICIR 检验，并在个股主动权重、行业偏离与换手约束下做指数增强回测。</div>
-                </div>
-              </a>
-              <a className="paper" href="https://github.com/truematon94-svg/a-share-sue-pead-replication" target="_blank" rel="noopener">
-                <div className="thumb">事</div>
-                <div className="info">
-                  <h3>A 股事件因子复现与样本外衰减研究</h3>
-                  <div className="meta"><span className="tag">个人项目</span>2026.11</div>
-                  <div className="abs">复现 SUE / PEAD 业绩超预期与公告后漂移因子，RankIC 与研报基本一致；将研究窗口外推至 2021–2025，检验信号在样本外的衰减。</div>
-                </div>
-              </a>
+              {papers.length ? papers.map((p) => (
+                <a className="paper" key={p.id} href={p.link || '#'} target="_blank" rel="noopener">
+                  <div className="thumb">{p.title ? p.title.slice(0, 1) : '研'}</div>
+                  <div className="info">
+                    <h3>{p.title}</h3>
+                    <div className="meta">{p.tag ? <span className="tag">{p.tag}</span> : null}{p.period}</div>
+                    <div className="abs">{p.abstract}</div>
+                  </div>
+                </a>
+              )) : <div className="card" data-i18n="home.noPapers">还没有研究项目。</div>}
             </div>
           </section>
 

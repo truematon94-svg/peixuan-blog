@@ -42,6 +42,20 @@ export type Message = {
   parent_id: number | null;
   created_at: string;
 };
+export type Paper = {
+  id: number;
+  title: string;
+  tag: string;
+  period: string;
+  abstract: string;
+  link: string;
+  order: number;
+};
+export type Tag = {
+  id: number;
+  name: string;
+  order: number;
+};
 
 function catById(id: number | null): Category | null {
   if (id == null) return null;
@@ -168,4 +182,99 @@ export async function getPublishHeatmap() {
     if (d) map.set(d, (map.get(d) || 0) + 1);
   }
   return Array.from(map.entries()).map(([date, count]) => ({ date, count }));
+}
+
+// ===== 论文与研究 =====
+export async function getPapers(): Promise<Paper[]> {
+  if (!hasSupabase) return [];
+  const { data, error } = await supabase!.from('papers').select('*').order('order', { ascending: false });
+  return (data as Paper[]) || [];
+}
+
+export async function upsertPaper(p: Partial<Paper> & { id?: number }): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const row = { title: p.title || '', tag: p.tag || '', period: p.period || '', abstract: p.abstract || '', link: p.link || '', order: p.order ?? 0 };
+  if (p.id) {
+    const { error } = await supabase!.from('papers').update(row).eq('id', p.id);
+    return !error;
+  }
+  const { error } = await supabase!.from('papers').insert(row);
+  return !error;
+}
+
+export async function deletePaper(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('papers').delete().eq('id', id);
+  return !error;
+}
+
+// ===== 标签 =====
+export async function getTags(): Promise<Tag[]> {
+  if (!hasSupabase) return [];
+  const { data, error } = await supabase!.from('tags').select('*').order('order', { ascending: false });
+  return (data as Tag[]) || [];
+}
+
+export async function addTag(name: string): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('tags').insert({ name });
+  return !error;
+}
+
+export async function deleteTag(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('tags').delete().eq('id', id);
+  return !error;
+}
+
+// ===== 教育经历（增删改）=====
+export async function upsertEducation(e: Partial<Education> & { id?: number }): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const row = {
+    school: e.school || '',
+    college: e.college || '',
+    major: e.major || '',
+    degree: e.degree || '',
+    start_date: e.start_date || '',
+    end_date: e.end_date || '',
+    description: e.description || '',
+    order: e.order ?? 0,
+  };
+  if (e.id) {
+    const { error } = await supabase!.from('educations').update(row).eq('id', e.id);
+    return !error;
+  }
+  const { error } = await supabase!.from('educations').insert(row);
+  return !error;
+}
+
+export async function deleteEducation(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('educations').delete().eq('id', id);
+  return !error;
+}
+
+// ===== 照片（增删改）=====
+export async function upsertPhoto(p: Partial<Photo> & { id?: number }): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const row = {
+    title: p.title || '',
+    image: p.image || '',
+    caption: p.caption || '',
+    location: p.location || '',
+    date_taken: p.date_taken || '',
+    order: p.order ?? 0,
+  };
+  if (p.id) {
+    const { error } = await supabase!.from('photos').update(row).eq('id', p.id);
+    return !error;
+  }
+  const { error } = await supabase!.from('photos').insert(row);
+  return !error;
+}
+
+export async function deletePhoto(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('photos').delete().eq('id', id);
+  return !error;
 }
