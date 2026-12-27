@@ -71,6 +71,14 @@ create table if not exists tags (
   "order" int not null default 0
 );
 
+-- 8. 首页介绍（自我介绍卡片：大标题 + 正文介绍）
+create table if not exists site_profile (
+  id int primary key default 1,
+  title text not null default '',
+  body text not null default '',
+  updated_at timestamptz not null default now()
+);
+
 -- 开启 RLS 并允许匿名访问（博客公开读；留言可匿名写）
 alter table categories enable row level security;
 alter table posts enable row level security;
@@ -79,6 +87,7 @@ alter table photos enable row level security;
 alter table messages enable row level security;
 alter table papers enable row level security;
 alter table tags enable row level security;
+alter table site_profile enable row level security;
 
 create policy "public_read_categories" on categories for select using (true);
 create policy "public_read_posts" on posts for select using (true);
@@ -89,12 +98,14 @@ create policy "public_insert_messages" on messages for insert with check (true);
 create policy "auth_delete_messages" on messages for delete to authenticated using (true);
 create policy "public_read_papers" on papers for select using (true);
 create policy "public_read_tags" on tags for select using (true);
+create policy "public_read_site_profile" on site_profile for select using (true);
 
--- 已登录用户可管理教育经历 / 照片 / 论文 / 标签（后台内容管理）
+-- 已登录用户可管理教育经历 / 照片 / 论文 / 标签 / 首页介绍（后台内容管理）
 create policy "auth_all_educations" on educations for all to authenticated using (true) with check (true);
 create policy "auth_all_photos" on photos for all to authenticated using (true) with check (true);
 create policy "auth_all_papers" on papers for all to authenticated using (true) with check (true);
 create policy "auth_all_tags" on tags for all to authenticated using (true) with check (true);
+create policy "auth_all_site_profile" on site_profile for all to authenticated using (true) with check (true);
 
 -- 已登录用户可写/改自己的文章（owner_id = 自己的 auth uid）
 create policy "auth_insert_posts" on posts for insert to authenticated with check (auth.uid() = owner_id);
@@ -361,6 +372,20 @@ insert into tags (name,"order") values ('机器学习',4) on conflict (id) do no
 insert into tags (name,"order") values ('Python',3) on conflict (id) do nothing;
 insert into tags (name,"order") values ('PyTorch',2) on conflict (id) do nothing;
 insert into tags (name,"order") values ('LightGBM',1) on conflict (id) do nothing;
+
+-- 首页介绍（默认文案，可在后台「首页介绍」标签页修改）
+insert into site_profile (id, title, body) values (1,
+  '你好，我是李沛轩。',
+  '深圳大学经济学院金融学（创新班）在读，同时修读数学科学学院数学与应用数学双学位，预计 2029 年毕业。方向是量化策略与量化研究，日常在因子挖掘、多因子组合和机器学习选股之间来回折腾。
+
+GPA 4.17 / 4.50，专业排名第一；拿过 2026 美国大学生数学建模竞赛（MCM/ICM）H 奖和全国大学生数学建模竞赛省级奖项。
+
+做过的方向：用 MASTER 等八类机器学习模型做沪深 300 选股，复现 SUE / PEAD 业绩超预期与日频量价反转因子，以及沪深 300 多因子组合与约束型指数增强。喜欢把「策略复现 → 样本外验证 → 因子衰减」这一整套流程跑通，看看一个 alpha 到底能活多久——因为比起模型在样本内多好看，我更在意它在样本外还剩多少。
+
+工具栈上，Python 是主力，pandas / NumPy / PyTorch / LightGBM 用得最熟，配 SQL 取数、LaTeX 写论文、Zotero 管文献，Git / GitHub 做版本管理。
+
+不写代码的时候，我听音乐、一个人去旅行，或找一家安静的咖啡馆坐一下午。'
+) on conflict (id) do update set title = excluded.title, body = excluded.body, updated_at = now();
 
 -- ===== 兼容已建库的情况：本步新增的表 =====
 -- 如果之前已经建过库（只有 categories/posts/educations/photos/messages 五张表），

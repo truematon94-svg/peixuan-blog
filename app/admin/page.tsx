@@ -8,14 +8,15 @@ import {
   getTags, addTag, deleteTag,
   getEducations, upsertEducation, deleteEducation,
   getPhotos, upsertPhoto, deletePhoto,
+  getSiteProfile, saveSiteProfile,
 } from '@/lib/data';
-import type { Paper, Tag, Education, Photo } from '@/lib/data';
+import type { Paper, Tag, Education, Photo, SiteProfile } from '@/lib/data';
 
-type Tab = 'edu' | 'paper' | 'tag' | 'photo';
+type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'photo';
 
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<Tab>('edu');
+  const [tab, setTab] = useState<Tab>('intro');
   const [loading, setLoading] = useState(false);
   const [note, setNote] = useState('');
 
@@ -23,6 +24,7 @@ export default function AdminPage() {
   const [papers, setPapers] = useState<Paper[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [profile, setProfile] = useState<SiteProfile | null>(null);
 
   // 登录态
   useEffect(() => {
@@ -35,8 +37,8 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [e, p, t, ph] = await Promise.all([getEducations(), getPapers(), getTags(), getPhotos()]);
-    setEducations(e); setPapers(p); setTags(t); setPhotos(ph);
+    const [e, p, t, ph, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getPhotos(), getSiteProfile()]);
+    setEducations(e); setPapers(p); setTags(t); setPhotos(ph); setProfile(pr);
     setLoading(false);
   }, []);
 
@@ -76,7 +78,7 @@ export default function AdminPage() {
         </div>
 
         <div className="admin-tabs">
-          {([['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['photo', '照片']] as [Tab, string][]).map(([k, label]) => (
+          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['photo', '照片']] as [Tab, string][]).map(([k, label]) => (
             <button key={k} className={tab === k ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(k)}>{label}</button>
           ))}
         </div>
@@ -85,12 +87,54 @@ export default function AdminPage() {
 
         {loading ? <div className="card" style={{ padding: '30px' }}>加载中…</div> : (
           <>
+            {tab === 'intro' && <IntroManager profile={profile} onReload={loadAll} flash={flash} />}
             {tab === 'edu' && <EduManager items={educations} onReload={loadAll} flash={flash} />}
             {tab === 'paper' && <PaperManager items={papers} onReload={loadAll} flash={flash} />}
             {tab === 'tag' && <TagManager items={tags} onReload={loadAll} flash={flash} />}
             {tab === 'photo' && <PhotoManager items={photos} onReload={loadAll} flash={flash} />}
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 首页介绍 ---------- */
+function IntroManager({ profile, onReload, flash }: { profile: SiteProfile | null; onReload: () => void; flash: (m: string) => void }) {
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+
+  // 数据加载后回填表单
+  useEffect(() => {
+    if (profile) {
+      setTitle(profile.title);
+      setBody(profile.body);
+    }
+  }, [profile]);
+
+  async function save() {
+    if (!title.trim()) { flash('请填写大标题'); return; }
+    const ok = await saveSiteProfile({ title: title.trim(), body });
+    flash(ok ? '已保存' : '保存失败');
+    if (ok) onReload();
+  }
+
+  return (
+    <div className="card admin-panel">
+      <h3 className="admin-panel-title">首页介绍</h3>
+      <div className="admin-hint">大标题 + 正文介绍，正文用空行分段，保存后首页即时生效。</div>
+      <label className="admin-label">大标题</label>
+      <input placeholder="大标题（如 你好，我是李沛轩。）" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <label className="admin-label">正文介绍（空行分段）</label>
+      <textarea
+        className="admin-textarea"
+        style={{ minHeight: '240px' }}
+        placeholder="自我介绍正文，用空行分隔不同段落…"
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+      />
+      <div className="admin-actions">
+        <button className="btn btn-primary" onClick={save}>保存</button>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPosts, getEducations, getPhotos, getStats, getCategories, getPapers, getTags } from '@/lib/data';
+import { getPosts, getEducations, getPhotos, getStats, getCategories, getPapers, getTags, getSiteProfile } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
@@ -7,7 +7,7 @@ import Hero from '@/components/Hero';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [posts, educations, photos, stats, categories, papers, tags] = await Promise.all([
+  const [posts, educations, photos, stats, categories, papers, tags, profile] = await Promise.all([
     getPosts(6),
     getEducations(),
     getPhotos(6),
@@ -15,6 +15,7 @@ export default async function Home() {
     getCategories(),
     getPapers(),
     getTags(),
+    getSiteProfile(),
   ]);
 
   return (
@@ -73,12 +74,10 @@ export default async function Home() {
         {/* 中栏 */}
         <main className="main-col">
           <section className="card intro-card reveal">
-            <h1>你好，我是李沛轩。</h1>
-            <p>深圳大学经济学院金融学（创新班）在读，同时修读数学科学学院数学与应用数学双学位，预计 2029 年毕业。方向是量化策略与量化研究，日常在因子挖掘、多因子组合和机器学习选股之间来回折腾。</p>
-            <p>GPA 4.17 / 4.50，专业排名第一；拿过 2026 美国大学生数学建模竞赛（MCM/ICM）H 奖和全国大学生数学建模竞赛省级奖项。</p>
-            <p>做过的方向：用 MASTER 等八类机器学习模型做沪深 300 选股，复现 SUE / PEAD 业绩超预期与日频量价反转因子，以及沪深 300 多因子组合与约束型指数增强。喜欢把「策略复现 → 样本外验证 → 因子衰减」这一整套流程跑通，看看一个 alpha 到底能活多久——因为比起模型在样本内多好看，我更在意它在样本外还剩多少。</p>
-            <p>工具栈上，Python 是主力，pandas / NumPy / PyTorch / LightGBM 用得最熟，配 SQL 取数、LaTeX 写论文、Zotero 管文献，Git / GitHub 做版本管理。</p>
-            <p>不写代码的时候，我听音乐、一个人去旅行，或找一家安静的咖啡馆坐一下午。</p>
+            <h1>{profile.title}</h1>
+            {profile.body.split(/\n+/).filter((p) => p.trim()).map((para, i) => (
+              <p key={i}>{para.trim()}</p>
+            ))}
             <div className="tags">
               {tags.length ? tags.map((t) => (
                 <span className="tag" key={t.id}>{t.name}</span>
