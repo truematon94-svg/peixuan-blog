@@ -14,7 +14,7 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   'home.posts': { zh: '最新随笔', en: 'Latest Posts' },
   'home.allResearch': { zh: '全部科研 →', en: 'All research →' },
   'home.allPosts': { zh: '全部文章 →', en: 'All posts →' },
-  'home.photos': { zh: '最新影像', en: 'Latest Photos' },
+  'home.photos': { zh: '影像手记', en: 'Photo Journal' },
   'home.viewAll': { zh: '查看全部 →', en: 'View all →' },
   'home.noPosts': { zh: '还没有文章。', en: 'No posts yet.' },
   'home.noPapers': { zh: '还没有研究项目。', en: 'No research yet.' },

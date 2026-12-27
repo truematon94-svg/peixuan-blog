@@ -127,7 +127,7 @@ export default async function Home() {
         <aside className="side-col">
           <WeatherClock />
           <div className="card reveal">
-            <div className="card-title"><span data-i18n="home.photos">最新影像</span> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
+            <div className="card-title"><span data-i18n="home.photos">影像手记</span> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
             {albumCats.length === 0 ? (
               <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>作者还没更新呢，睡一觉起来就发啦 ^^</div>
             ) : (
