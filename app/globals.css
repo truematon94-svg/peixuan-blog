@@ -615,6 +615,40 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .gb-item .gb-del { align-self: flex-start; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--ink-3); font-size: .76rem; cursor: pointer; transition: all .18s; flex-shrink: 0; }
 .gb-item .gb-del:hover { color: #e11; border-color: #e11; }
 
+/* ---- 评论树 / 回复 / 私密标记 ---- */
+.gb-item .meta .time { color: var(--ink-3); font-size: .76rem; }
+.gb-item .meta .gb-private-tag {
+    font-size: .68rem; padding: 1px 7px; border-radius: 999px;
+    background: rgba(167, 139, 250, .16); color: var(--accent); font-weight: 600;
+}
+.gb-item .gb-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.gb-item .gb-reply-btn {
+    padding: 2px 10px; border: none; background: transparent;
+    color: var(--accent); font-size: .8rem; font-weight: 600; cursor: pointer;
+    border-radius: 999px; transition: background .15s;
+}
+.gb-item .gb-reply-btn:hover { background: var(--accent-soft); }
+.gb-replies { border-left: 2px solid var(--border-soft); padding-left: 12px; margin-left: 6px; margin-top: 4px; }
+.gb-reply-arrow { color: var(--ink-3); font-size: .8rem; flex-shrink: 0; align-self: center; }
+.gb-reply-form {
+    margin-top: 10px; display: flex; flex-direction: column; gap: 8px;
+    background: var(--bg-2); border: 1px solid var(--border-soft);
+    border-radius: 10px; padding: 12px;
+}
+.gb-reply-form input, .gb-reply-form textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--ink);
+    font-size: .88rem; font-family: inherit;
+}
+.gb-reply-form input:focus, .gb-reply-form textarea:focus { outline: none; border-color: var(--accent); }
+.gb-reply-form textarea { resize: vertical; min-height: 64px; }
+.gb-reply-form-actions { display: flex; justify-content: flex-end; }
+.gb-private-opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .82rem; color: var(--ink-2); cursor: pointer; user-select: none;
+}
+.gb-private-opt input { width: auto; accent-color: var(--accent); cursor: pointer; }
+
 /* ---- 管理员工具栏 ---- */
 .admin-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
 .admin-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); font-size: .82rem; font-weight: 500; cursor: pointer; transition: all .18s; text-decoration: none; }

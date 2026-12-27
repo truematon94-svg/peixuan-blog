@@ -38,6 +38,8 @@ export type Message = {
   name: string;
   contact: string;
   message: string;
+  private: boolean;
+  parent_id: number | null;
   created_at: string;
 };
 
@@ -109,15 +111,24 @@ export async function getPhotos(limit?: number): Promise<Photo[]> {
   return photos;
 }
 
-export async function getMessages(): Promise<Message[]> {
+export async function getMessages(showPrivate: boolean = false): Promise<Message[]> {
   if (!hasSupabase) return [];
-  const { data, error } = await supabase!.from('messages').select('*').order('created_at', { ascending: false });
+  let q = supabase!.from('messages').select('*').order('created_at', { ascending: false });
+  // 普通访客只看公开留言；博主登录后传 true 看全部
+  if (!showPrivate) q = q.eq('private', false);
+  const { data, error } = await q;
   return (data as Message[]) || [];
 }
 
-export async function addMessage(m: { name: string; contact: string; message: string }): Promise<boolean> {
+export async function addMessage(m: { name: string; contact: string; message: string; private: boolean; parent_id?: number | null }): Promise<boolean> {
   if (!hasSupabase) return false;
-  const { error } = await supabase!.from('messages').insert(m);
+  const { error } = await supabase!.from('messages').insert({
+    name: m.name,
+    contact: m.contact,
+    message: m.message,
+    private: m.private,
+    parent_id: m.parent_id ?? null,
+  });
   return !error;
 }
 
