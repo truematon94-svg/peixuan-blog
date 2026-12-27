@@ -348,6 +348,19 @@ html[data-theme="light"] body:has(.top-banner) .nav-links a.active { color: #fff
 .paper .info .meta .tag { display: inline-block; font-size: .74rem; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 999px; margin-right: 6px; font-weight: 600; }
 .paper .info .abs { font-size: .96rem; color: var(--ink-2); margin-top: 8px; line-height: 1.8; }
 
+/* ---- 个人新闻 ---- */
+.news-list { display: flex; flex-direction: column; gap: 16px; }
+.news-item { display: flex; gap: 16px; align-items: flex-start; color: inherit; text-decoration: none; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-bg, transparent); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.news-item:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .06); border-color: var(--accent); }
+.news-item:hover .news-title { color: var(--accent); }
+.news-thumb { width: 52px; height: 52px; flex-shrink: 0; border-radius: 12px; background: var(--accent-grad); display: grid; place-items: center; color: #fff; font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
+.news-info { flex: 1; min-width: 0; }
+.news-title { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; line-height: 1.45; transition: color .15s; }
+.news-meta { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: .82rem; color: var(--ink-3); }
+.news-tag { display: inline-block; font-size: .74rem; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 999px; font-weight: 600; }
+.news-date { font-size: .82rem; color: var(--ink-3); }
+.news-desc { font-size: .92rem; color: var(--ink-2); margin-top: 7px; line-height: 1.7; }
+
 /* ---- 右栏 ---- */
 .side-col { display: flex; flex-direction: column; gap: 28px; }
 .clock-card {
@@ -1060,9 +1073,12 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
     box-shadow: 0 0 8px rgba(167, 139, 250, .18);
 }
 [data-theme="dark"] .paper .thumb,
+[data-theme="dark"] .news-thumb,
 [data-theme="dark"] .posts-list .post-row .thumb {
     box-shadow: var(--glow-sm);
 }
+[data-theme="dark"] .news-item:hover .news-title { color: var(--accent-2); text-shadow: 0 0 10px rgba(196,181,253,.35); }
+[data-theme="dark"] .news-item:hover { border-color: rgba(167,139,250,.55); box-shadow: var(--glow-md); }
 
 /* 补充遗漏的元素，保证深色下全站统一 */
 [data-theme="dark"] .paper:hover .info h3 { color: var(--accent-2); text-shadow: 0 0 10px rgba(196,181,253,.35); }

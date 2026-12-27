@@ -7,14 +7,15 @@ import { uploadImage } from '@/lib/storage';
 import {
   getPapers, upsertPaper, deletePaper,
   getTags, addTag, deleteTag,
+  getNews, upsertNews, deleteNews,
   getEducations, upsertEducation, deleteEducation,
   getAlbumPosts, createAlbumPost, updateAlbumPost, deleteAlbumPost,
   getAlbumCategories, addAlbumCategory, deleteAlbumCategory,
   getSiteProfile, saveSiteProfile,
 } from '@/lib/data';
-import type { Paper, Tag, Education, AlbumPost, AlbumCategory, SiteProfile } from '@/lib/data';
+import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile } from '@/lib/data';
 
-type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'photo';
+type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'news' | 'photo';
 
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -25,6 +26,7 @@ export default function AdminPage() {
   const [educations, setEducations] = useState<Education[]>([]);
   const [papers, setPapers] = useState<Paper[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
+  const [news, setNews] = useState<News[]>([]);
   const [albumPosts, setAlbumPosts] = useState<AlbumPost[]>([]);
   const [albumCategories, setAlbumCategories] = useState<AlbumCategory[]>([]);
   const [profile, setProfile] = useState<SiteProfile | null>(null);
@@ -40,8 +42,8 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [e, p, t, al, ac, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getAlbumPosts(), getAlbumCategories(), getSiteProfile()]);
-    setEducations(e); setPapers(p); setTags(t); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr);
+    const [e, p, t, n, al, ac, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getNews(), getAlbumPosts(), getAlbumCategories(), getSiteProfile()]);
+    setEducations(e); setPapers(p); setTags(t); setNews(n); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr);
     setLoading(false);
   }, []);
 
@@ -81,7 +83,7 @@ export default function AdminPage() {
         </div>
 
         <div className="admin-tabs">
-          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['photo', '照片']] as [Tab, string][]).map(([k, label]) => (
+          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['news', '个人新闻'], ['photo', '照片']] as [Tab, string][]).map(([k, label]) => (
             <button key={k} className={tab === k ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(k)}>{label}</button>
           ))}
         </div>
@@ -94,6 +96,7 @@ export default function AdminPage() {
             {tab === 'edu' && <EduManager items={educations} onReload={loadAll} flash={flash} />}
             {tab === 'paper' && <PaperManager items={papers} onReload={loadAll} flash={flash} />}
             {tab === 'tag' && <TagManager items={tags} onReload={loadAll} flash={flash} />}
+            {tab === 'news' && <NewsManager items={news} onReload={loadAll} flash={flash} />}
             {tab === 'photo' && <AlbumManager items={albumPosts} categories={albumCategories} onReload={loadAll} flash={flash} />}
           </>
         )}
@@ -235,6 +238,56 @@ function PaperManager({ items, onReload, flash }: { items: Paper[]; onReload: ()
             <div className="admin-row-btns">
               <button className="btn-ghost" onClick={() => { setEditId(p.id); setForm({ title: p.title, tag: p.tag, period: p.period, abstract: p.abstract, link: p.link }); }}>编辑</button>
               <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这个研究项目？')) { await deletePaper(p.id); flash('已删除'); onReload(); } }}>删除</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 个人新闻 ---------- */
+function NewsManager({ items, onReload, flash }: { items: News[]; onReload: () => void; flash: (m: string) => void }) {
+  const empty = { title: '', tag: '', date: '', descr: '', link: '' };
+  const [form, setForm] = useState(empty);
+  const [editId, setEditId] = useState<number | null>(null);
+
+  function set(f: string, v: string) { setForm((s) => ({ ...s, [f]: v })); }
+  function reset() { setForm(empty); setEditId(null); }
+
+  async function save() {
+    if (!form.title.trim()) { flash('请填写新闻标题'); return; }
+    const ok = await upsertNews(editId ? { ...form, id: editId } : form);
+    flash(ok ? '已保存' : '保存失败');
+    if (ok) { reset(); onReload(); }
+  }
+
+  return (
+    <div className="card admin-panel">
+      <h3 className="admin-panel-title">{editId ? '编辑新闻' : '新增新闻'}</h3>
+      <div className="admin-hint">记录奖学金、实习、竞赛获奖、留学 offer 等个人进展，会展示在主页「个人新闻」板块。</div>
+      <div className="admin-grid">
+        <input placeholder="标题（必填，如 获得国家奖学金）" value={form.title} onChange={(e) => set('title', e.target.value)} />
+        <input placeholder="类型（如 奖学金 / 竞赛获奖 / 实习 / 留学 offer）" value={form.tag} onChange={(e) => set('tag', e.target.value)} />
+        <input placeholder="日期（如 2026.11）" value={form.date} onChange={(e) => set('date', e.target.value)} />
+        <input placeholder="链接（选填，如证书 / 报道链接）" value={form.link} onChange={(e) => set('link', e.target.value)} />
+      </div>
+      <textarea className="admin-textarea" placeholder="一句话说明（选填）" value={form.descr} onChange={(e) => set('descr', e.target.value)} />
+      <div className="admin-actions">
+        <button className="btn btn-primary" onClick={save}>{editId ? '保存修改' : '添加'}</button>
+        {editId ? <button className="btn-ghost" onClick={reset}>取消</button> : null}
+      </div>
+
+      <div className="admin-list">
+        {items.map((n) => (
+          <div className="admin-row" key={n.id}>
+            <div className="admin-row-main">
+              <strong>{n.title}</strong>
+              <span className="admin-row-sub">{n.tag}{n.date ? '　' + n.date : ''}</span>
+            </div>
+            <div className="admin-row-btns">
+              <button className="btn-ghost" onClick={() => { setEditId(n.id); setForm({ title: n.title, tag: n.tag, date: n.date, descr: n.descr, link: n.link }); }}>编辑</button>
+              <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这条新闻？')) { await deleteNews(n.id); flash('已删除'); onReload(); } }}>删除</button>
             </div>
           </div>
         ))}

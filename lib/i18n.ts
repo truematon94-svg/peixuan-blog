@@ -12,6 +12,9 @@ export const DICT: Record<string, { zh: string; en: string }> = {
   // 首页
   'home.papers': { zh: '论文与代表研究', en: 'Papers & Research' },
   'home.posts': { zh: '最新随笔', en: 'Latest Posts' },
+  'home.news': { zh: '个人新闻', en: 'News' },
+  'home.allNews': { zh: '全部新闻 →', en: 'All news →' },
+  'home.noNews': { zh: '还没有新闻，等有好消息第一时间更新 ^^', en: 'No news yet.' },
   'home.allResearch': { zh: '全部科研 →', en: 'All research →' },
   'home.allPosts': { zh: '全部文章 →', en: 'All posts →' },
   'home.photos': { zh: '影像手记', en: 'Photo Journal' },

@@ -73,6 +73,15 @@ export type Tag = {
   name: string;
   order: number;
 };
+export type News = {
+  id: number;
+  title: string;
+  tag: string;
+  date: string;
+  descr: string;
+  link: string;
+  order: number;
+};
 export type SiteProfile = {
   id: number;
   title: string;
@@ -238,6 +247,44 @@ export async function addTag(name: string): Promise<boolean> {
 export async function deleteTag(id: number): Promise<boolean> {
   if (!hasSupabase) return false;
   const { error } = await supabase!.from('tags').delete().eq('id', id);
+  return !error;
+}
+
+// ===== 个人新闻（奖学金 / 实习 / 竞赛获奖 / 留学 offer 等）=====
+export async function getNews(): Promise<News[]> {
+  if (!hasSupabase) return [];
+  try {
+    const { data, error } = await supabase!.from('news').select('*');
+    const list = (data as News[]) || [];
+    // 默认最新优先：先按日期倒序（date 形如 2026.11 / 2026，字符串倒序即时间倒序），
+    // 日期相同或为空时按 order 倒序，最后按 id 倒序兜底
+    return list.sort((a, b) => {
+      const da = (a.date || '').trim();
+      const db = (b.date || '').trim();
+      if (da !== db) return db.localeCompare(da);
+      if ((a.order ?? 0) !== (b.order ?? 0)) return (b.order ?? 0) - (a.order ?? 0);
+      return (b.id ?? 0) - (a.id ?? 0);
+    });
+  } catch (err) {
+    console.error('getNews 失败:', err);
+    return [];
+  }
+}
+
+export async function upsertNews(n: Partial<News> & { id?: number }): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const row = { title: n.title || '', tag: n.tag || '', date: n.date || '', descr: n.descr || '', link: n.link || '', order: n.order ?? 0 };
+  if (n.id) {
+    const { error } = await supabase!.from('news').update(row).eq('id', n.id);
+    return !error;
+  }
+  const { error } = await supabase!.from('news').insert(row);
+  return !error;
+}
+
+export async function deleteNews(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('news').delete().eq('id', id);
   return !error;
 }
 
