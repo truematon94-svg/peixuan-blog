@@ -164,12 +164,12 @@ export default async function Home() {
           </div>
 
           <div className="card reveal">
-            <div className="card-title"><span data-i18n="home.news">个人新闻</span></div>
+            <div className="card-title"><span data-i18n="home.news">个人新闻</span> <a className="more" href="/news" data-i18n="home.allNews">全部新闻 →</a></div>
             {news.length === 0 ? (
               <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有新闻，等有好消息第一时间更新 ^^</div>
             ) : (
               <div className="home-news">
-                {news.map((n) => (
+                {news.slice(0, 7).map((n) => (
                   <a className="home-news-row" key={n.id} href={n.link || undefined} target={n.link ? '_blank' : undefined} rel={n.link ? 'noopener' : undefined}>
                     <span className="home-news-node">
                       <span className="home-news-dot"></span>

@@ -371,6 +371,7 @@ html[data-theme="light"] body:has(.top-banner) .nav-links a.active { color: #fff
 .home-news-body { flex: 1; min-width: 0; }
 .home-news-date { display: block; font-size: .78rem; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1.4; }
 .home-news-text { display: block; font-size: .9rem; color: var(--ink-1); line-height: 1.55; margin-top: 2px; transition: color .15s; }
+.home-news-desc { display: block; font-size: .82rem; color: var(--ink-3); line-height: 1.6; margin-top: 3px; }
 .home-news-row:hover .home-news-text { color: var(--accent); }
 .home-news-tag { display: inline-block; font-size: .72rem; color: var(--accent); background: var(--accent-soft); padding: 0 7px; border-radius: 999px; margin-right: 6px; font-weight: 600; vertical-align: 1px; }
 
