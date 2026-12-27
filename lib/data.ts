@@ -83,6 +83,12 @@ export async function getPost(id: number): Promise<Post | null> {
   return attachCategory(post);
 }
 
+export async function deletePost(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('posts').delete().eq('id', id);
+  return !error;
+}
+
 export async function getEducations(): Promise<Education[]> {
   if (!hasSupabase) return seed.educations as Education[];
   const { data, error } = await supabase!.from('educations').select('*').order('order', { ascending: false });

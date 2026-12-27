@@ -615,6 +615,13 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .gb-item .gb-del { align-self: flex-start; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--ink-3); font-size: .76rem; cursor: pointer; transition: all .18s; flex-shrink: 0; }
 .gb-item .gb-del:hover { color: #e11; border-color: #e11; }
 
+/* ---- 管理员工具栏 ---- */
+.admin-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.admin-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); font-size: .82rem; font-weight: 500; cursor: pointer; transition: all .18s; text-decoration: none; }
+.admin-btn:hover { border-color: var(--accent); color: var(--accent); }
+.admin-btn.admin-del { color: #e11; border-color: transparent; background: transparent; }
+.admin-btn.admin-del:hover { border-color: #e11; background: rgba(238, 17, 17, .06); }
+
 /* 登录/写文章表单页 */
 .form-card { max-width: 480px; margin: 0 auto; }
 .form-card .form-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }

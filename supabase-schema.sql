@@ -69,6 +69,7 @@ create policy "auth_delete_messages" on messages for delete to authenticated usi
 -- 已登录用户可写/改自己的文章（owner_id = 自己的 auth uid）
 create policy "auth_insert_posts" on posts for insert to authenticated with check (auth.uid() = owner_id);
 create policy "auth_update_posts" on posts for update to authenticated using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+create policy "auth_delete_posts" on posts for delete to authenticated using (auth.uid() = owner_id);
 
 -- ===== 兼容已建库的情况：给 posts 补 owner_id 列 =====
 -- 如果之前已经建过 posts 表（没有 owner_id），取消下面这行的注释再运行一次：

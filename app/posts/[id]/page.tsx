@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPost } from '@/lib/data';
 import { renderHtml, readingTime, formatDateCn } from '@/lib/render';
+import AdminBar from '@/components/AdminBar';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
 
   return (
     <main className="main-col" style={{ gridColumn: '1 / -1', maxWidth: '760px', margin: '0 auto' }}>
+      <AdminBar postId={id} />
       <article className="post card" style={{ padding: '36px' }}>
         <div className="cat">{post.category ? post.category.name : ''}</div>
         <h1>{post.title}</h1>

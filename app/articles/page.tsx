@@ -3,6 +3,7 @@ import { getPosts, getCategoryStats, getPublishHeatmap } from '@/lib/data';
 import { formatDateDot, readingTime } from '@/lib/render';
 import DonutChart from '@/components/DonutChart';
 import Heatmap from '@/components/Heatmap';
+import AdminBar from '@/components/AdminBar';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,8 @@ export default async function Articles() {
         <div className="page-head">
           <h1>博客</h1>
         </div>
+
+        <AdminBar />
 
         <div className="articles-layout">
           <aside className="articles-side">
