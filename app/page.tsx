@@ -171,11 +171,15 @@ export default async function Home() {
               <div className="home-news">
                 {news.map((n) => (
                   <a className="home-news-row" key={n.id} href={n.link || undefined} target={n.link ? '_blank' : undefined} rel={n.link ? 'noopener' : undefined}>
-                    <span className="home-news-date">{n.date}</span>
-                    <span className="home-news-dot"></span>
-                    <span className="home-news-text">
-                      {n.tag ? <span className="home-news-tag">{n.tag}</span> : null}
-                      {n.title}
+                    <span className="home-news-node">
+                      <span className="home-news-dot"></span>
+                    </span>
+                    <span className="home-news-body">
+                      <span className="home-news-date">{n.date}</span>
+                      <span className="home-news-text">
+                        {n.tag ? <span className="home-news-tag">{n.tag}</span> : null}
+                        {n.title}
+                      </span>
                     </span>
                   </a>
                 ))}
