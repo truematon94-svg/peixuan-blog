@@ -1,9 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
-// 全局交互：阅读进度条、滚动淡入、复制邮箱、MathJax 兜底、scroll-down
+// 全局交互：阅读进度条、滚动淡入、多邮箱展开复制、MathJax 兜底、scroll-down
 export default function GlobalScripts() {
+  const pathname = usePathname();
+  const pathRef = useRef(pathname);
+  pathRef.current = pathname;
+
   useEffect(() => {
     // 主题初始化：默认浅色，读取持久化
     try {
@@ -34,8 +39,7 @@ export default function GlobalScripts() {
     );
     document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-    // 复制邮箱
-    const emailBtn = document.querySelector('.copy-email');
+    // toast
     const toast = document.getElementById('toast');
     let toastTimer: ReturnType<typeof setTimeout>;
     function showToast(msg: string) {
@@ -44,6 +48,7 @@ export default function GlobalScripts() {
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
     }
+
     function fallbackCopy(text: string, cb: () => void) {
       const ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -51,18 +56,68 @@ export default function GlobalScripts() {
       try { document.execCommand('copy'); } catch (err) {}
       document.body.removeChild(ta); cb();
     }
-    if (emailBtn) {
-      emailBtn.addEventListener('click', (e) => {
+    function copyText(text: string, label: string) {
+      const done = () => showToast('已复制 ' + label);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    // 多邮箱展开 + 复制
+    const emails = [
+      { addr: 'truematon94@126.com', label: '126 邮箱' },
+      { addr: 'truematon94@gmail.com', label: 'Gmail' },
+      { addr: '2025022020@mails.szu.edu.cn', label: '深大邮箱' },
+    ];
+
+    function attachEmailPanel() {
+      const trigger = document.querySelector('.copy-email') as HTMLElement | null;
+      if (!trigger || trigger.dataset.emailBound) return;
+      trigger.dataset.emailBound = '1';
+
+      // 创建展开面板
+      const panel = document.createElement('div');
+      panel.className = 'email-panel';
+      emails.forEach((em) => {
+        const row = document.createElement('div');
+        row.className = 'email-row';
+        const addr = document.createElement('span');
+        addr.className = 'email-addr';
+        addr.textContent = em.addr;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'email-copy';
+        btn.textContent = '复制';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyText(em.addr, em.label);
+        });
+        row.appendChild(addr);
+        row.appendChild(btn);
+        panel.appendChild(row);
+      });
+      trigger.style.position = 'relative';
+      trigger.appendChild(panel);
+
+      // 点击邮箱图标：展开/收起
+      trigger.addEventListener('click', (e) => {
         e.preventDefault();
-        const addr = emailBtn.getAttribute('data-email') || '';
-        const done = () => showToast('已复制邮箱：' + addr);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(addr).then(done).catch(() => fallbackCopy(addr, done));
-        } else {
-          fallbackCopy(addr, done);
-        }
+        e.stopPropagation();
+        panel.classList.toggle('open');
       });
     }
+    attachEmailPanel();
+
+    // 点击其它区域收起面板
+    document.addEventListener('click', (e) => {
+      const panels = document.querySelectorAll('.email-panel.open');
+      panels.forEach((p) => {
+        const trig = p.closest('.copy-email');
+        if (trig && !trig.contains(e.target as Node)) p.classList.remove('open');
+      });
+    });
 
     // scroll-down
     const scrollDown = document.getElementById('scroll-down');
@@ -74,7 +129,7 @@ export default function GlobalScripts() {
       });
     }
 
-    // MathJax 显式渲染兜底
+    // MathJax 渲染：首次 + 路由切换后都重排
     function typesetMath() {
       const M = (window as any).MathJax;
       if (M && M.typesetPromise) {
@@ -83,13 +138,46 @@ export default function GlobalScripts() {
         M.typeset();
       }
     }
+
+    // 路由变化后延迟一帧重排（等 DOM 就绪）
+    function typesetAfterRoute() {
+      requestAnimationFrame(() => {
+        setTimeout(() => typesetMath(), 60);
+      });
+    }
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', typesetMath);
     } else {
       typesetMath();
     }
     window.addEventListener('load', () => setTimeout(typesetMath, 100));
-  }, []);
+
+    // 路由切换时重排 MathJax（解决点进文章公式乱、需刷新才正常的问题）
+    typesetAfterRoute();
+
+    // 兜底：监听 body 变化（文章详情由 dangerouslySetInnerHTML 注入，可能晚于路由事件）
+    let mathTimer: ReturnType<typeof setTimeout>;
+    const mo = new MutationObserver((muts) => {
+      let changed = false;
+      for (const m of muts) {
+        if (m.type === 'childList' && m.addedNodes.length) { changed = true; break; }
+      }
+      if (changed) {
+        clearTimeout(mathTimer);
+        mathTimer = setTimeout(() => typesetMath(), 120);
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('load', typesetMath);
+      io.disconnect();
+      mo.disconnect();
+      clearTimeout(mathTimer);
+    };
+  }, [pathname]);
 
   return null;
 }

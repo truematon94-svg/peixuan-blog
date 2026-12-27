@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { getPosts, getEducations, getPhotos, getStats, getCategories } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
-import GlobalScripts from '@/components/GlobalScripts';
 import Hero from '@/components/Hero';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +17,6 @@ export default async function Home() {
 
   return (
     <>
-      <GlobalScripts />
       <Hero />
       <div className="layout">
         {/* 左栏 */}

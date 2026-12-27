@@ -3,6 +3,8 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Footer from '@/components/Footer';
+import CursorParticles from '@/components/CursorParticles';
+import GlobalScripts from '@/components/GlobalScripts';
 
 export const metadata: Metadata = {
   title: 'Peixuan Li · maths & stats & fin',
@@ -34,6 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         {children}
         <Footer />
+        <CursorParticles />
+        <GlobalScripts />
       </body>
     </html>
   );
