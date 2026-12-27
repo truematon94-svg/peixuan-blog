@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" font-family="Inter, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f0f15"/>
+      <stop offset="1" stop-color="#14141d"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="720" height="480" rx="14" fill="url(#bg)"/>
+  <rect x="0" y="0" width="720" height="480" rx="14" fill="none" stroke="#22222e" stroke-width="1"/>
+
+  <text x="360" y="40" font-size="20" fill="#e8e8f0" text-anchor="middle" font-weight="600">实数完备性：六条等价定理</text>
+  <text x="360" y="62" font-size="13" fill="#63636f" text-anchor="middle">承认任意一条，即可推出其余五条 —— 它们说的是同一件事：实数没有「洞」</text>
+
+  <!-- 六边形顶点坐标（中心 360,260，半径 150） -->
+  <!-- 1 确界原理 顶部 -->
+  <!-- 2 单调有界 右上 -->
+  <!-- 3 闭区间套 右下 -->
+  <!-- 4 有限覆盖 底部 -->
+  <!-- 5 聚点定理 左下 -->
+  <!-- 6 柯西准则 左上 -->
+
+  <!-- 连线：顺时针闭环 -->
+  <g stroke="#4d4d63" stroke-width="2" fill="none">
+    <path d="M360 110 L490 185"/>
+    <path d="M490 185 L490 335"/>
+    <path d="M490 335 L360 410"/>
+    <path d="M360 410 L230 335"/>
+    <path d="M230 335 L230 185"/>
+    <path d="M230 185 L360 110"/>
+  </g>
+
+  <!-- 中心圆 -->
+  <circle cx="360" cy="260" r="44" fill="#1a1a24" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="360" y="254" font-size="15" fill="#a78bfa" text-anchor="middle" font-weight="600">完备性</text>
+  <text x="360" y="274" font-size="11" fill="#63636f" text-anchor="middle">Completeness</text>
+
+  <!-- 顶点卡片 -->
+  <!-- 1 确界原理 -->
+  <g>
+    <circle cx="360" cy="110" r="6" fill="#f472b6" filter="url(#glow)"/>
+    <text x="360" y="88" font-size="15" fill="#e8e8f0" text-anchor="middle" font-weight="600">确界原理</text>
+    <text x="360" y="104" font-size="10.5" fill="#63636f" text-anchor="middle">有界集必有上确界</text>
+  </g>
+
+  <!-- 2 单调有界 -->
+  <g>
+    <circle cx="490" cy="185" r="6" fill="#f472b6" filter="url(#glow)"/>
+    <text x="505" y="170" font-size="15" fill="#e8e8f0" text-anchor="start" font-weight="600">单调有界</text>
+    <text x="505" y="186" font-size="10.5" fill="#63636f" text-anchor="start">单调递增有上界必收敛</text>
+  </g>
+
+  <!-- 3 闭区间套 -->
+  <g>
+    <circle cx="490" cy="335" r="6" fill="#f472b6" filter="url(#glow)"/>
+    <text x="505" y="326" font-size="15" fill="#e8e8f0" text-anchor="start" font-weight="600">闭区间套</text>
+    <text x="505" y="342" font-size="10.5" fill="#63636f" text-anchor="start">套住唯一公共点</text>
+  </g>
+
+  <!-- 4 有限覆盖 -->
+  <g>
+    <circle cx="360" cy="410" r="6" fill="#f472b6" filter="url(#glow)"/>
+    <text x="360" y="440" font-size="15" fill="#e8e8f0" text-anchor="middle" font-weight="600">有限覆盖</text>
+    <text x="360" y="456" font-size="10.5" fill="#63636f" text-anchor="middle">Heine–Borel</text>
+  </g>
+
+  <!-- 5 聚点定理 -->
+  <g>
+    <circle cx="230" cy="335" r="6" fill="#f472b6" filter="url(#glow)"/>
+    <text x="215" y="326" font-size="15" fill="#e8e8f0" text-anchor="end" font-weight="600">聚点定理</text>
+    <text x="215" y="342" font-size="10.5" fill="#63636f" text-anchor="end">Bolzano–Weierstrass</text>
+  </g>
+
+  <!-- 6 柯西准则 -->
+  <g>
+    <circle cx="230" cy="185" r="6" fill="#f472b6" filter="url(#glow)"/>
+    <text x="215" y="170" font-size="15" fill="#e8e8f0" text-anchor="end" font-weight="600">柯西准则</text>
+    <text x="215" y="186" font-size="10.5" fill="#63636f" text-anchor="end">收敛 ⇔ 柯西列</text>
+  </g>
+</svg>
