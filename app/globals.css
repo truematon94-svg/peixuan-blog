@@ -615,30 +615,40 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .album-card-meta { margin-top: 8px; font-size: .76rem; color: var(--ink-3); display: flex; gap: 12px; }
 .album-meta-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); margin-right: 10px; }
 
-/* ---- 相册年份入口（生活分类按年份分层，相框叠放） ---- */
+/* ---- 相册年份入口（生活分类按年份分层，拍立得叠放） ---- */
 .album-year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.album-year-card { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s; }
+.album-year-card { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .25s cubic-bezier(.22,.61,.36,1), box-shadow .25s; }
 .album-year-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-.album-year-stack { position: relative; aspect-ratio: 4/3; background: var(--bg-2); }
-.album-year-stack-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .85rem; }
-.album-year-stack-img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  border-radius: 8px; background: #fff;
-  box-shadow: 0 2px 10px rgba(0,0,0,.18);
-  transition: transform .45s cubic-bezier(.22,.61,.36,1);
+.album-year-cover { position: relative; aspect-ratio: 4/3; background: var(--bg-2); overflow: hidden; }
+.album-year-noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: .85rem; }
+
+/* 拍立得叠放容器：三张照片居中，错落有序 */
+.album-year-polaroids { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.album-year-pola {
+  position: absolute; width: 62%; aspect-ratio: 3/4;
+  background: #fff; border-radius: 4px; padding: 6px 6px 18px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.22), 0 1px 3px rgba(0,0,0,.12);
+  transition: transform .4s cubic-bezier(.22,.61,.36,1);
 }
-/* 叠放：第 2、3 张错位偏移 + 轻微旋转，像一叠相片 */
-.album-year-stack-img:nth-child(1) { transform: rotate(-4deg) translate(-5%, -3%); z-index: 3; }
-.album-year-stack-img:nth-child(2) { transform: rotate(3deg) translate(5%, -2%); z-index: 2; }
-.album-year-stack-img:nth-child(3) { transform: rotate(-1deg) translate(2%, 4%); z-index: 1; }
-/* 悬停时叠放的相片轻轻展开 */
-.album-year-card:hover .album-year-stack-img:nth-child(1) { transform: rotate(-7deg) translate(-10%, -6%); }
-.album-year-card:hover .album-year-stack-img:nth-child(2) { transform: rotate(6deg) translate(10%, -4%); }
-.album-year-card:hover .album-year-stack-img:nth-child(3) { transform: rotate(-3deg) translate(4%, 8%); }
+.album-year-pola img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 2px; }
+/* 三张照片：中间那张最靠前，左右两张对称倾斜 */
+.album-year-pola[data-i="0"] { transform: rotate(-7deg) translate(-18%, 2%); z-index: 1; }
+.album-year-pola[data-i="1"] { transform: rotate(0deg) translate(0, 0); z-index: 3; }
+.album-year-pola[data-i="2"] { transform: rotate(6deg) translate(18%, 2%); z-index: 2; }
+/* 只有 1 张时居中；2 张时左右对称 */
+.album-year-pola[data-i="0"]:only-child { transform: none; }
+.album-year-pola[data-i="1"]:last-child:nth-child(2) { transform: rotate(4deg) translate(12%, 0); }
+
+/* 悬停：拍立得轻轻展开一点 */
+.album-year-card:hover .album-year-pola[data-i="0"] { transform: rotate(-9deg) translate(-22%, 4%); }
+.album-year-card:hover .album-year-pola[data-i="1"] { transform: rotate(0deg) translate(0, -4px); }
+.album-year-card:hover .album-year-pola[data-i="2"] { transform: rotate(8deg) translate(22%, 4%); }
+
+/* 年份数字：底部渐变遮罩，压在最上层 */
 .album-year-label {
-  position: absolute; left: 12px; bottom: 12px; z-index: 4;
-  font-size: 1.6rem; font-weight: 700; color: #fff;
-  text-shadow: 0 1px 6px rgba(0,0,0,.65); letter-spacing: 1px;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 28px 14px 10px; font-size: 1.5rem; font-weight: 700; color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,.6)); letter-spacing: 1px;
 }
 .album-year-count { padding: 10px 14px; font-size: .8rem; color: var(--ink-2); }
 
@@ -665,12 +675,18 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 .home-album-col-title { font-size: .92rem; font-weight: 600; color: var(--ink); }
 .home-album-col-more { font-size: .78rem; color: var(--ink-3); text-decoration: none; }
 .home-album-col-more:hover { color: var(--accent); }
-.home-album-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.home-album-card { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .2s; }
+.home-album-cards { display: flex; flex-direction: column; gap: 12px; }
+.home-album-card { display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: transform .2s; }
 .home-album-card:hover { transform: translateY(-2px); }
-.home-album-card-cover { position: relative; aspect-ratio: 4/3; background: var(--bg-2); }
+.home-album-card-cover { position: relative; aspect-ratio: 16/7; background: var(--bg-2); }
 .home-album-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.home-album-card-text { padding: 8px 10px; font-size: .78rem; color: var(--ink); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home-album-card-side {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  max-width: 46%; padding: 6px 10px; border-radius: 8px;
+  background: rgba(0,0,0,.45); color: #fff; font-size: .8rem; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.home-album-card-foot { padding: 8px 12px; font-size: .76rem; color: var(--ink-3); display: flex; align-items: center; }
 
 .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .photo-item { border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 4/3; background: var(--bg-2); }

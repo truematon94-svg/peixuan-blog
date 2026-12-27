@@ -380,6 +380,7 @@ export async function getAlbumHomeCards(): Promise<AlbumCategory[]> {
         caption: p.caption,
         count: p.photos.length,
         date_taken: p.date_taken,
+        location: p.location,
       })),
     } as AlbumCategory & { cards: any[] };
   });

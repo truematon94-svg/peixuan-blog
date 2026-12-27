@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { getAlbumCategories, getAlbumPosts } from '@/lib/data';
 import type { AlbumPost } from '@/lib/data';
 
@@ -113,28 +112,24 @@ function YearEntries({ posts }: { posts: AlbumPost[] }) {
   return (
     <div className="album-year-grid">
       {years.map(([year, list]) => {
-        // 取该年份最近的 3 条动态封面图做叠放
+        // 取该年份最近的 3 条动态封面图做拍立得叠放
         const covers = list
           .map((p) => p.photos[0]?.image || '')
           .filter(Boolean)
           .slice(0, 3);
         return (
           <Link className="album-year-card" key={year} href={`/album/life/${year}`}>
-            <div className="album-year-stack">
+            <div className="album-year-cover">
               {covers.length === 0 ? (
-                <div className="album-year-stack-empty">无图</div>
+                <span className="album-year-noimg">无图</span>
               ) : (
-                covers.map((img, i) => (
-                  <img
-                    className="album-year-stack-img"
-                    style={{ '--i': i } as CSSProperties}
-                    src={img}
-                    alt={`${year} 封面 ${i + 1}`}
-                    key={i}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ))
+                <div className="album-year-polaroids">
+                  {covers.map((img, i) => (
+                    <div className="album-year-pola" data-i={i} key={i}>
+                      <img src={img} alt={`${year} 封面 ${i + 1}`} loading="lazy" decoding="async" />
+                    </div>
+                  ))}
+                </div>
               )}
               <span className="album-year-label">{year}</span>
             </div>

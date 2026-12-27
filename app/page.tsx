@@ -146,8 +146,11 @@ export default async function Home() {
                           <div className="home-album-card-cover">
                             <img src={card.cover} alt={card.caption} loading="lazy" decoding="async" />
                             {card.count > 1 ? <span className="album-card-badge">{card.count} 张</span> : null}
+                            {card.caption ? <span className="home-album-card-side">{card.caption}</span> : null}
                           </div>
-                          {card.caption ? <div className="home-album-card-text">{card.caption}</div> : null}
+                          <div className="home-album-card-foot">
+                            <span>{[card.date_taken, card.location].filter(Boolean).join(' · ') || ' '}</span>
+                          </div>
                         </Link>
                       ))}
                     </div>
