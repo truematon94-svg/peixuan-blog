@@ -51,6 +51,13 @@ export default async function Articles() {
                     <span>{wordCount(post.text)} 字</span>
                     <span>{readingTime(post.text)} 分钟</span>
                   </div>
+                  {post.tags ? (
+                    <div className="post-tags post-tags-mini">
+                      {(post.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean).slice(0, 4).map((t) => (
+                        <span className="post-tag" key={t}>{t}</span>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
                 {post.category ? <span className="cat">{post.category.name}</span> : null}
               </Link>

@@ -13,7 +13,7 @@ export default function EditPostPage() {
   const params = useParams();
   const id = parseInt(params.id as string, 10);
   const [categories, setCategories] = useState<Cat[]>([]);
-  const [initial, setInitial] = useState<{ title: string; text: string; categoryId: string; cover: string; date: string } | null>(null);
+  const [initial, setInitial] = useState<{ title: string; text: string; categoryId: string; cover: string; date: string; tags: string } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -32,12 +32,13 @@ export default function EditPostPage() {
         categoryId: post.category_id ? String(post.category_id) : '',
         cover: post.cover || '',
         date: post.date_added ? String(post.date_added).slice(0, 10) : '',
+        tags: post.tags || '',
       });
       setLoading(false);
     });
   }, [id, router]);
 
-  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string; date: string }) {
+  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string }) {
     setError('');
     setSaving(true);
     if (!hasSupabase || !supabase) return;
@@ -46,6 +47,7 @@ export default function EditPostPage() {
       text: payload.text,
       cover: payload.cover,
       category_id: payload.categoryId ? parseInt(payload.categoryId) : null,
+      tags: payload.tags || '',
     };
     if (payload.date) {
       updateRow.date_added = new Date(payload.date + 'T12:00:00').toISOString();
@@ -76,6 +78,7 @@ export default function EditPostPage() {
               initialCategoryId={initial.categoryId}
               initialCover={initial.cover}
               initialDate={initial.date}
+              initialTags={initial.tags}
               categories={categories}
               submitting={saving}
               submitLabel="保存"

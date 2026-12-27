@@ -588,6 +588,15 @@ article.post .cat {
 }
 article.post h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.25; margin: 10px 0 16px; letter-spacing: -.01em; }
 article.post .meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--ink-3); font-size: .84rem; padding-bottom: 24px; border-bottom: 1px solid var(--border-soft); margin-bottom: 28px; }
+
+/* 文章标签云 */
+.post-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.post-tags-mini { margin: 10px 0 0; gap: 6px; }
+.post-tag {
+  display: inline-block; font-size: .78rem; font-weight: 500;
+  color: var(--accent); background: var(--accent-soft);
+  padding: 3px 12px; border-radius: 999px; line-height: 1.5;
+}
 article.post .body { color: var(--ink); font-size: 1.1rem; line-height: 1.95; }
 article.post .body p { margin-bottom: 1.4em; }
 article.post .body h2 { font-family: var(--serif); font-weight: 600; font-size: 1.32rem; letter-spacing: -.01em; margin: 2em 0 .8em; padding-left: 14px; border-left: 3px solid var(--accent); }

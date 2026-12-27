@@ -15,7 +15,8 @@ create table if not exists posts (
   category_id bigint references categories(id) on delete set null,
   is_featured smallint not null default 0,
   cover text not null default '',
-  owner_id uuid references auth.users(id) on delete set null
+  owner_id uuid references auth.users(id) on delete set null,
+  tags text not null default ''
 );
 
 -- 3. 教育经历
@@ -177,6 +178,10 @@ create policy "auth_delete_posts" on posts for delete to authenticated using (au
 -- ===== 兼容已建库的情况：给 posts 补 owner_id 列 =====
 -- 如果之前已经建过 posts 表（没有 owner_id），取消下面这行的注释再运行一次：
 -- alter table posts add column if not exists owner_id uuid references auth.users(id) on delete set null;
+
+-- ===== 兼容已建库的情况：给 posts 补 tags 列（文章标签云） =====
+-- 如果之前已经建过 posts 表（没有 tags），运行下面这行：
+-- alter table posts add column if not exists tags text not null default '';
 
 -- ===== 兼容已建库的情况：给 messages 补 private / parent_id 列 =====
 -- 如果 messages 表之前已建好（没有这两个字段），运行下面两行：

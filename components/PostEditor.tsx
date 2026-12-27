@@ -68,6 +68,7 @@ export default function PostEditor({
   initialCategoryId = '',
   initialCover = '',
   initialDate = '',
+  initialTags = '',
   categories,
   submitting,
   submitLabel,
@@ -78,16 +79,18 @@ export default function PostEditor({
   initialCategoryId?: string;
   initialCover?: string;
   initialDate?: string;
+  initialTags?: string;
   categories: Cat[];
   submitting: boolean;
   submitLabel: string;
-  onSubmit: (payload: { title: string; text: string; categoryId: string; cover: string; date: string }) => void;
+  onSubmit: (payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string }) => void;
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [text, setText] = useState(initialText);
   const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [cover, setCover] = useState(initialCover);
   const [date, setDate] = useState(initialDate);
+  const [tags, setTags] = useState(initialTags);
   const [mode, setMode] = useState<'edit' | 'preview'>('edit');
   const [uploading, setUploading] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -193,7 +196,7 @@ export default function PostEditor({
     setError('');
     if (!title.trim()) { setError('请先填写标题'); return; }
     if (!text.trim()) { setError('请先填写正文'); return; }
-    onSubmit({ title: title.trim(), text, categoryId, cover, date });
+    onSubmit({ title: title.trim(), text, categoryId, cover, date, tags: tags.trim() });
   }
 
   // 快捷工具栏按钮定义
@@ -229,6 +232,12 @@ export default function PostEditor({
         <label htmlFor="date">发布日期</label>
         <input type="date" id="date" value={date} onChange={(e) => setDate(e.target.value)} />
         <span className="field-hint">留空则使用当前时间；设置后文章按此日期排序显示</span>
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="tags">标签（选填）</label>
+        <input type="text" id="tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="多个标签用逗号分隔，如：线性代数,回归,机器学习" />
+        <span className="field-hint">逗号分隔的标签，会展示在文章卡片和详情页</span>
       </div>
 
       <div className="form-field">

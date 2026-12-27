@@ -11,6 +11,7 @@ export type Post = {
   category_id: number | null;
   is_featured: number;
   cover: string;
+  tags: string;
   category?: Category | null;
 };
 export type Education = {

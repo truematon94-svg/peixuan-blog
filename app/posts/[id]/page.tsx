@@ -16,6 +16,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
   if (!post) notFound();
 
   const tocItems = extractToc(post.text);
+  const tags = (post.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
 
   return (
     <main className="post-layout">
@@ -34,6 +35,11 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
           <span>{readingTime(post.text)} 分钟</span>
           <span>by Peixuan Li</span>
         </div>
+        {tags.length > 0 ? (
+          <div className="post-tags">
+            {tags.map((t) => <span className="post-tag" key={t}>{t}</span>)}
+          </div>
+        ) : null}
         {post.cover ? <figure className="post-cover"><img src={post.cover} alt={post.title} /></figure> : null}
         <div className="body" dangerouslySetInnerHTML={{ __html: renderHtml(post.text) }} />
         <AdminReadingBar postId={id} />
