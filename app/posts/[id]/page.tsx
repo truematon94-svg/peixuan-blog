@@ -23,6 +23,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
           <span>{readingTime(post.text)} min read</span>
           <span>by Peixuan Li</span>
         </div>
+        {post.cover ? <figure className="post-cover"><img src={post.cover} alt={post.title} /></figure> : null}
         <div className="body" dangerouslySetInnerHTML={{ __html: renderHtml(post.text) }} />
       </article>
       <div className="post-nav">

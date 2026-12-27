@@ -39,7 +39,11 @@ export default async function Articles() {
           <div className="posts-list">
             {posts.length ? posts.map((post) => (
               <Link className="post-row" key={post.id} href={`/posts/${post.id}`}>
-                <div className="thumb">{post.category ? post.category.name.slice(0, 1) : '文'}</div>
+                {post.cover ? (
+                  <img className="thumb-cover" src={post.cover} alt={post.title} loading="lazy" />
+                ) : (
+                  <div className="thumb">{post.category ? post.category.name.slice(0, 1) : '文'}</div>
+                )}
                 <div className="info">
                   <div className="t">{post.title}</div>
                   <div className="meta">
