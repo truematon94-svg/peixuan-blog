@@ -506,3 +506,59 @@ export async function deleteAlbumPost(id: number): Promise<boolean> {
   const { error } = await supabase!.from('album_posts').delete().eq('id', id);
   return !error;
 }
+
+// ===== 阅读统计（管理员查看读者停留时长）=====
+export type ReadingStat = {
+  post_id: number;
+  title: string;
+  count: number;
+  avg_seconds: number;
+  total_seconds: number;
+};
+
+// 上报一次阅读停留（读者离开文章时调用，匿名写入）
+export async function recordReading(postId: number, seconds: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  // 忽略过短（<3秒，可能是误触/机器人）和异常长的记录
+  const s = Math.round(seconds);
+  if (s < 3 || s > 3600 * 12) return false;
+  try {
+    const { error } = await supabase!.from('reading_stats').insert({ post_id: postId, seconds: s });
+    return !error;
+  } catch (err) {
+    console.error('recordReading 失败:', err);
+    return false;
+  }
+}
+
+// 获取所有文章的阅读统计汇总（每篇：次数、平均停留、总时长）
+export async function getReadingStats(): Promise<ReadingStat[]> {
+  if (!hasSupabase) return [];
+  try {
+    const { data, error } = await supabase!
+      .from('reading_stats')
+      .select('post_id, seconds, posts(title)');
+    if (error || !data) return [];
+    const map = new Map<number, { title: string; count: number; total: number }>();
+    for (const row of data as any[]) {
+      const pid = row.post_id as number;
+      const sec = row.seconds as number;
+      const title = row.posts?.title ?? '';
+      const cur = map.get(pid) ?? { title, count: 0, total: 0 };
+      cur.count += 1;
+      cur.total += sec;
+      if (!cur.title && title) cur.title = title;
+      map.set(pid, cur);
+    }
+    return Array.from(map.entries()).map(([post_id, v]) => ({
+      post_id,
+      title: v.title || `文章 #${post_id}`,
+      count: v.count,
+      avg_seconds: Math.round(v.total / v.count),
+      total_seconds: v.total,
+    }));
+  } catch (err) {
+    console.error('getReadingStats 失败:', err);
+    return [];
+  }
+}

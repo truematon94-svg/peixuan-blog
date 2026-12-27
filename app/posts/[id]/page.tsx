@@ -4,6 +4,8 @@ import { getPost } from '@/lib/data';
 import { renderHtml, readingTime, formatDateCn, extractToc, wordCount } from '@/lib/render';
 import AdminBar from '@/components/AdminBar';
 import Toc from '@/components/Toc';
+import ReadingTracker from '@/components/ReadingTracker';
+import AdminReadingBar from '@/components/AdminReadingBar';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,10 +36,12 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
         </div>
         {post.cover ? <figure className="post-cover"><img src={post.cover} alt={post.title} /></figure> : null}
         <div className="body" dangerouslySetInnerHTML={{ __html: renderHtml(post.text) }} />
+        <AdminReadingBar postId={id} />
       </article>
       <div className="post-nav">
         <Link className="btn" href="/" data-i18n="post.back">← 返回</Link>
       </div>
+      <ReadingTracker postId={id} />
     </main>
   );
 }

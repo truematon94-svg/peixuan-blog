@@ -661,6 +661,27 @@ article.post .body figure img { width: 100%; border-radius: 10px; border: 1px so
 /* 锚点跳转留出顶部空间 */
 article.post .body h2, article.post .body h3, article.post .body h4 { scroll-margin-top: 90px; }
 
+/* ---- 文章页底部阅读统计条（仅管理员可见） ---- */
+.reading-bar {
+  margin-top: 32px; padding: 16px 18px;
+  border: 1px dashed var(--border); border-radius: 10px;
+  background: var(--accent-soft);
+}
+.reading-bar-title { font-size: .82rem; font-weight: 600; color: var(--ink-2); margin-bottom: 10px; }
+.reading-bar-stats { display: flex; gap: 22px; flex-wrap: wrap; font-size: .86rem; color: var(--ink-2); }
+.reading-bar-stats strong { color: var(--accent); font-weight: 700; }
+.reading-bar-empty { font-size: .82rem; color: var(--ink-3); }
+
+/* ---- 后台阅读统计概览 ---- */
+.stats-overview { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0 6px; }
+.stats-overview-item {
+  flex: 1; min-width: 120px; padding: 14px 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2);
+  text-align: center;
+}
+.stats-num { font-size: 1.3rem; font-weight: 700; color: var(--accent); font-family: var(--serif); }
+.stats-label { font-size: .76rem; color: var(--ink-3); margin-top: 4px; }
+
 /* 移动端：目录隐藏，正文单栏 */
 @media (max-width: 900px) {
   .post-layout { grid-template-columns: 1fr; gap: 0; }

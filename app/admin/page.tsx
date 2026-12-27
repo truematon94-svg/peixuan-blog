@@ -12,10 +12,11 @@ import {
   getAlbumPosts, createAlbumPost, updateAlbumPost, deleteAlbumPost,
   getAlbumCategories, addAlbumCategory, deleteAlbumCategory,
   getSiteProfile, saveSiteProfile,
+  getReadingStats,
 } from '@/lib/data';
-import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile } from '@/lib/data';
+import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile, ReadingStat } from '@/lib/data';
 
-type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'news' | 'photo';
+type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'news' | 'photo' | 'stats';
 
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -30,6 +31,7 @@ export default function AdminPage() {
   const [albumPosts, setAlbumPosts] = useState<AlbumPost[]>([]);
   const [albumCategories, setAlbumCategories] = useState<AlbumCategory[]>([]);
   const [profile, setProfile] = useState<SiteProfile | null>(null);
+  const [readingStats, setReadingStats] = useState<ReadingStat[]>([]);
 
   // 登录态
   useEffect(() => {
@@ -42,8 +44,8 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [e, p, t, n, al, ac, pr] = await Promise.all([getEducations(), getPapers(), getTags(), getNews(), getAlbumPosts(), getAlbumCategories(), getSiteProfile()]);
-    setEducations(e); setPapers(p); setTags(t); setNews(n); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr);
+    const [e, p, t, n, al, ac, pr, rs] = await Promise.all([getEducations(), getPapers(), getTags(), getNews(), getAlbumPosts(), getAlbumCategories(), getSiteProfile(), getReadingStats()]);
+    setEducations(e); setPapers(p); setTags(t); setNews(n); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr); setReadingStats(rs);
     setLoading(false);
   }, []);
 
@@ -83,7 +85,7 @@ export default function AdminPage() {
         </div>
 
         <div className="admin-tabs">
-          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['news', '个人新闻'], ['photo', '照片']] as [Tab, string][]).map(([k, label]) => (
+          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['news', '个人新闻'], ['photo', '照片'], ['stats', '阅读统计']] as [Tab, string][]).map(([k, label]) => (
             <button key={k} className={tab === k ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(k)}>{label}</button>
           ))}
         </div>
@@ -98,6 +100,7 @@ export default function AdminPage() {
             {tab === 'tag' && <TagManager items={tags} onReload={loadAll} flash={flash} />}
             {tab === 'news' && <NewsManager items={news} onReload={loadAll} flash={flash} />}
             {tab === 'photo' && <AlbumManager items={albumPosts} categories={albumCategories} onReload={loadAll} flash={flash} />}
+            {tab === 'stats' && <ReadingStatsManager items={readingStats} onReload={loadAll} />}
           </>
         )}
       </div>
@@ -292,6 +295,51 @@ function NewsManager({ items, onReload, flash }: { items: News[]; onReload: () =
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/* ---------- 阅读统计（管理员查看读者停留时长） ---------- */
+function fmtDur(s: number): string {
+  if (s < 60) return s + ' 秒';
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return sec > 0 ? m + ' 分 ' + sec + ' 秒' : m + ' 分钟';
+}
+
+function ReadingStatsManager({ items, onReload }: { items: ReadingStat[]; onReload: () => void }) {
+  const totalCount = items.reduce((a, s) => a + s.count, 0);
+  const totalSeconds = items.reduce((a, s) => a + s.total_seconds, 0);
+
+  return (
+    <div className="card admin-panel">
+      <h3 className="admin-panel-title">阅读统计</h3>
+      <div className="admin-hint">记录读者在每篇文章的停留时长（匿名）。仅你可见，普通读者看不到。</div>
+
+      <div className="stats-overview">
+        <div className="stats-overview-item"><div className="stats-num">{items.length}</div><div className="stats-label">有记录的文章</div></div>
+        <div className="stats-overview-item"><div className="stats-num">{totalCount}</div><div className="stats-label">总阅读次数</div></div>
+        <div className="stats-overview-item"><div className="stats-num">{fmtDur(totalSeconds)}</div><div className="stats-label">累计总时长</div></div>
+      </div>
+
+      <div className="admin-actions" style={{ marginTop: '10px' }}>
+        <button className="btn-ghost" onClick={onReload}>刷新</button>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="admin-hint" style={{ marginTop: '16px' }}>暂无阅读记录。读者访问文章并停留后，数据会出现在这里。</div>
+      ) : (
+        <div className="admin-list">
+          {items.sort((a, b) => b.total_seconds - a.total_seconds).map((s) => (
+            <div className="admin-row" key={s.post_id}>
+              <div className="admin-row-main">
+                <strong>{s.title}</strong>
+                <span className="admin-row-sub">阅读 {s.count} 次 · 平均 {fmtDur(s.avg_seconds)} · 总 {fmtDur(s.total_seconds)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
