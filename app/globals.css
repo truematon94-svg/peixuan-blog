@@ -183,6 +183,43 @@ a { color: var(--ink); text-decoration: none; transition: color .18s; }
 [data-theme="light"] .scroll-down { background: rgba(255,255,255,.4); border-color: rgba(34,54,74,.3); color: #22364a; }
 [data-theme="light"] .scroll-down:hover { background: rgba(255,255,255,.65); border-color: rgba(34,54,74,.5); }
 
+/* ===== 首页：hero 铺满顶部，导航透明浮在 hero 上（不再强行分隔） ===== */
+body:has(.top-banner) .navbar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 20;
+    padding: 16px 0 0;
+}
+/* 首页导航项去掉胶囊底，直接浮在 hero 上 */
+body:has(.top-banner) .nav-brand,
+body:has(.top-banner) .nav-left-links,
+body:has(.top-banner) .nav-links {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+body:has(.top-banner) .nav-links a:hover { background: rgba(255,255,255,.12); }
+body:has(.top-banner) .nav-links a.active { color: #fff; background: rgba(255,255,255,.22); }
+body:has(.top-banner) .top-banner {
+    min-height: 460px;
+    padding-top: 0;
+}
+body:has(.top-banner) .banner-inner {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+}
+/* 浅色模式：首页导航同样透明，文字用深色保证可读 */
+html[data-theme="light"] body:has(.top-banner) .nav-brand,
+html[data-theme="light"] body:has(.top-banner) .nav-left-links,
+html[data-theme="light"] body:has(.top-banner) .nav-links {
+    background: transparent;
+    border-color: transparent;
+}
+html[data-theme="light"] body:has(.top-banner) .nav-brand { color: #22364a; }
+html[data-theme="light"] body:has(.top-banner) .nav-brand svg { color: #22364a; }
+html[data-theme="light"] body:has(.top-banner) .nav-links a { color: rgba(34,54,74,.85); }
+html[data-theme="light"] body:has(.top-banner) .nav-links a:hover { background: rgba(255,255,255,.5); color: #101828; }
+html[data-theme="light"] body:has(.top-banner) .nav-links a.active { color: #fff; background: rgba(34,54,74,.85); }
+
 /* ---- 向下滚动指示器 ---- */
 .scroll-down {
     position: absolute; right: 40px; bottom: 28px; z-index: 12;
