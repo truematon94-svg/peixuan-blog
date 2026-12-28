@@ -1487,8 +1487,9 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
     background: var(--accent-soft); border-radius: 50%; opacity: .6;
 }
 .aside-note-title {
-    font-family: var(--serif); font-weight: 700; font-size: 1.05rem; color: var(--ink);
+    font-family: var(--serif); font-weight: 600; font-size: .98rem; color: var(--ink);
     margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    letter-spacing: .04em;
 }
 .aside-note-title::before { content: '·'; color: var(--accent); font-weight: 900; font-size: 1.2rem; }
 .aside-note-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
@@ -1507,13 +1508,14 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 /* 心情/状态卡片 */
 .mood-card { padding: 20px 18px; text-align: left; }
 .mood-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.mood-title { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.mood-title { font-family: var(--serif); font-weight: 600; font-size: .98rem; color: var(--ink); display: flex; align-items: center; gap: 6px; letter-spacing: .04em; }
 .mood-title::before { content: '·'; color: var(--accent); font-weight: 900; font-size: 1.2rem; }
 .mood-edit-btn { font-size: .76rem; color: var(--accent); background: none; border: none; cursor: pointer; padding: 2px 4px; }
 .mood-edit-btn:hover { text-decoration: underline; }
 .mood-rows { display: flex; flex-direction: column; gap: 11px; }
 .mood-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.mood-row-label { font-size: .82rem; color: var(--ink-2); white-space: nowrap; }
+.mood-row-label { font-size: .82rem; color: var(--ink-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+.mood-dot-badge { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: 0 1px 2px rgba(16,24,40,.12); }
 .mood-dots { display: flex; gap: 6px; align-items: center; }
 .mood-dot {
     width: 14px; height: 14px; border-radius: 50%;

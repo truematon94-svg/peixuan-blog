@@ -3,12 +3,13 @@
 import { useState } from 'react';
 
 // 心情维度：5 行，每行 5 档（1-5）
+// 每个维度一个主题色圆点（贴纸风，替代 emoji）
 const DIMENSIONS = [
-  { key: 'energy', label: '能量', icon: '⚡' },
-  { key: 'mood', label: '心情', icon: '☀' },
-  { key: 'focus', label: '专注', icon: '🎯' },
-  { key: 'stress', label: '压力', icon: '🌊' },
-  { key: 'sleep', label: '睡眠', icon: '🌙' },
+  { key: 'energy', label: '能量', color: 'var(--accent)' },
+  { key: 'mood', label: '心情', color: '#f0a58f' },
+  { key: 'focus', label: '专注', color: '#7a9cc6' },
+  { key: 'stress', label: '压力', color: '#b09bd0' },
+  { key: 'sleep', label: '睡眠', color: '#8fb5a0' },
 ] as const;
 
 export type MoodData = {
@@ -111,7 +112,7 @@ export default function MoodCard({
             const v = vals[d.key] ?? 3;
             return (
               <div className="mood-row" key={d.key}>
-                <span className="mood-row-label">{d.icon} {d.label}</span>
+                <span className="mood-row-label"><span className="mood-dot-badge" style={{ background: d.color }} />{d.label}</span>
                 <div className="mood-dots">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
@@ -145,7 +146,7 @@ export default function MoodCard({
               const v = data[d.key];
               return (
                 <div className="mood-row" key={d.key}>
-                  <span className="mood-row-label">{d.icon} {d.label}</span>
+                  <span className="mood-row-label"><span className="mood-dot-badge" style={{ background: d.color }} />{d.label}</span>
                   <div className="mood-dots read">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <span key={n} className={`mood-dot${n <= v ? ' on' : ''}`} />
