@@ -27,7 +27,18 @@ function timeAgo(iso: string, t: (zh: string, en: string) => string) {
 }
 
 // 常用 emoji 列表
-const EMOJIS = ['😀', '😂', '😊', '😍', '🤔', '😭', '😅', '👍', '👏', '🙏', '❤️', '🔥', '🎉', '💯', '✨', '🥰', '🤝', '💪'];
+// emoji 分组：默认折叠，展开显示全部
+const EMOJI_GROUPS: { title: string; list: string[] }[] = [
+  { title: '笑脸', list: ['😀', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😍', '🥰', '😘', '😋', '🤗', '🤔', '🤨', '😐', '😑', '😶', '🙄', '😏', '😌', '😴', '😪', '😷', '🤒', '🤕', '🥺', '😢', '😭', '😤', '😠', '😡', '🤯', '😱', '😳', '🥵', '🥶'] },
+  { title: '手势', list: ['👍', '👎', '👌', '✌️', '🤞', '🤟', '🤘', '👏', '🙌', '👐', '🤲', '🙏', '💪', '🤝', '👊', '✊', '🤙', '🫶'] },
+  { title: '爱心', list: ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '💔', '❤️‍🔥', '💖', '💘', '💝', '💕', '💞', '💓'] },
+  { title: '情绪', list: ['🔥', '💯', '✨', '⭐', '🌟', '💫', '⚡', '💥', '🎉', '🎊', '🎈', '🎁', '🏆', '🥇', '💡', '🌈', '☀️', '🌙', '☕', '🍀', '🌸', '🌺'] },
+  { title: '动物', list: ['🐱', '🐶', '🐰', '🐻', '🐼', '🐨', '🦊', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🦄', '🐳', '🦋'] },
+  { title: '食物', list: ['🍎', '🍓', '🍉', '🍇', '🍑', '🍊', '🍋', '🍰', '🎂', '🍦', '🍫', '🍬', '🍔', '🍟', '🍕', '🍜', '🍣', '🥤'] },
+  { title: '符号', list: ['✅', '❌', '❓', '❗', '💬', '📌', '🔒', '🔑', '🎯', '📚', '✏️', '📖', '💻', '📱', '🚀', '🎵', '🎶', '💰'] },
+];
+const EMOJIS = EMOJI_GROUPS.flatMap((g) => g.list);
+const EMOJI_PREVIEW_COUNT = 10; // 折叠时显示前 N 个
 
 // 获取/生成访客标识（用于点赞去重，存 localStorage）
 function getVisitorKey(): string {
@@ -289,11 +300,7 @@ export default function GuestbookContent() {
                   placeholder={t('回复 @' + m.name + '……', 'Reply to @' + m.name + '…')}
                   required
                 />
-                <div className="gb-emoji-bar">
-                  {EMOJIS.map((em) => (
-                    <button key={em} type="button" className="gb-emoji-btn" onClick={() => setReplyMsg((p) => p + em)}>{em}</button>
-                  ))}
-                </div>
+                <EmojiPicker open={replyEmojiOpen} onToggle={() => setReplyEmojiOpen((v) => !v)} onPick={(em) => setReplyMsg((p) => p + em)} />
                 <label className="gb-private-opt">
                   <input type="checkbox" checked={replyPrivate} onChange={(e) => setReplyPrivate(e.target.checked)} />
                   {t('仅博主可见', 'Only visible to the author')}
@@ -353,11 +360,7 @@ export default function GuestbookContent() {
               </div>
               <div>
                 <label htmlFor="gb-msg">{t('留言', 'Message')}</label>
-                <div className="gb-emoji-bar">
-                  {EMOJIS.map((em) => (
-                    <button key={em} type="button" className="gb-emoji-btn" onClick={() => insertEmoji('main', em)}>{em}</button>
-                  ))}
-                </div>
+                <EmojiPicker open={emojiOpen} onToggle={() => setEmojiOpen((v) => !v)} onPick={(em) => insertEmoji('main', em)} />
                 <textarea id="gb-msg" ref={msgRef} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('说点什么……', 'Say something…')} required />
               </div>
               <div className="actions">
@@ -386,6 +389,39 @@ export default function GuestbookContent() {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// emoji 选择器：默认折叠显示常用几个，点击「展开」显示全部分组
+function EmojiPicker({ open, onToggle, onPick }: { open: boolean; onToggle: () => void; onPick: (emoji: string) => void }) {
+  return (
+    <div className="gb-emoji-picker">
+      <div className="gb-emoji-bar">
+        {open ? (
+          // 展开：按分组展示全部
+          EMOJI_GROUPS.map((g) => (
+            <div className="gb-emoji-group" key={g.title}>
+              <div className="gb-emoji-group-title">{g.title}</div>
+              <div className="gb-emoji-grid">
+                {g.list.map((em) => (
+                  <button key={em} type="button" className="gb-emoji-btn" onClick={() => onPick(em)}>{em}</button>
+                ))}
+              </div>
+            </div>
+          ))
+        ) : (
+          // 折叠：只显示前几个 + 展开按钮
+          <>
+            {EMOJIS.slice(0, EMOJI_PREVIEW_COUNT).map((em) => (
+              <button key={em} type="button" className="gb-emoji-btn" onClick={() => onPick(em)}>{em}</button>
+            ))}
+          </>
+        )}
+        <button type="button" className="gb-emoji-toggle" onClick={onToggle}>
+          {open ? '收起 ▲' : '展开 ▼'}
+        </button>
       </div>
     </div>
   );
