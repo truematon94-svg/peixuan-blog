@@ -9,15 +9,10 @@ import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
-// 贴纸标签的配色池（柔和色块，手账风）
-const STICKER_COLORS = [
-  { bg: '#f6e7e0', ink: '#a3634b' },
-  { bg: '#e4edf5', ink: '#4f7399' },
-  { bg: '#f0ead9', ink: '#8a7a4b' },
-  { bg: '#e6f0e6', ink: '#4f7a58' },
-  { bg: '#efe6f2', ink: '#7a5c8a' },
-  { bg: '#fdeee0', ink: '#a86f34' },
-];
+// 贴纸标签：统一配色 + 统一倾斜角度
+const STICKER_BG = 'var(--accent-soft)';
+const STICKER_INK = 'var(--accent)';
+const STICKER_TILT = '-2deg';
 
 export default function AboutPage() {
   const [profile, setProfile] = useState<SiteProfile | null>(null);
@@ -131,25 +126,19 @@ export default function AboutPage() {
               <div className="card-title">此刻的我</div>
               {aboutTags.length ? (
                 <div className="sticker-field">
-                  {aboutTags.map((t, i) => {
-                    const c = STICKER_COLORS[i % STICKER_COLORS.length];
-                    return (
-                      <span className="sticker" key={t} style={{ background: c.bg, color: c.ink, transform: `rotate(${[-3, 2, -1, 3, -2, 1][i % 6]}deg)` }}>
-                        <span className="sticker-hash">#</span>{t}
-                      </span>
-                    );
-                  })}
+                  {aboutTags.map((t) => (
+                    <span className="sticker" key={t}>
+                      <span className="sticker-hash">#</span>{t}
+                    </span>
+                  ))}
                 </div>
               ) : tags.length ? (
                 <div className="sticker-field">
-                  {tags.map((t, i) => {
-                    const c = STICKER_COLORS[i % STICKER_COLORS.length];
-                    return (
-                      <span className="sticker" key={t.id} style={{ background: c.bg, color: c.ink, transform: `rotate(${[-3, 2, -1, 3, -2, 1][i % 6]}deg)` }}>
-                        <span className="sticker-hash">#</span>{t.name}
-                      </span>
-                    );
-                  })}
+                  {tags.map((t) => (
+                    <span className="sticker" key={t.id}>
+                      <span className="sticker-hash">#</span>{t.name}
+                    </span>
+                  ))}
                 </div>
               ) : (
                 <div className="about-empty">还没设置标签。</div>
@@ -201,26 +190,28 @@ export default function AboutPage() {
                   )}
                 </div>
 
-                <div className="card about-section">
-                  <h2 className="about-section-title">兴趣爱好</h2>
-                  {profile?.hobbies ? (
-                    <ul className="about-list">
-                      {splitLines(profile.hobbies).map((item, i) => <li key={i}>{item}</li>)}
-                    </ul>
-                  ) : (
-                    <div className="about-empty">还没有填写兴趣爱好。</div>
-                  )}
-                </div>
+                <div className="about-duo">
+                  <div className="card about-section">
+                    <h2 className="about-section-title">兴趣爱好</h2>
+                    {profile?.hobbies ? (
+                      <ul className="about-list">
+                        {splitLines(profile.hobbies).map((item, i) => <li key={i}>{item}</li>)}
+                      </ul>
+                    ) : (
+                      <div className="about-empty">还没有填写兴趣爱好。</div>
+                    )}
+                  </div>
 
-                <div className="card about-section">
-                  <h2 className="about-section-title">最近在做的事</h2>
-                  {profile?.recent ? (
-                    <ul className="about-list">
-                      {splitLines(profile.recent).map((item, i) => <li key={i}>{item}</li>)}
-                    </ul>
-                  ) : (
-                    <div className="about-empty">还没有填写最近在做的事。</div>
-                  )}
+                  <div className="card about-section">
+                    <h2 className="about-section-title">最近在做的事</h2>
+                    {profile?.recent ? (
+                      <ul className="about-list">
+                        {splitLines(profile.recent).map((item, i) => <li key={i}>{item}</li>)}
+                      </ul>
+                    ) : (
+                      <div className="about-empty">还没有填写最近在做的事。</div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="about-actions">

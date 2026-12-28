@@ -112,7 +112,7 @@ export default function ArchivePage() {
               </div>
             ) : (
               filtered.map((g) => (
-                <div className="card archive-group reveal" key={g.year}>
+                <div className="card archive-group" key={g.year}>
                   <div className="archive-year">
                     {g.year}
                     <span className="archive-count">{g.posts.length} 篇</span>
