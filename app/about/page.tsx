@@ -9,6 +9,16 @@ import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
+// 贴纸标签的配色池（柔和色块，手账风）
+const STICKER_COLORS = [
+  { bg: '#f6e7e0', ink: '#a3634b' },
+  { bg: '#e4edf5', ink: '#4f7399' },
+  { bg: '#f0ead9', ink: '#8a7a4b' },
+  { bg: '#e6f0e6', ink: '#4f7a58' },
+  { bg: '#efe6f2', ink: '#7a5c8a' },
+  { bg: '#fdeee0', ink: '#a86f34' },
+];
+
 export default function AboutPage() {
   const [profile, setProfile] = useState<SiteProfile | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
@@ -24,6 +34,8 @@ export default function AboutPage() {
   const [fTags, setFTags] = useState('');
   const [fAboutSite, setFAboutSite] = useState('');
   const [fAboutMe, setFAboutMe] = useState('');
+  const [fHobbies, setFHobbies] = useState('');
+  const [fRecent, setFRecent] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -44,6 +56,8 @@ export default function AboutPage() {
     setFTags(profile.about_tags || '');
     setFAboutSite(profile.about_site || '');
     setFAboutMe(profile.about_me || '');
+    setFHobbies(profile.hobbies || '');
+    setFRecent(profile.recent || '');
     setEditing(true);
   }
 
@@ -55,6 +69,8 @@ export default function AboutPage() {
       about_tags: fTags.trim(),
       about_site: fAboutSite,
       about_me: fAboutMe,
+      hobbies: fHobbies,
+      recent: fRecent,
     });
     setSaving(false);
     setNote(ok ? '已保存' : '保存失败');
@@ -73,6 +89,9 @@ export default function AboutPage() {
 
   const aboutTags = (profile?.about_tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
 
+  // 分段落渲染，按"行"处理兴趣/最近（以换行或顿号/逗号拆成条目，兼容手写清单）
+  const splitLines = (s: string) => s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+
   return (
     <div className="page">
       <div className="page-inner">
@@ -87,10 +106,12 @@ export default function AboutPage() {
         </div>
 
         <div className="about-layout">
-          {/* 左栏：名片 + 个人标签 */}
+          {/* 左栏：名片 + 贴纸标签 */}
           <aside className="about-side">
-            <div className="card about-card">
-              <img className="avatar" src={profile?.avatar || '/static/blogs/img/avatar.jpg'} alt="Peixuan Li" />
+            <div className="card about-card about-id">
+              <div className="about-id-ring">
+                <img className="avatar" src={profile?.avatar || '/static/blogs/img/avatar.jpg'} alt="Peixuan Li" />
+              </div>
               <div className="name">Peixuan Li<span className="zh">（李沛轩）</span></div>
               {profile?.signature ? <div className="sign">{profile.signature}</div> : null}
               <div className="about-socials">
@@ -106,15 +127,29 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <div className="card about-card">
-              <div className="card-title">个人标签</div>
+            <div className="card about-card about-stickers">
+              <div className="card-title">此刻的我</div>
               {aboutTags.length ? (
-                <div className="tags">
-                  {aboutTags.map((t) => <span className="tag" key={t}>{t}</span>)}
+                <div className="sticker-field">
+                  {aboutTags.map((t, i) => {
+                    const c = STICKER_COLORS[i % STICKER_COLORS.length];
+                    return (
+                      <span className="sticker" key={t} style={{ background: c.bg, color: c.ink, transform: `rotate(${[-3, 2, -1, 3, -2, 1][i % 6]}deg)` }}>
+                        <span className="sticker-hash">#</span>{t}
+                      </span>
+                    );
+                  })}
                 </div>
               ) : tags.length ? (
-                <div className="tags">
-                  {tags.map((t) => <span className="tag" key={t.id}>{t.name}</span>)}
+                <div className="sticker-field">
+                  {tags.map((t, i) => {
+                    const c = STICKER_COLORS[i % STICKER_COLORS.length];
+                    return (
+                      <span className="sticker" key={t.id} style={{ background: c.bg, color: c.ink, transform: `rotate(${[-3, 2, -1, 3, -2, 1][i % 6]}deg)` }}>
+                        <span className="sticker-hash">#</span>{t.name}
+                      </span>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="about-empty">还没设置标签。</div>
@@ -122,7 +157,7 @@ export default function AboutPage() {
             </div>
           </aside>
 
-          {/* 右栏：关于本站 + 关于我 */}
+          {/* 右栏 */}
           <div className="about-main">
             {editing ? (
               <div className="card about-section about-edit-panel">
@@ -131,12 +166,16 @@ export default function AboutPage() {
                 <input value={fAvatar} onChange={(e) => setFAvatar(e.target.value)} placeholder="/static/blogs/img/avatar.jpg" />
                 <label className="admin-label">个性签名</label>
                 <input value={fSignature} onChange={(e) => setFSignature(e.target.value)} placeholder="一句话签名" />
-                <label className="admin-label">个人标签（逗号分隔）</label>
-                <input value={fTags} onChange={(e) => setFTags(e.target.value)} placeholder="量化金融,机器学习,Python" />
+                <label className="admin-label">此刻的我（标签，逗号分隔）</label>
+                <input value={fTags} onChange={(e) => setFTags(e.target.value)} placeholder="#深夜写作者,#冬日情结,#季节记忆" />
                 <label className="admin-label">关于本站（空行分段）</label>
-                <textarea className="admin-textarea" style={{ minHeight: '100px' }} value={fAboutSite} onChange={(e) => setFAboutSite(e.target.value)} />
+                <textarea className="admin-textarea" style={{ minHeight: '90px' }} value={fAboutSite} onChange={(e) => setFAboutSite(e.target.value)} />
                 <label className="admin-label">关于我（空行分段）</label>
-                <textarea className="admin-textarea" style={{ minHeight: '180px' }} value={fAboutMe} onChange={(e) => setFAboutMe(e.target.value)} />
+                <textarea className="admin-textarea" style={{ minHeight: '140px' }} value={fAboutMe} onChange={(e) => setFAboutMe(e.target.value)} />
+                <label className="admin-label">兴趣爱好（每行一条）</label>
+                <textarea className="admin-textarea" style={{ minHeight: '90px' }} value={fHobbies} onChange={(e) => setFHobbies(e.target.value)} placeholder={'听音乐\n一个人旅行\n逛咖啡馆'} />
+                <label className="admin-label">最近在做的事（每行一条）</label>
+                <textarea className="admin-textarea" style={{ minHeight: '90px' }} value={fRecent} onChange={(e) => setFRecent(e.target.value)} placeholder={'复现 SUE / PEAD 因子\n学 Next.js 重构博客'} />
                 <div className="admin-actions">
                   <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? '保存中…' : '保存'}</button>
                 </div>
@@ -147,9 +186,7 @@ export default function AboutPage() {
                 <div className="card about-section">
                   <h2 className="about-section-title">关于本站</h2>
                   {profile?.about_site ? (
-                    profile.about_site.split(/\n+/).filter((p) => p.trim()).map((para, i) => (
-                      <p key={i}>{para.trim()}</p>
-                    ))
+                    splitLines(profile.about_site).map((para, i) => <p key={i}>{para}</p>)
                   ) : (
                     <div className="about-empty">还没有填写关于本站的介绍。</div>
                   )}
@@ -158,11 +195,31 @@ export default function AboutPage() {
                 <div className="card about-section">
                   <h2 className="about-section-title">关于我</h2>
                   {profile?.about_me ? (
-                    profile.about_me.split(/\n+/).filter((p) => p.trim()).map((para, i) => (
-                      <p key={i}>{para.trim()}</p>
-                    ))
+                    splitLines(profile.about_me).map((para, i) => <p key={i}>{para}</p>)
                   ) : (
                     <div className="about-empty">还没有填写个人介绍。</div>
+                  )}
+                </div>
+
+                <div className="card about-section">
+                  <h2 className="about-section-title">兴趣爱好</h2>
+                  {profile?.hobbies ? (
+                    <ul className="about-list">
+                      {splitLines(profile.hobbies).map((item, i) => <li key={i}>{item}</li>)}
+                    </ul>
+                  ) : (
+                    <div className="about-empty">还没有填写兴趣爱好。</div>
+                  )}
+                </div>
+
+                <div className="card about-section">
+                  <h2 className="about-section-title">最近在做的事</h2>
+                  {profile?.recent ? (
+                    <ul className="about-list">
+                      {splitLines(profile.recent).map((item, i) => <li key={i}>{item}</li>)}
+                    </ul>
+                  ) : (
+                    <div className="about-empty">还没有填写最近在做的事。</div>
                   )}
                 </div>
 

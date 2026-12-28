@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getNews, getSiteProfile, getAlbumHomeCards, getPublicStats, getCategoryStats } from '@/lib/data';
+import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getNews, getSiteProfile, getAlbumHomeCards, getPublicStats, getPublishHeatmap } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
@@ -9,7 +9,7 @@ import ChangelogPopup from '@/components/ChangelogPopup';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [posts, educations, albumCats, stats, categories, papers, tags, news, profile, pubStats, categoryStats] = await Promise.all([
+  const [posts, educations, albumCats, stats, categories, papers, tags, news, profile, pubStats, heatmap] = await Promise.all([
     getPosts(6),
     getEducations(),
     getAlbumHomeCards(),
@@ -20,7 +20,7 @@ export default async function Home() {
     getNews(),
     getSiteProfile(),
     getPublicStats(),
-    getCategoryStats(),
+    getPublishHeatmap(),
   ]);
 
   return (
@@ -81,7 +81,7 @@ export default async function Home() {
             totalMessages={pubStats.totalMessages}
             siteDays={pubStats.siteDays}
             totalReadSeconds={pubStats.totalReadSeconds}
-            categoryStats={categoryStats}
+            heatmap={heatmap}
           />
         </aside>
 

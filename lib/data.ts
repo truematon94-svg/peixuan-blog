@@ -96,6 +96,8 @@ export type SiteProfile = {
   about_site: string;
   about_tags: string;
   about_me: string;
+  hobbies: string;
+  recent: string;
 };
 // 版本更新记录
 export type Changelog = {
@@ -394,8 +396,10 @@ export const DEFAULT_SITE_PROFILE: SiteProfile = {
   avatar: '/static/blogs/img/avatar.jpg',
   signature: 'What the model misses is where I look.',
   about_site: '',
-  about_tags: '量化金融,机器学习,数学,Python,Next.js',
+  about_tags: '深夜写作者,冬日情结,季节记忆,念旧但向前,音乐爱好者,softspot,Sullyoonism',
   about_me: '',
+  hobbies: '',
+  recent: '',
 };
 
 export async function getSiteProfile(): Promise<SiteProfile> {
@@ -411,6 +415,8 @@ export async function getSiteProfile(): Promise<SiteProfile> {
     about_site: data.about_site || '',
     about_tags: data.about_tags || '',
     about_me: data.about_me || '',
+    hobbies: data.hobbies || '',
+    recent: data.recent || '',
   };
 }
 
@@ -424,6 +430,8 @@ export async function saveSiteProfile(p: Partial<SiteProfile>): Promise<boolean>
   if (p.about_site !== undefined) row.about_site = p.about_site;
   if (p.about_tags !== undefined) row.about_tags = p.about_tags;
   if (p.about_me !== undefined) row.about_me = p.about_me;
+  if (p.hobbies !== undefined) row.hobbies = p.hobbies;
+  if (p.recent !== undefined) row.recent = p.recent;
   const { error } = await supabase!.from('site_profile').upsert(row);
   return !error;
 }
