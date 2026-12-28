@@ -25,7 +25,7 @@ export default function NewPostPage() {
     });
   }, [router]);
 
-  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string }) {
+  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string; visibility: string }) {
     setError('');
     setLoading(true);
     if (!hasSupabase || !supabase) { setError('需要配置 Supabase 才能写文章。'); setLoading(false); return; }
@@ -38,6 +38,7 @@ export default function NewPostPage() {
       owner_id: user.id,
       category_id: payload.categoryId ? parseInt(payload.categoryId) : null,
       tags: payload.tags || '',
+      visibility: payload.visibility || 'public',
     };
     if (payload.date) {
       insertRow.date_added = new Date(payload.date + 'T12:00:00').toISOString();

@@ -13,7 +13,7 @@ export default function EditPostPage() {
   const params = useParams();
   const id = parseInt(params.id as string, 10);
   const [categories, setCategories] = useState<Cat[]>([]);
-  const [initial, setInitial] = useState<{ title: string; text: string; categoryId: string; cover: string; date: string; tags: string } | null>(null);
+  const [initial, setInitial] = useState<{ title: string; text: string; categoryId: string; cover: string; date: string; tags: string; visibility: string } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,12 +33,13 @@ export default function EditPostPage() {
         cover: post.cover || '',
         date: post.date_added ? String(post.date_added).slice(0, 10) : '',
         tags: post.tags || '',
+        visibility: post.visibility || 'public',
       });
       setLoading(false);
     });
   }, [id, router]);
 
-  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string }) {
+  async function handleSubmit(payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string; visibility: string }) {
     setError('');
     setSaving(true);
     if (!hasSupabase || !supabase) return;
@@ -48,6 +49,7 @@ export default function EditPostPage() {
       cover: payload.cover,
       category_id: payload.categoryId ? parseInt(payload.categoryId) : null,
       tags: payload.tags || '',
+      visibility: payload.visibility || 'public',
     };
     if (payload.date) {
       updateRow.date_added = new Date(payload.date + 'T12:00:00').toISOString();
@@ -79,6 +81,7 @@ export default function EditPostPage() {
               initialCover={initial.cover}
               initialDate={initial.date}
               initialTags={initial.tags}
+              initialVisibility={initial.visibility}
               categories={categories}
               submitting={saving}
               submitLabel="保存"

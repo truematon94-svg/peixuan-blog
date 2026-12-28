@@ -12,6 +12,7 @@ export type Post = {
   is_featured: number;
   cover: string;
   tags: string;
+  visibility: string;
   category?: Category | null;
 };
 export type Education = {
@@ -59,6 +60,9 @@ export type Message = {
   private: boolean;
   parent_id: number | null;
   created_at: string;
+  is_author: boolean;
+  like_count: number;
+  is_read: boolean;
 };
 export type Paper = {
   id: number;
@@ -105,12 +109,13 @@ export async function getCategories(): Promise<Category[]> {
   return (data as Category[]) || [];
 }
 
-export async function getPosts(limit?: number): Promise<Post[]> {
+export async function getPosts(limit?: number, includePrivate = false): Promise<Post[]> {
   let posts: any[];
   if (!hasSupabase) {
     posts = seed.posts as any[];
   } else {
     let q = supabase!.from('posts').select('*').order('date_added', { ascending: false });
+    if (!includePrivate) q = q.eq('visibility', 'public');
     if (limit) q = q.limit(limit);
     const { data, error } = await q;
     posts = (data as any[]) || [];
@@ -119,12 +124,14 @@ export async function getPosts(limit?: number): Promise<Post[]> {
   return posts.map(attachCategory);
 }
 
-export async function getPost(id: number): Promise<Post | null> {
+export async function getPost(id: number, includePrivate = false): Promise<Post | null> {
   let post: any;
   if (!hasSupabase) {
     post = (seed.posts as any[]).find((p) => p.id === id) || null;
   } else {
-    const { data, error } = await supabase!.from('posts').select('*').eq('id', id).single();
+    let q = supabase!.from('posts').select('*').eq('id', id);
+    if (!includePrivate) q = q.eq('visibility', 'public');
+    const { data, error } = await q.single();
     post = data || null;
   }
   if (!post) return null;
@@ -148,16 +155,16 @@ export async function getPhotos(limit?: number): Promise<Photo[]> {
   return [];
 }
 
-export async function getMessages(showPrivate: boolean = false): Promise<Message[]> {
+export async function getMessages(showPrivate: boolean = false, order: 'asc' | 'desc' = 'desc'): Promise<Message[]> {
   if (!hasSupabase) return [];
-  let q = supabase!.from('messages').select('*').order('created_at', { ascending: false });
+  let q = supabase!.from('messages').select('*').order('created_at', { ascending: order === 'asc' });
   // 普通访客只看公开留言；博主登录后传 true 看全部
   if (!showPrivate) q = q.eq('private', false);
   const { data, error } = await q;
   return (data as Message[]) || [];
 }
 
-export async function addMessage(m: { name: string; contact: string; message: string; private: boolean; parent_id?: number | null }): Promise<boolean> {
+export async function addMessage(m: { name: string; contact: string; message: string; private: boolean; parent_id?: number | null; is_author?: boolean }): Promise<boolean> {
   if (!hasSupabase) return false;
   const { error } = await supabase!.from('messages').insert({
     name: m.name,
@@ -165,6 +172,7 @@ export async function addMessage(m: { name: string; contact: string; message: st
     message: m.message,
     private: m.private,
     parent_id: m.parent_id ?? null,
+    is_author: m.is_author ?? false,
   });
   return !error;
 }
@@ -173,6 +181,58 @@ export async function deleteMessage(id: number): Promise<boolean> {
   if (!hasSupabase) return false;
   const { error } = await supabase!.from('messages').delete().eq('id', id);
   return !error;
+}
+
+// 标记某条留言为已读（博主后台查看后调用）
+export async function markMessageRead(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('messages').update({ is_read: true }).eq('id', id);
+  return !error;
+}
+
+// 全部标记已读
+export async function markAllMessagesRead(): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('messages').update({ is_read: true }).eq('is_read', false);
+  return !error;
+}
+
+// 点赞 / 取消点赞（visitorKey 用于标识访客，避免重复点赞）
+export async function toggleLike(messageId: number, visitorKey: string): Promise<{ liked: boolean; count: number } | null> {
+  if (!hasSupabase) return null;
+  // 查是否已点赞
+  const { data: existing } = await supabase!
+    .from('message_likes')
+    .select('id')
+    .eq('message_id', messageId)
+    .eq('visitor_key', visitorKey)
+    .maybeSingle();
+
+  if (existing) {
+    // 已点赞 → 取消
+    await supabase!.from('message_likes').delete().eq('id', existing.id);
+    const { data: msg } = await supabase!.from('messages').select('like_count').eq('id', messageId).single();
+    const next = Math.max(0, ((msg as any)?.like_count ?? 1) - 1);
+    await supabase!.from('messages').update({ like_count: next }).eq('id', messageId);
+    return { liked: false, count: next };
+  } else {
+    // 未点赞 → 点赞
+    await supabase!.from('message_likes').insert({ message_id: messageId, visitor_key: visitorKey });
+    const { data: msg } = await supabase!.from('messages').select('like_count').eq('id', messageId).single();
+    const next = ((msg as any)?.like_count ?? 0) + 1;
+    await supabase!.from('messages').update({ like_count: next }).eq('id', messageId);
+    return { liked: true, count: next };
+  }
+}
+
+// 查询当前访客已点赞的留言 id 列表
+export async function getLikedMessageIds(visitorKey: string): Promise<number[]> {
+  if (!hasSupabase) return [];
+  const { data } = await supabase!
+    .from('message_likes')
+    .select('message_id')
+    .eq('visitor_key', visitorKey);
+  return (data as any[] || []).map((r) => r.message_id);
 }
 
 // 统计

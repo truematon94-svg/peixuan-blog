@@ -13,10 +13,11 @@ import {
   getAlbumCategories, addAlbumCategory, deleteAlbumCategory,
   getSiteProfile, saveSiteProfile,
   getReadingStats,
+  getMessages, deleteMessage, markMessageRead, markAllMessagesRead,
 } from '@/lib/data';
-import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile, ReadingStat } from '@/lib/data';
+import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile, ReadingStat, Message } from '@/lib/data';
 
-type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'news' | 'photo' | 'stats';
+type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'news' | 'photo' | 'stats' | 'msg';
 
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -32,6 +33,7 @@ export default function AdminPage() {
   const [albumCategories, setAlbumCategories] = useState<AlbumCategory[]>([]);
   const [profile, setProfile] = useState<SiteProfile | null>(null);
   const [readingStats, setReadingStats] = useState<ReadingStat[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
 
   // 登录态
   useEffect(() => {
@@ -44,8 +46,8 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [e, p, t, n, al, ac, pr, rs] = await Promise.all([getEducations(), getPapers(), getTags(), getNews(), getAlbumPosts(), getAlbumCategories(), getSiteProfile(), getReadingStats()]);
-    setEducations(e); setPapers(p); setTags(t); setNews(n); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr); setReadingStats(rs);
+    const [e, p, t, n, al, ac, pr, rs, ms] = await Promise.all([getEducations(), getPapers(), getTags(), getNews(), getAlbumPosts(), getAlbumCategories(), getSiteProfile(), getReadingStats(), getMessages(true)]);
+    setEducations(e); setPapers(p); setTags(t); setNews(n); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr); setReadingStats(rs); setMessages(ms);
     setLoading(false);
   }, []);
 
@@ -85,9 +87,15 @@ export default function AdminPage() {
         </div>
 
         <div className="admin-tabs">
-          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['news', '个人新闻'], ['photo', '照片'], ['stats', '阅读统计']] as [Tab, string][]).map(([k, label]) => (
-            <button key={k} className={tab === k ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(k)}>{label}</button>
-          ))}
+          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['news', '个人新闻'], ['photo', '照片'], ['msg', '留言管理'], ['stats', '阅读统计']] as [Tab, string][]).map(([k, label]) => {
+            const unread = k === 'msg' ? messages.filter((m) => !m.is_read).length : 0;
+            return (
+              <button key={k} className={tab === k ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(k)}>
+                {label}
+                {unread > 0 ? <span className="admin-unread">{unread}</span> : null}
+              </button>
+            );
+          })}
         </div>
 
         {note ? <div className="gb-note" style={{ color: 'var(--accent)', margin: '10px 0' }}>{note}</div> : null}
@@ -100,6 +108,7 @@ export default function AdminPage() {
             {tab === 'tag' && <TagManager items={tags} onReload={loadAll} flash={flash} />}
             {tab === 'news' && <NewsManager items={news} onReload={loadAll} flash={flash} />}
             {tab === 'photo' && <AlbumManager items={albumPosts} categories={albumCategories} onReload={loadAll} flash={flash} />}
+            {tab === 'msg' && <MessageManager items={messages} onReload={loadAll} flash={flash} />}
             {tab === 'stats' && <ReadingStatsManager items={readingStats} onReload={loadAll} />}
           </>
         )}
@@ -295,6 +304,72 @@ function NewsManager({ items, onReload, flash }: { items: News[]; onReload: () =
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/* ---------- 留言管理（查看/删除/标记已读） ---------- */
+function MessageManager({ items, onReload, flash }: { items: Message[]; onReload: () => void; flash: (m: string) => void }) {
+  const unread = items.filter((m) => !m.is_read).length;
+
+  async function onMarkRead(id: number) {
+    const ok = await markMessageRead(id);
+    if (ok) { flash('已标记为已读'); onReload(); }
+  }
+
+  async function onMarkAll() {
+    const ok = await markAllMessagesRead();
+    if (ok) { flash('已全部标记为已读'); onReload(); }
+  }
+
+  async function onDelete(id: number) {
+    if (!window.confirm('确定删除这条留言？')) return;
+    const ok = await deleteMessage(id);
+    if (ok) { flash('已删除'); onReload(); } else { flash('删除失败'); }
+  }
+
+  const sorted = [...items].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+  return (
+    <div className="card admin-panel">
+      <h3 className="admin-panel-title">留言管理</h3>
+      <div className="admin-hint">
+        共 {items.length} 条留言{unread > 0 ? `，其中 ${unread} 条未读` : '，全部已读'}。这里能看到包括「仅博主可见」在内的所有留言。
+      </div>
+
+      <div className="admin-actions" style={{ marginTop: '10px' }}>
+        <button className="btn-ghost" onClick={onReload}>刷新</button>
+        <button className="btn-ghost" onClick={onMarkAll} disabled={unread === 0}>全部标记已读</button>
+      </div>
+
+      {sorted.length === 0 ? (
+        <div className="admin-hint" style={{ marginTop: '16px' }}>还没有留言。</div>
+      ) : (
+        <div className="admin-list">
+          {sorted.map((m) => (
+            <div className="admin-row" key={m.id} style={!m.is_read ? { background: 'var(--accent-soft)', borderRadius: '8px' } : undefined}>
+              <div className="admin-row-main">
+                <strong>
+                  {m.is_author ? '👑 ' : ''}{m.name || '匿名'}
+                  {m.private ? <span className="gb-private-tag" style={{ marginLeft: '6px' }}>私密</span> : null}
+                  {!m.is_read ? <span style={{ marginLeft: '6px', fontSize: '.7rem', color: '#e11', fontWeight: 600 }}>● 未读</span> : null}
+                </strong>
+                <span className="admin-row-sub">
+                  {m.parent_id ? '↳ 回复：' : ''}{m.message}
+                  {m.contact ? <em>（联系方式：{m.contact}）</em> : null}
+                </span>
+                <span className="admin-row-sub" style={{ fontSize: '.72rem', color: 'var(--ink-3)' }}>
+                  {new Date(m.created_at).toLocaleString('zh-CN')} · {m.like_count} 赞
+                </span>
+              </div>
+              <div className="admin-row-btns">
+                {!m.is_read ? <button className="btn-ghost" onClick={() => onMarkRead(m.id)}>标记已读</button> : null}
+                <button className="btn-ghost" onClick={() => onDelete(m.id)}>删除</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -69,6 +69,7 @@ export default function PostEditor({
   initialCover = '',
   initialDate = '',
   initialTags = '',
+  initialVisibility = 'public',
   categories,
   submitting,
   submitLabel,
@@ -80,10 +81,11 @@ export default function PostEditor({
   initialCover?: string;
   initialDate?: string;
   initialTags?: string;
+  initialVisibility?: string;
   categories: Cat[];
   submitting: boolean;
   submitLabel: string;
-  onSubmit: (payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string }) => void;
+  onSubmit: (payload: { title: string; text: string; categoryId: string; cover: string; date: string; tags: string; visibility: string }) => void;
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [text, setText] = useState(initialText);
@@ -91,6 +93,7 @@ export default function PostEditor({
   const [cover, setCover] = useState(initialCover);
   const [date, setDate] = useState(initialDate);
   const [tags, setTags] = useState(initialTags);
+  const [visibility, setVisibility] = useState(initialVisibility);
   const [mode, setMode] = useState<'edit' | 'preview'>('edit');
   const [uploading, setUploading] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -196,7 +199,7 @@ export default function PostEditor({
     setError('');
     if (!title.trim()) { setError('请先填写标题'); return; }
     if (!text.trim()) { setError('请先填写正文'); return; }
-    onSubmit({ title: title.trim(), text, categoryId, cover, date, tags: tags.trim() });
+    onSubmit({ title: title.trim(), text, categoryId, cover, date, tags: tags.trim(), visibility });
   }
 
   // 快捷工具栏按钮定义
@@ -238,6 +241,15 @@ export default function PostEditor({
         <label htmlFor="tags">标签（选填）</label>
         <input type="text" id="tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="多个标签用逗号分隔，如：线性代数,回归,机器学习" />
         <span className="field-hint">逗号分隔的标签，会展示在文章卡片和详情页</span>
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="visibility">可见性</label>
+        <select id="visibility" value={visibility} onChange={(e) => setVisibility(e.target.value)}>
+          <option value="public">公开（所有人可见）</option>
+          <option value="private">私密（仅自己可见）</option>
+        </select>
+        <span className="field-hint">私密文章不会出现在列表和首页，仅登录后自己可见</span>
       </div>
 
       <div className="form-field">
