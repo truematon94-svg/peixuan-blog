@@ -83,6 +83,10 @@ export default function AboutPage() {
   }
 
   const aboutTags = (profile?.about_tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
+  // 数据库 about_tags 为空时，用默认贴纸标签兜底（而非旧的技术标签表）
+  const stickerTags = aboutTags.length
+    ? aboutTags
+    : '深夜写作者,冬日情结,季节记忆,念旧但向前,音乐爱好者,softspot,Sullyoonism'.split(',');
 
   // 分段落渲染，按"行"处理兴趣/最近（以换行或顿号/逗号拆成条目，兼容手写清单）
   const splitLines = (s: string) => s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
@@ -124,19 +128,11 @@ export default function AboutPage() {
 
             <div className="card about-card about-stickers">
               <div className="card-title">此刻的我</div>
-              {aboutTags.length ? (
+              {stickerTags.length ? (
                 <div className="sticker-field">
-                  {aboutTags.map((t) => (
+                  {stickerTags.map((t) => (
                     <span className="sticker" key={t}>
                       <span className="sticker-hash">#</span>{t}
-                    </span>
-                  ))}
-                </div>
-              ) : tags.length ? (
-                <div className="sticker-field">
-                  {tags.map((t) => (
-                    <span className="sticker" key={t.id}>
-                      <span className="sticker-hash">#</span>{t.name}
                     </span>
                   ))}
                 </div>
@@ -146,7 +142,7 @@ export default function AboutPage() {
             </div>
           </aside>
 
-          {/* 右栏 */}
+          {/* 中栏：正文 */}
           <div className="about-main">
             {editing ? (
               <div className="card about-section about-edit-panel">
@@ -190,30 +186,6 @@ export default function AboutPage() {
                   )}
                 </div>
 
-                <div className="about-duo">
-                  <div className="card about-section">
-                    <h2 className="about-section-title">兴趣爱好</h2>
-                    {profile?.hobbies ? (
-                      <ul className="about-list">
-                        {splitLines(profile.hobbies).map((item, i) => <li key={i}>{item}</li>)}
-                      </ul>
-                    ) : (
-                      <div className="about-empty">还没有填写兴趣爱好。</div>
-                    )}
-                  </div>
-
-                  <div className="card about-section">
-                    <h2 className="about-section-title">最近在做的事</h2>
-                    {profile?.recent ? (
-                      <ul className="about-list">
-                        {splitLines(profile.recent).map((item, i) => <li key={i}>{item}</li>)}
-                      </ul>
-                    ) : (
-                      <div className="about-empty">还没有填写最近在做的事。</div>
-                    )}
-                  </div>
-                </div>
-
                 <div className="about-actions">
                   <Link className="btn btn-primary" href="/cv">查看简历</Link>
                   <Link className="btn" href="/stack">技术栈</Link>
@@ -221,6 +193,31 @@ export default function AboutPage() {
               </>
             )}
           </div>
+
+          {/* 右栏：兴趣爱好 + 最近在做的事 */}
+          <aside className="about-aside">
+            <div className="card aside-note hobbies-note">
+              <div className="aside-note-title">兴趣爱好</div>
+              {profile?.hobbies ? (
+                <ul className="aside-note-list">
+                  {splitLines(profile.hobbies).map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
+              ) : (
+                <div className="about-empty">还没填，等哪天想起来了写。</div>
+              )}
+            </div>
+
+            <div className="card aside-note recent-note">
+              <div className="aside-note-title">最近在做的事</div>
+              {profile?.recent ? (
+                <ul className="aside-note-list">
+                  {splitLines(profile.recent).map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
+              ) : (
+                <div className="about-empty">还在酝酿中。</div>
+              )}
+            </div>
+          </aside>
         </div>
 
         <div style={{ marginTop: '16px' }}>

@@ -1428,8 +1428,9 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 
 /* ===== 关于我页面（左右分栏） ===== */
 .about-layout { display: flex; gap: 22px; align-items: flex-start; }
-.about-side { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+.about-side { width: 270px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
 .about-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.about-aside { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
 .about-card { padding: 30px 26px; text-align: center; }
 
 /* 名片 */
@@ -1453,7 +1454,7 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 /* 贴纸标签：统一配色 + 统一倾斜 + 小巧 */
 .about-card .card-title { text-align: left; font-size: .82rem; color: var(--ink-3); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
 .about-card .tags { text-align: left; margin-top: 12px; }
-.sticker-field { display: flex; flex-wrap: wrap; gap: 7px 9px; margin-top: 14px; justify-content: center; }
+.sticker-field { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 16px; justify-content: center; }
 .sticker {
     display: inline-flex; align-items: center; gap: 1px;
     padding: 4px 10px; border-radius: 999px;
@@ -1467,9 +1468,9 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 .sticker .sticker-hash { opacity: .6; font-weight: 700; }
 
 .about-section { padding: 28px 30px; }
-.about-section-title { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; color: var(--accent); margin-bottom: 16px; }
-.about-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-.about-section p { font-size: .96rem; line-height: 1.9; color: var(--ink); margin-bottom: 14px; }
+.about-section-title { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-bottom: 16px; }
+/* 正文：更自由、字更小、字色柔和 */
+.about-section p { font-size: .9rem; line-height: 1.95; color: var(--ink-2); margin-bottom: 15px; }
 .about-section p:last-child { margin-bottom: 0; }
 .about-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .about-list li { font-size: .95rem; line-height: 1.7; color: var(--ink); padding-left: 22px; position: relative; }
@@ -1478,6 +1479,30 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
     width: 7px; height: 7px; border-radius: 50%;
     background: var(--accent-grad);
 }
+
+/* 右栏：兴趣爱好 / 最近在做的事 —— 手账便签风 */
+.aside-note { padding: 22px 20px; text-align: left; position: relative; overflow: hidden; }
+.aside-note::before {
+    content: ''; position: absolute; top: -14px; right: -14px; width: 52px; height: 52px;
+    background: var(--accent-soft); border-radius: 50%; opacity: .6;
+}
+.aside-note-title {
+    font-family: var(--serif); font-weight: 700; font-size: 1.05rem; color: var(--ink);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.aside-note-title::before { content: '·'; color: var(--accent); font-weight: 900; font-size: 1.2rem; }
+.aside-note-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.aside-note-list li {
+    font-size: .84rem; line-height: 1.65; color: var(--ink-2);
+    padding-left: 16px; position: relative;
+}
+.aside-note-list li::before {
+    content: ''; position: absolute; left: 0; top: .55em;
+    width: 6px; height: 6px; border-radius: 2px;
+    background: var(--accent-grad); transform: rotate(45deg);
+}
+.hobbies-note { background: linear-gradient(160deg, var(--surface), var(--accent-soft)); }
+.recent-note { background: linear-gradient(200deg, var(--surface), var(--bg-2)); }
 .about-empty { font-size: .86rem; color: var(--ink-3); padding: 8px 0; }
 .about-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .about-edit-btn { margin-left: auto; }
@@ -1487,8 +1512,7 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 
 @media (max-width: 900px) {
     .about-layout { flex-direction: column; }
-    .about-side { width: 100%; }
-    .about-duo { grid-template-columns: 1fr; }
+    .about-side, .about-aside { width: 100%; }
 }
 
 /* ===== 归档页面（左右分栏 + 右上角搜索） ===== */
