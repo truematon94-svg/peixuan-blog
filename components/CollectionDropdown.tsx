@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const ITEMS = [
   { href: '/collection', label: '书斋' },
-  { href: '/space', label: '个人空间' },
+  // { href: '/space', label: '个人空间' }, // 暂不公开，待与用户确认设计后再上线
   { href: '/changelog', label: '版本更新记录' },
 ];
 

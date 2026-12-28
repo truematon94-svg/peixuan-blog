@@ -6,17 +6,36 @@ import FootprintMap from '@/components/FootprintMap';
 
 export const dynamic = 'force-dynamic';
 
-// 电影画廊（先用已确认的海报撑起，后续可换成你指定的片单）
-const MOVIES = [
-  { title: '爱乐之城', en: 'La La Land', year: 2016, img: '/static/space/movies/01_lalaland.jpg', note: '爵士与梦想的洛杉矶' },
-  { title: '银翼杀手2049', en: 'Blade Runner 2049', year: 2017, img: '/static/space/movies/02_bladerunner2049.jpg', note: '赛博雨夜美学' },
-  { title: '布达佩斯大饭店', en: 'The Grand Budapest Hotel', year: 2014, img: '/static/space/movies/03_grandbudapest.jpg', note: '对称构图美学' },
-  { title: '盗梦空间', en: 'Inception', year: 2010, img: '/static/space/movies/04_inception.jpg', note: '梦境嵌套' },
-  { title: '星际穿越', en: 'Interstellar', year: 2014, img: '/static/space/movies/05_interstellar.jpg', note: '宇宙与亲情' },
-  { title: '阿甘正传', en: 'Forrest Gump', year: 1994, img: '/static/space/movies/15_forrestgump.jpg', note: '时代漂流' },
+// 电影海报（纯图片瀑布，无标题文字）
+const POSTERS = [
+  '/static/space/movies/01_lalaland.jpg',
+  '/static/space/movies/02_bladerunner2049.jpg',
+  '/static/space/movies/03_grandbudapest.jpg',
+  '/static/space/movies/04_inception.jpg',
+  '/static/space/movies/05_interstellar.jpg',
+  '/static/space/movies/07_shawshank.jpg',
+  '/static/space/movies/08_godfather.jpg',
+  '/static/space/movies/09_darkknight.jpg',
+  '/static/space/movies/10_matrix.jpg',
+  '/static/space/movies/11_pulpfiction.jpg',
+  '/static/space/movies/12_fightclub.jpg',
+  '/static/space/movies/13_jurassicpark.jpg',
+  '/static/space/movies/14_schindler.jpg',
+  '/static/space/movies/15_forrestgump.jpg',
+  '/static/space/movies/16_lotr.jpg',
+  '/static/space/movies/17_starwars.jpg',
+  '/static/space/movies/18_silence.jpg',
+  '/static/space/movies/19_12angrymen.jpg',
+  '/static/space/movies/20_godfather2.jpg',
+  '/static/space/movies/21_goodfellas.jpg',
+  '/static/space/movies/22_seven.jpg',
+  '/static/space/movies/23_spiritedaway.jpg',
+  '/static/space/movies/24_parasite.jpg',
+  // 用户自供海报
+  ...Array.from({ length: 33 }, (_, i) => `/static/space/movies/user/u_${String(i + 1).padStart(2, '0')}.jpg`),
 ];
 
-// 音乐（14 首已核对，点击切歌高亮，暂不跳外链）
+// 音乐（14 首，唱机读碟，点击换碟）
 const MUSIC = [
   { title: 'CHIHIRO', artist: 'Billie Eilish', img: '/static/space/music/01_billie_chihiro.jpg' },
   { title: 'double take', artist: 'dhruv', img: '/static/space/music/02_dhruv_doubletake.jpg' },
@@ -34,93 +53,137 @@ const MUSIC = [
   { title: 'Call On Me', artist: 'Janet Jackson ft. Nelly', img: '/static/space/music/14_janet_callonme.jpg' },
 ];
 
-// 自担墙（爱豆照片，按你放进文件夹的顺序）
+// 自担墙（爱豆照片，乱序贴纸）
 const IDOLS = Array.from({ length: 17 }, (_, i) => `/static/space/idols/idol_${String(i + 1).padStart(2, '0')}.jpg`);
 
 export default function SpacePage() {
   const [activeSong, setActiveSong] = useState(0);
 
   return (
-    <div className="page">
-      <div className="page-inner">
-        {/* Hero */}
-        <div className="space-hero">
+    <div className="space-stage">
+      {/* 背景墙面 + 光晕 */}
+      <div className="space-bg" aria-hidden="true">
+        <div className="space-bg-light a" />
+        <div className="space-bg-light b" />
+        <div className="space-bg-grid" />
+      </div>
+
+      <div className="space-inner">
+        {/* 抬头 */}
+        <header className="space-hero">
           <span className="path-badge">/space</span>
           <h1 className="space-hero-title">自留地</h1>
-          <p className="space-hero-sub">写给自己的一小块地方，音乐、电影，和那些不想忘掉的瞬间。</p>
+          <p className="space-hero-sub">一面属于我的墙，唱片、海报、拍立得，和走过的路，都钉在这儿。</p>
+        </header>
+
+        {/* ===== 真实空间：两侧墙(海报廊道) + 地面(地图地毯) ===== */}
+        <div className="collage">
+          {/* 地面地板：透视网格，暗示脚下地面 */}
+          <div className="collage-floor" aria-hidden="true" />
+
+          {/* ---- 上层：两侧海报廊道（侧式，越靠两侧越侧转） ---- */}
+          <div className="poster-river">
+            {POSTERS.map((img, i) => {
+              const n = POSTERS.length;
+              const side = Math.ceil(n / 2);
+              const isLeft = i % 2 === 0;
+              const idx = Math.floor(i / 2);
+              // 深度：该侧最外(0) → 中间(1)
+              const depth = idx / Math.max(1, side - 1);
+              // 水平：左列从边缘向中间靠，右列从边缘向中间靠，中间留白
+              const x = isLeft ? 1 + depth * 30 : 99 - depth * 30;
+              // 垂直：沿墙错落（上半区），用稳定的交错避免整齐堆叠
+              const y = 8 + ((i * 47) % 100) / 100 * 55;
+              return (
+                <div
+                  className="poster"
+                  key={img}
+                  style={{
+                    '--depth': depth,
+                    '--x': `${x}%`,
+                    '--y': `${y}%`,
+                    '--side': isLeft ? 1 : -1,
+                  } as React.CSSProperties}
+                >
+                  <div className="poster-img" style={{ backgroundImage: `url(${img})` }} />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* ---- 中层过渡：左唱机 / 右自担墙（左右分置，互不遮挡） ---- */}
+          <div className="collage-mid">
+            <div className="collage-turntable">
+              <div className="tt-player">
+                <div className="tt-platter">
+                  <div className="tt-record" style={{ backgroundImage: `url(${MUSIC[activeSong].img})` }}>
+                    <div className="tt-label">
+                      <span className="tt-label-title">{MUSIC[activeSong].title}</span>
+                      <span className="tt-label-artist">{MUSIC[activeSong].artist}</span>
+                    </div>
+                    <div className="tt-hole" />
+                  </div>
+                </div>
+                <div className="tt-tonearm">
+                  <div className="tt-arm" />
+                  <div className="tt-head" />
+                </div>
+                <div className="tt-knob" />
+              </div>
+              <div className="tt-now">
+                <span className="tt-eq"><i /><i /><i /><i /></span>
+                <div className="tt-now-meta">
+                  <div className="tt-now-title">{MUSIC[activeSong].title}</div>
+                  <div className="tt-now-artist">{MUSIC[activeSong].artist}</div>
+                </div>
+              </div>
+              <div className="tt-queue">
+                {MUSIC.map((s, i) => (
+                  <button
+                    key={s.title}
+                    type="button"
+                    className={`tt-queue-item${i === activeSong ? ' active' : ''}`}
+                    onClick={() => setActiveSong(i)}
+                  >
+                    <span className="tt-q-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="tt-q-cover" style={{ backgroundImage: `url(${s.img})` }} />
+                    <span className="tt-q-meta">
+                      <span className="tt-q-title">{s.title}</span>
+                      <span className="tt-q-artist">{s.artist}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="corkboard">
+              {IDOLS.map((p, i) => (
+                <div
+                  className="idol-pola"
+                  key={p}
+                  style={{
+                    '--depth': 0.82 + ((i * 13) % 20) / 24,
+                    '--tilt': ((i % 7) - 3) * 2.2,
+                    '--x': ((i * 37) % 92) - 46,
+                    '--y': ((i * 23) % 72) - 36,
+                    '--tape': (i % 3) + 1,
+                  } as React.CSSProperties}
+                >
+                  <span className="idol-tape" />
+                  <img src={p} alt="自担" loading="lazy" />
+                  <span className="idol-tape b" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ---- 下层：地图地毯（俯视梯形，躺在地上） ---- */}
+          <div className="collage-map">
+            <FootprintMap />
+          </div>
         </div>
 
-        {/* 电影画廊 —— 横向滚动 */}
-        <section className="space-section">
-          <div className="space-section-head">
-            <h2 className="space-section-title">电影</h2>
-            <span className="space-section-hint">横向滚动</span>
-          </div>
-          <div className="scroll-rail">
-            {MOVIES.map((m) => (
-              <figure className="movie-card" key={m.title}>
-                <div className="movie-poster-wrap">
-                  <img className="movie-poster" src={m.img} alt={m.title} loading="lazy" />
-                </div>
-                <figcaption className="movie-meta">
-                  <div className="movie-title">{m.title}</div>
-                  <div className="movie-sub">{m.en} · {m.year}</div>
-                  <div className="movie-note">{m.note}</div>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        {/* 音乐 —— 横向滚动 + 切歌 */}
-        <section className="space-section">
-          <div className="space-section-head">
-            <h2 className="space-section-title">在听</h2>
-            <span className="space-section-hint">点击切歌</span>
-          </div>
-          <div className="scroll-rail music-rail">
-            {MUSIC.map((s, i) => (
-              <button
-                key={s.title}
-                type="button"
-                className={`music-card${i === activeSong ? ' active' : ''}`}
-                onClick={() => setActiveSong(i)}
-              >
-                <img className="music-cover" src={s.img} alt={s.title} loading="lazy" />
-                <div className="music-meta">
-                  <div className="music-title">{s.title}</div>
-                  <div className="music-artist">{s.artist}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* 自担墙 —— 爱豆照片 */}
-        <section className="space-section">
-          <div className="space-section-head">
-            <h2 className="space-section-title">自担墙</h2>
-            <span className="space-section-hint">我的爱豆</span>
-          </div>
-          <div className="scroll-rail idol-rail">
-            {IDOLS.map((p) => (
-              <div className="idol-card" key={p}>
-                <img className="idol-img" src={p} alt="自担" loading="lazy" />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 足迹地图 */}
-        <section className="space-section">
-          <div className="space-section-head">
-            <h2 className="space-section-title">足迹地图</h2>
-            <span className="space-section-hint">我去过的地方</span>
-          </div>
-          <FootprintMap />
-        </section>
-
-        <div style={{ marginTop: '20px' }}>
+        <div className="space-back">
           <BackButton />
         </div>
       </div>
