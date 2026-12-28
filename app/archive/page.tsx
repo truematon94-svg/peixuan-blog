@@ -86,7 +86,6 @@ export default function ArchivePage() {
                       key={t.name}
                       className={`tag-cloud-item${activeTag === t.name ? ' on' : ''}`}
                       onClick={() => setActiveTag(activeTag === t.name ? null : t.name)}
-                      style={{ fontSize: `${Math.min(1.15, 0.82 + t.count * 0.06)}rem` }}
                     >
                       <span className="tc-name">{t.name}</span>
                       <span className="tc-count">{t.count}</span>
