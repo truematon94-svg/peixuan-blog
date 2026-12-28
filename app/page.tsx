@@ -1,16 +1,15 @@
 import Link from 'next/link';
-import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getNews, getSiteProfile, getAlbumHomeCards, getPublicStats } from '@/lib/data';
+import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getNews, getSiteProfile, getAlbumHomeCards, getPublicStats, getCategoryStats } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
 import SiteStats from '@/components/SiteStats';
-import HomePanel from '@/components/HomePanel';
 import ChangelogPopup from '@/components/ChangelogPopup';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [posts, educations, albumCats, stats, categories, papers, tags, news, profile, pubStats] = await Promise.all([
+  const [posts, educations, albumCats, stats, categories, papers, tags, news, profile, pubStats, categoryStats] = await Promise.all([
     getPosts(6),
     getEducations(),
     getAlbumHomeCards(),
@@ -21,6 +20,7 @@ export default async function Home() {
     getNews(),
     getSiteProfile(),
     getPublicStats(),
+    getCategoryStats(),
   ]);
 
   return (
@@ -75,6 +75,14 @@ export default async function Home() {
               )) : <div className="edu-node"><div className="edu-content"><div className="edu-name" data-i18n="home.noEdu">暂无教育经历</div></div></div>}
             </div>
           </div>
+
+          <SiteStats
+            totalPosts={pubStats.totalPosts}
+            totalWords={pubStats.totalWords}
+            totalMessages={pubStats.totalMessages}
+            siteDays={pubStats.siteDays}
+            categoryStats={categoryStats}
+          />
         </aside>
 
         {/* 中栏 */}
@@ -127,13 +135,6 @@ export default async function Home() {
               )) : <div className="card" data-i18n="home.noPosts">还没有文章。</div>}
             </div>
           </section>
-
-          <SiteStats
-            totalPosts={pubStats.totalPosts}
-            totalWords={pubStats.totalWords}
-            totalMessages={pubStats.totalMessages}
-            siteDays={pubStats.siteDays}
-          />
         </main>
 
         {/* 右栏 */}
@@ -198,7 +199,6 @@ export default async function Home() {
               </div>
             )}
           </div>
-          <HomePanel />
         </aside>
       </div>
     </>

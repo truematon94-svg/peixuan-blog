@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { useLanguage, setLang } from '@/lib/i18n';
+import CollectionDropdown from '@/components/CollectionDropdown';
 
 const NAV = [
   { href: '/', key: 'home', zh: '首页', en: 'Home', icon: 'home' },
@@ -152,6 +153,7 @@ export default function Navbar() {
               <a href="/logout" className="nav-login" style={{ background: 'transparent' }}><span>{t('退出', 'Logout')}</span></a>
             </>
           ) : null}
+          <CollectionDropdown />
           <span className="nav-en" id="nav-en" role="button" tabIndex={0} title="Switch language" onClick={toggleLang}>
             {lang === 'en' ? '中文' : 'EN'}
           </span>
