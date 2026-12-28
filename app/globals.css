@@ -1406,7 +1406,7 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 
 /* ===== 关于我页面（左右分栏） ===== */
 .about-layout { display: flex; gap: 20px; align-items: flex-start; }
-.about-side { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 90px; }
+.about-side { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
 .about-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .about-card { padding: 28px 24px; text-align: center; }
 .about-card .avatar { width: 96px; height: 96px; margin: 0 auto 14px; }
@@ -1427,6 +1427,15 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 .about-section p:last-child { margin-bottom: 0; }
 .about-empty { font-size: .86rem; color: var(--ink-3); padding: 8px 0; }
 .about-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.about-edit-btn { margin-left: auto; }
+.about-edit-panel label.admin-label { text-align: left; display: block; }
+.about-edit-panel input,
+.about-edit-panel textarea { width: 100%; text-align: left; }
+
+@media (max-width: 900px) {
+    .about-layout { flex-direction: column; }
+    .about-side { width: 100%; }
+}
 
 /* 归档搜索框 */
 .archive-search { margin-bottom: 16px; }
@@ -1437,11 +1446,6 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 }
 .archive-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .archive-search input::placeholder { color: var(--ink-3); }
-
-@media (max-width: 900px) {
-    .about-layout { flex-direction: column; }
-    .about-side { width: 100%; position: static; }
-}
 
 
 /* ===== 归档页面 ===== */

@@ -6,3 +6,4 @@ alter table site_profile add column if not exists avatar text not null default '
 alter table site_profile add column if not exists signature text not null default '';
 alter table site_profile add column if not exists about_site text not null default '';
 alter table site_profile add column if not exists about_tags text not null default '';
+alter table site_profile add column if not exists about_me text not null default '';

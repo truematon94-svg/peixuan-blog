@@ -95,6 +95,7 @@ export type SiteProfile = {
   signature: string;
   about_site: string;
   about_tags: string;
+  about_me: string;
 };
 // 版本更新记录
 export type Changelog = {
@@ -394,6 +395,7 @@ export const DEFAULT_SITE_PROFILE: SiteProfile = {
   signature: 'What the model misses is where I look.',
   about_site: '',
   about_tags: '量化金融,机器学习,数学,Python,Next.js',
+  about_me: '',
 };
 
 export async function getSiteProfile(): Promise<SiteProfile> {
@@ -408,6 +410,7 @@ export async function getSiteProfile(): Promise<SiteProfile> {
     signature: data.signature || '',
     about_site: data.about_site || '',
     about_tags: data.about_tags || '',
+    about_me: data.about_me || '',
   };
 }
 
@@ -420,6 +423,7 @@ export async function saveSiteProfile(p: Partial<SiteProfile>): Promise<boolean>
   if (p.signature !== undefined) row.signature = p.signature;
   if (p.about_site !== undefined) row.about_site = p.about_site;
   if (p.about_tags !== undefined) row.about_tags = p.about_tags;
+  if (p.about_me !== undefined) row.about_me = p.about_me;
   const { error } = await supabase!.from('site_profile').upsert(row);
   return !error;
 }

@@ -91,7 +91,7 @@ export default function AdminPage() {
         </div>
 
         <div className="admin-tabs">
-          {([['intro', '首页·关于我'], ['edu', '教育经历'], ['paper', '论文与研究'], ['news', '个人新闻'], ['photo', '照片'], ['log', '版本更新'], ['collect', '书斋·个人空间'], ['friend', '友链审核'], ['stats', '阅读统计']] as [Tab, string][]).map(([k, label]) => {
+          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['news', '个人新闻'], ['photo', '照片'], ['log', '版本更新'], ['collect', '书斋·个人空间'], ['friend', '友链审核'], ['stats', '阅读统计']] as [Tab, string][]).map(([k, label]) => {
             const pendingLinks = k === 'friend' ? friendLinks.filter((f) => f.status === 'pending').length : 0;
             return (
               <button key={k} className={tab === k ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(k)}>
@@ -126,10 +126,6 @@ export default function AdminPage() {
 function IntroManager({ profile, tags, onReload, flash }: { profile: SiteProfile | null; tags: Tag[]; onReload: () => void; flash: (m: string) => void }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [avatar, setAvatar] = useState('');
-  const [signature, setSignature] = useState('');
-  const [aboutSite, setAboutSite] = useState('');
-  const [aboutTags, setAboutTags] = useState('');
   const [newTag, setNewTag] = useState('');
 
   // 数据加载后回填表单
@@ -137,23 +133,12 @@ function IntroManager({ profile, tags, onReload, flash }: { profile: SiteProfile
     if (profile) {
       setTitle(profile.title);
       setBody(profile.body);
-      setAvatar(profile.avatar || '');
-      setSignature(profile.signature || '');
-      setAboutSite(profile.about_site || '');
-      setAboutTags(profile.about_tags || '');
     }
   }, [profile]);
 
   async function save() {
     if (!title.trim()) { flash('请填写大标题'); return; }
-    const ok = await saveSiteProfile({
-      title: title.trim(),
-      body,
-      avatar: avatar.trim(),
-      signature: signature.trim(),
-      about_site: aboutSite,
-      about_tags: aboutTags.trim(),
-    });
+    const ok = await saveSiteProfile({ title: title.trim(), body });
     flash(ok ? '已保存' : '保存失败');
     if (ok) onReload();
   }
@@ -168,7 +153,7 @@ function IntroManager({ profile, tags, onReload, flash }: { profile: SiteProfile
   return (
     <div className="card admin-panel">
       <h3 className="admin-panel-title">首页介绍</h3>
-      <div className="admin-hint">大标题 + 正文介绍，正文用空行分段，保存后首页即时生效。</div>
+      <div className="admin-hint">大标题 + 正文介绍，正文用空行分段，保存后首页即时生效。关于我页的内容请到「关于我」页面内编辑。</div>
       <label className="admin-label">大标题</label>
       <input placeholder="大标题（如 你好，我是李沛轩。）" value={title} onChange={(e) => setTitle(e.target.value)} />
       <label className="admin-label">正文介绍（空行分段）</label>
@@ -179,33 +164,6 @@ function IntroManager({ profile, tags, onReload, flash }: { profile: SiteProfile
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
-      <div className="admin-actions">
-        <button className="btn btn-primary" onClick={save}>保存</button>
-      </div>
-
-      <hr style={{ margin: '24px 0', border: 'none', borderTop: '1px solid var(--border)' }} />
-
-      <h3 className="admin-panel-title">关于我页 · 名片与站点介绍</h3>
-      <div className="admin-hint">这些内容会展示在「关于我」页面（导航左上角入口）。</div>
-
-      <label className="admin-label">头像图片 URL</label>
-      <input placeholder="头像图片地址（默认 /static/blogs/img/avatar.jpg）" value={avatar} onChange={(e) => setAvatar(e.target.value)} />
-
-      <label className="admin-label">个性签名</label>
-      <input placeholder="一句话签名，如：What the model misses is where I look." value={signature} onChange={(e) => setSignature(e.target.value)} />
-
-      <label className="admin-label">关于本站（空行分段）</label>
-      <textarea
-        className="admin-textarea"
-        style={{ minHeight: '120px' }}
-        placeholder="介绍这个网站是做什么的…"
-        value={aboutSite}
-        onChange={(e) => setAboutSite(e.target.value)}
-      />
-
-      <label className="admin-label">个人标签（逗号分隔）</label>
-      <input placeholder="多个标签用逗号分隔，如：量化金融,机器学习,Python" value={aboutTags} onChange={(e) => setAboutTags(e.target.value)} />
-
       <div className="admin-actions">
         <button className="btn btn-primary" onClick={save}>保存</button>
       </div>
