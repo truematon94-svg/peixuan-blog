@@ -11,15 +11,6 @@ const GROUPS = [
     ],
   },
   {
-    id: 'writing', icon: '📝', iconBg: '#f3eee2', iconColor: '#8a6d3b', title: '学术写作',
-    items: [
-      { name: 'LaTeX', badge: '排版', d: '论文与公式排版。' },
-      { name: 'Liii STEM', badge: '科技写作', d: '所见即所得的科学写作平台，公式编辑与自动排版。' },
-      { name: 'Zotero', badge: '文献', d: '文献管理与引用，配合 LaTeX 写论文。' },
-      { name: 'Origin', badge: '科研绘图', d: '实验数据可视化与科研图表制作。' },
-    ],
-  },
-  {
     id: 'data', icon: '📊', iconBg: '#e3f4f2', iconColor: '#2aa198', title: '数据 & 量化',
     items: [
       { name: 'pandas', badge: '数据处理', d: '表格数据的读取、清洗与变换。' },
@@ -32,6 +23,15 @@ const GROUPS = [
       { name: 'Tushare', badge: '数据源', d: 'A 股行情与财务数据接口。' },
       { name: '聚宽 JoinQuant', badge: '回测平台', d: '在线量化研究环境。' },
       { name: 'CSMAR', badge: '学术数据', d: '财经学术研究数据库。' },
+    ],
+  },
+  {
+    id: 'writing', icon: '📝', iconBg: '#f3eee2', iconColor: '#8a6d3b', title: '学术写作',
+    items: [
+      { name: 'LaTeX', badge: '排版', d: '论文与公式排版。' },
+      { name: 'Liii STEM', badge: '科技写作', d: '所见即所得的科学写作平台，公式编辑与自动排版。' },
+      { name: 'Zotero', badge: '文献', d: '文献管理与引用，配合 LaTeX 写论文。' },
+      { name: 'Origin', badge: '科研绘图', d: '实验数据可视化与科研图表制作。' },
     ],
   },
   {
@@ -48,8 +48,8 @@ const GROUPS = [
     id: 'eng', icon: '🛠️', iconBg: '#fdf1e2', iconColor: '#d97706', title: '工程 & 工具',
     items: [
       { name: 'Next.js', badge: 'Web', d: '这个网站的前端框架，基于 React + TypeScript。' },
-      { name: 'React', badge: '前端', d: '组件化 UI 开发。' },
-      { name: 'TypeScript', badge: '前端', d: '类型安全的前端开发。' },
+      { name: 'React', badge: '前端', d: '用组件与 Hooks 搭建界面。' },
+      { name: 'TypeScript', badge: '前端', d: '给 JavaScript 加上静态类型。' },
       { name: 'Django', badge: '后端', d: 'Python Web 框架，本博客初版的构建基础。' },
       { name: 'Supabase', badge: '后端', d: '这个网站的数据、认证与存储后端。' },
       { name: 'Vercel', badge: '部署', d: '静态与全栈应用的托管与自动部署。' },
