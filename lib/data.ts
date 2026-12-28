@@ -839,5 +839,13 @@ export async function getPublicStats() {
       siteDays = Math.max(0, Math.floor(diff / 86400000));
     }
   }
-  return { totalPosts, totalWords, totalMessages, siteDays };
+  // 累计阅读时长（秒）：从 reading_stats 求和
+  let totalReadSeconds = 0;
+  if (hasSupabase) {
+    try {
+      const { data } = await supabase!.from('reading_stats').select('seconds');
+      totalReadSeconds = ((data as any[]) || []).reduce((s, r) => s + (r.seconds || 0), 0);
+    } catch (err) {}
+  }
+  return { totalPosts, totalWords, totalMessages, siteDays, totalReadSeconds };
 }

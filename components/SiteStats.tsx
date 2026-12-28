@@ -23,7 +23,7 @@ function useCountUp(target: number, duration = 1200) {
   return val;
 }
 
-function fmt(n: number): string {
+function fmtNum(n: number): string {
   if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + 'w';
   return String(n);
 }
@@ -32,87 +32,78 @@ function Stat({ value, label }: { value: number; label: string }) {
   const v = useCountUp(value);
   return (
     <div className="site-stat">
-      <div className="site-stat-num">{fmt(v)}</div>
+      <div className="site-stat-num">{fmtNum(v)}</div>
       <div className="site-stat-lbl">{label}</div>
     </div>
   );
 }
 
-// 分类占比环图（纯 SVG，复用强调色）
-const PALETTE = ['var(--accent)', 'var(--accent-2)', '#8b5cf6', '#6d28d9', '#a5b4fc', '#c4b5fd', '#7c3aed'];
+// 阅读时长格式化：秒 → "Xh" / "Xm"
+function fmtReadTime(seconds: number): string {
+  if (seconds <= 0) return '0m';
+  const m = Math.round(seconds / 60);
+  if (m < 60) return m + 'm';
+  const h = m / 60;
+  return (h >= 10 ? Math.round(h) : h.toFixed(1).replace(/\.0$/, '')) + 'h';
+}
 
-function CategoryDonut({ data }: { data: { name: string; count: number }[] }) {
+function ReadTimeStat({ seconds }: { seconds: number }) {
+  const total = Math.round(seconds / 60); // 转为分钟做滚动
+  const v = useCountUp(total);
+  const display = v >= 60 ? (v / 60 >= 10 ? Math.round(v / 60) + 'h' : (v / 60).toFixed(1).replace(/\.0$/, '') + 'h') : v + 'm';
+  return (
+    <div className="site-stat">
+      <div className="site-stat-num">{display}</div>
+      <div className="site-stat-lbl">阅读时长</div>
+    </div>
+  );
+}
+
+// 横向条形图（分类篇数），区别于博客页的环图
+function CategoryBars({ data }: { data: { name: string; count: number }[] }) {
   const total = data.reduce((s, d) => s + d.count, 0);
   if (total === 0) return null;
-  const R = 34;
-  const C = 2 * Math.PI * R;
-  let offset = 0;
+  const max = Math.max(...data.map((d) => d.count));
   return (
-    <div className="ss-donut-wrap">
-      <svg viewBox="0 0 90 90" className="ss-donut">
-        <circle cx="45" cy="45" r={R} fill="none" stroke="var(--border-soft)" strokeWidth="11" />
-        {data.map((d, i) => {
-          const frac = d.count / total;
-          const dash = frac * C;
-          const el = (
-            <circle
-              key={d.name}
-              cx="45"
-              cy="45"
-              r={R}
-              fill="none"
-              stroke={PALETTE[i % PALETTE.length]}
-              strokeWidth="11"
-              strokeDasharray={`${dash} ${C - dash}`}
-              strokeDashoffset={-offset}
-              strokeLinecap="butt"
-              transform="rotate(-90 45 45)"
-            />
-          );
-          offset += dash;
-          return el;
-        })}
-        <text x="45" y="47" textAnchor="middle" className="ss-donut-num">{total}</text>
-        <text x="45" y="60" textAnchor="middle" className="ss-donut-lbl">篇</text>
-      </svg>
-      <ul className="ss-legend">
-        {data.map((d, i) => (
-          <li key={d.name}>
-            <span className="dot" style={{ background: PALETTE[i % PALETTE.length] }}></span>
-            <span className="name">{d.name}</span>
-            <span className="cnt">{d.count}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="ss-bars">
+      {data.map((d) => (
+        <div className="ss-bar-row" key={d.name}>
+          <span className="ss-bar-name">{d.name}</span>
+          <div className="ss-bar-track">
+            <div className="ss-bar-fill" style={{ width: `${(d.count / max) * 100}%` }} />
+          </div>
+          <span className="ss-bar-cnt">{d.count}</span>
+        </div>
+      ))}
     </div>
   );
 }
 
 export default function SiteStats({
-  totalPosts,
   totalWords,
   totalMessages,
   siteDays,
+  totalReadSeconds,
   categoryStats,
 }: {
-  totalPosts: number;
   totalWords: number;
   totalMessages: number;
   siteDays: number;
+  totalReadSeconds: number;
   categoryStats: { name: string; count: number }[];
 }) {
   return (
     <section className="card site-stats reveal">
       <div className="site-stats-row">
-        <Stat value={totalPosts} label="随笔" />
-        <span className="site-stat-sep" />
         <Stat value={totalWords} label="总字数" />
         <span className="site-stat-sep" />
         <Stat value={totalMessages} label="留言" />
         <span className="site-stat-sep" />
         <Stat value={siteDays} label="建站天数" />
+        <span className="site-stat-sep" />
+        <ReadTimeStat seconds={totalReadSeconds} />
       </div>
-      {categoryStats.length > 0 ? <CategoryDonut data={categoryStats} /> : null}
+      {categoryStats.length > 0 ? <CategoryBars data={categoryStats} /> : null}
     </section>
   );
 }

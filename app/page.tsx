@@ -77,10 +77,10 @@ export default async function Home() {
           </div>
 
           <SiteStats
-            totalPosts={pubStats.totalPosts}
             totalWords={pubStats.totalWords}
             totalMessages={pubStats.totalMessages}
             siteDays={pubStats.siteDays}
+            totalReadSeconds={pubStats.totalReadSeconds}
             categoryStats={categoryStats}
           />
         </aside>
