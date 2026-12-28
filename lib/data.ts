@@ -91,6 +91,10 @@ export type SiteProfile = {
   id: number;
   title: string;
   body: string;
+  avatar: string;
+  signature: string;
+  about_site: string;
+  about_tags: string;
 };
 // 版本更新记录
 export type Changelog = {
@@ -386,20 +390,37 @@ export const DEFAULT_SITE_PROFILE: SiteProfile = {
   id: 1,
   title: '你好，我是李沛轩。',
   body: '深圳大学经济学院金融学（创新班）在读，同时修读数学科学学院数学与应用数学双学位，预计 2029 年毕业。方向是量化策略与量化研究，日常在因子挖掘、多因子组合和机器学习选股之间来回折腾。\n\nGPA 4.17 / 4.50，专业排名第一；拿过 2026 美国大学生数学建模竞赛（MCM/ICM）H 奖和全国大学生数学建模竞赛省级奖项。\n\n做过的方向：用 MASTER 等八类机器学习模型做沪深 300 选股，复现 SUE / PEAD 业绩超预期与日频量价反转因子，以及沪深 300 多因子组合与约束型指数增强。喜欢把「策略复现 → 样本外验证 → 因子衰减」这一整套流程跑通，看看一个 alpha 到底能活多久——因为比起模型在样本内多好看，我更在意它在样本外还剩多少。\n\n工具栈上，Python 是主力，pandas / NumPy / PyTorch / LightGBM 用得最熟，配 SQL 取数、LaTeX 写论文、Zotero 管文献，Git / GitHub 做版本管理。\n\n不写代码的时候，我听音乐、一个人去旅行，或找一家安静的咖啡馆坐一下午。',
+  avatar: '/static/blogs/img/avatar.jpg',
+  signature: 'What the model misses is where I look.',
+  about_site: '',
+  about_tags: '量化金融,机器学习,数学,Python,Next.js',
 };
 
 export async function getSiteProfile(): Promise<SiteProfile> {
   if (!hasSupabase) return DEFAULT_SITE_PROFILE;
   const { data, error } = await supabase!.from('site_profile').select('*').eq('id', 1).maybeSingle();
   if (error || !data) return DEFAULT_SITE_PROFILE;
-  return { id: data.id, title: data.title || '', body: data.body || '' };
+  return {
+    id: data.id,
+    title: data.title || '',
+    body: data.body || '',
+    avatar: data.avatar || '/static/blogs/img/avatar.jpg',
+    signature: data.signature || '',
+    about_site: data.about_site || '',
+    about_tags: data.about_tags || '',
+  };
 }
 
-export async function saveSiteProfile(p: { title: string; body: string }): Promise<boolean> {
+export async function saveSiteProfile(p: Partial<SiteProfile>): Promise<boolean> {
   if (!hasSupabase) return false;
-  const { error } = await supabase!
-    .from('site_profile')
-    .upsert({ id: 1, title: p.title, body: p.body, updated_at: new Date().toISOString() });
+  const row: Record<string, unknown> = { id: 1, updated_at: new Date().toISOString() };
+  if (p.title !== undefined) row.title = p.title;
+  if (p.body !== undefined) row.body = p.body;
+  if (p.avatar !== undefined) row.avatar = p.avatar;
+  if (p.signature !== undefined) row.signature = p.signature;
+  if (p.about_site !== undefined) row.about_site = p.about_site;
+  if (p.about_tags !== undefined) row.about_tags = p.about_tags;
+  const { error } = await supabase!.from('site_profile').upsert(row);
   return !error;
 }
 

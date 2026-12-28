@@ -1,12 +1,40 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 import { getArchive } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
+import type { ArchiveGroup } from '@/lib/data';
 import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ArchivePage() {
-  const groups = await getArchive();
+export default function ArchivePage() {
+  const [groups, setGroups] = useState<ArchiveGroup[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [q, setQ] = useState('');
+
+  useEffect(() => {
+    (async () => {
+      const g = await getArchive();
+      setGroups(g);
+      setLoading(false);
+    })();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const kw = q.trim().toLowerCase();
+    if (!kw) return groups;
+    return groups
+      .map((g) => ({
+        year: g.year,
+        posts: g.posts.filter((p) => {
+          const hay = [p.title, p.category?.name || ''].join(' ').toLowerCase();
+          return hay.includes(kw);
+        }),
+      }))
+      .filter((g) => g.posts.length > 0);
+  }, [groups, q]);
 
   return (
     <div className="page">
@@ -14,15 +42,25 @@ export default async function ArchivePage() {
         <div className="page-head">
           <span className="path-badge">/archive</span>
           <h1>归档</h1>
-          <div className="sub" style={{ color: 'var(--ink-3)', fontSize: '.85rem', marginTop: '6px' }}>
-            按年份整理的文章索引。
-          </div>
         </div>
 
-        {groups.length === 0 ? (
-          <div className="card" style={{ padding: '30px', color: 'var(--ink-3)' }}>还没有文章。</div>
+        <div className="archive-search">
+          <input
+            type="text"
+            placeholder="搜索文章标题或分类…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </div>
+
+        {loading ? (
+          <div className="card" style={{ padding: '30px', color: 'var(--ink-3)' }}>加载中…</div>
+        ) : filtered.length === 0 ? (
+          <div className="card" style={{ padding: '30px', color: 'var(--ink-3)' }}>
+            {q ? '没有匹配的文章。' : '还没有文章。'}
+          </div>
         ) : (
-          groups.map((g) => (
+          filtered.map((g) => (
             <div className="card archive-group reveal" key={g.year}>
               <div className="archive-year">
                 {g.year}

@@ -40,31 +40,32 @@ export default function Friends() {
         <div className="page-head">
           <span className="path-badge">/friends</span>
           <h1>友链</h1>
-          <div className="sub" style={{ color: 'var(--ink-3)', fontSize: '.85rem', marginTop: '6px' }}>
-            一些有趣的人和他们的站点。
-          </div>
         </div>
 
         {loading ? (
           <div className="card" style={{ padding: '30px', color: 'var(--ink-3)' }}>加载中…</div>
         ) : (
           <div className="friend-list">
-            {links.length === 0 ? (
-              <div className="card" style={{ padding: '30px', color: 'var(--ink-3)' }}>还没有友链，欢迎第一个来交换 ^^</div>
-            ) : (
-              links.map((l) => (
-                <a className="friend" key={l.id} href={l.url} target="_blank" rel="noopener">
-                  <div className="avatar">
-                    {l.avatar ? <img src={l.avatar} alt={l.name} /> : <span className="friend-avatar-fallback">{l.name.slice(0, 1)}</span>}
-                  </div>
-                  <div className="info">
-                    <div className="n">{l.name}</div>
-                    {l.descr ? <div className="d">{l.descr}</div> : null}
-                  </div>
-                  <span className="go">→</span>
-                </a>
-              ))
-            )}
+            <a className="friend" href="https://github.com/AbelTomato/AbelTomato.github.io" target="_blank" rel="noopener">
+              <div className="avatar"><img src="/static/blogs/img/abel-avatar.png" alt="AbelTomato" /></div>
+              <div className="info">
+                <div className="n">AbelTomato</div>
+                <div className="d">朋友的博客。</div>
+              </div>
+              <span className="go">→</span>
+            </a>
+            {links.map((l) => (
+              <a className="friend" key={l.id} href={l.url} target="_blank" rel="noopener">
+                <div className="avatar">
+                  {l.avatar ? <img src={l.avatar} alt={l.name} /> : <span className="friend-avatar-fallback">{l.name.slice(0, 1)}</span>}
+                </div>
+                <div className="info">
+                  <div className="n">{l.name}</div>
+                  {l.descr ? <div className="d">{l.descr}</div> : null}
+                </div>
+                <span className="go">→</span>
+              </a>
+            ))}
           </div>
         )}
 
