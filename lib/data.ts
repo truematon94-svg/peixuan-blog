@@ -92,6 +92,38 @@ export type SiteProfile = {
   title: string;
   body: string;
 };
+// 版本更新记录
+export type Changelog = {
+  id: number;
+  version: string;
+  title: string;
+  date: string;
+  body: string;
+  created_at: string;
+};
+// 个性化收藏（书斋/片单/歌单/心动墙/足迹/追剧等，type 区分）
+export type CollectionItem = {
+  id: number;
+  type: string; // book / movie / music / star / travel / drama
+  title: string;
+  subtitle: string; // 作者 / 导演 / 歌手 / 领域 等
+  category: string; // 分类（书斋可分类）
+  note: string; // 一句话点评
+  cover: string; // 封面 URL
+  link: string; // 跳转链接
+  rating: string; // 评分（可选）
+  order: number;
+};
+// 友链
+export type FriendLink = {
+  id: number;
+  name: string;
+  url: string;
+  descr: string;
+  avatar: string;
+  status: string; // pending / approved
+  created_at: string;
+};
 
 function catById(id: number | null): Category | null {
   if (id == null) return null;
@@ -622,4 +654,169 @@ export async function getReadingStats(): Promise<ReadingStat[]> {
     console.error('getReadingStats 失败:', err);
     return [];
   }
+}
+
+// ===== 版本更新记录（changelogs）=====
+export async function getChangelogs(): Promise<Changelog[]> {
+  if (!hasSupabase) return [];
+  try {
+    const { data, error } = await supabase!.from('changelogs').select('*').order('date', { ascending: false });
+    return (data as Changelog[]) || [];
+  } catch (err) {
+    console.error('getChangelogs 失败:', err);
+    return [];
+  }
+}
+
+export async function getLatestChangelog(): Promise<Changelog | null> {
+  if (!hasSupabase) return null;
+  try {
+    const { data, error } = await supabase!
+      .from('changelogs')
+      .select('*')
+      .order('date', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return (data as Changelog) || null;
+  } catch (err) {
+    console.error('getLatestChangelog 失败:', err);
+    return null;
+  }
+}
+
+export async function upsertChangelog(c: Partial<Changelog> & { id?: number }): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const row = { version: c.version || '', title: c.title || '', date: c.date || '', body: c.body || '' };
+  if (c.id) {
+    const { error } = await supabase!.from('changelogs').update(row).eq('id', c.id);
+    return !error;
+  }
+  const { error } = await supabase!.from('changelogs').insert(row);
+  return !error;
+}
+
+export async function deleteChangelog(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('changelogs').delete().eq('id', id);
+  return !error;
+}
+
+// ===== 个性化收藏（书斋 / 片单 / 歌单 / 心动墙 / 足迹 / 追剧）=====
+export async function getCollections(type?: string): Promise<CollectionItem[]> {
+  if (!hasSupabase) return [];
+  try {
+    let q = supabase!.from('collections').select('*').order('order', { ascending: false }).order('id', { ascending: false });
+    if (type) q = q.eq('type', type);
+    const { data, error } = await q;
+    return (data as CollectionItem[]) || [];
+  } catch (err) {
+    console.error('getCollections 失败:', err);
+    return [];
+  }
+}
+
+export async function upsertCollection(item: Partial<CollectionItem> & { id?: number }): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const row = {
+    type: item.type || 'book',
+    title: item.title || '',
+    subtitle: item.subtitle || '',
+    category: item.category || '',
+    note: item.note || '',
+    cover: item.cover || '',
+    link: item.link || '',
+    rating: item.rating || '',
+    order: item.order ?? 0,
+  };
+  if (item.id) {
+    const { error } = await supabase!.from('collections').update(row).eq('id', item.id);
+    return !error;
+  }
+  const { error } = await supabase!.from('collections').insert(row);
+  return !error;
+}
+
+export async function deleteCollection(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('collections').delete().eq('id', id);
+  return !error;
+}
+
+// ===== 友链 =====
+export async function getFriendLinks(approvedOnly = true): Promise<FriendLink[]> {
+  if (!hasSupabase) return [];
+  try {
+    let q = supabase!.from('friend_links').select('*').order('id', { ascending: true });
+    if (approvedOnly) q = q.eq('status', 'approved');
+    const { data, error } = await q;
+    return (data as FriendLink[]) || [];
+  } catch (err) {
+    console.error('getFriendLinks 失败:', err);
+    return [];
+  }
+}
+
+export async function addFriendLink(l: { name: string; url: string; descr: string; avatar: string }): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('friend_links').insert({
+    name: l.name,
+    url: l.url,
+    descr: l.descr,
+    avatar: l.avatar,
+    status: 'pending',
+  });
+  return !error;
+}
+
+export async function setFriendLinkStatus(id: number, status: 'approved' | 'pending'): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('friend_links').update({ status }).eq('id', id);
+  return !error;
+}
+
+export async function deleteFriendLink(id: number): Promise<boolean> {
+  if (!hasSupabase) return false;
+  const { error } = await supabase!.from('friend_links').delete().eq('id', id);
+  return !error;
+}
+
+// ===== 归档（按年份分组）=====
+export type ArchiveGroup = { year: string; posts: Post[] };
+
+export async function getArchive(): Promise<ArchiveGroup[]> {
+  const posts = await getPosts();
+  const map = new Map<string, Post[]>();
+  for (const p of posts) {
+    const y = (p.date_added || '').trim().slice(0, 4) || '未知';
+    if (!map.has(y)) map.set(y, []);
+    map.get(y)!.push(p);
+  }
+  return Array.from(map.entries())
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([year, list]) => ({ year, posts: list }));
+}
+
+// ===== 公开站点统计 =====
+export async function getPublicStats() {
+  const posts = await getPosts();
+  const totalPosts = posts.length;
+  const totalWords = posts.reduce((s, p) => s + (p.text ? p.text.length : 0), 0);
+  let totalMessages = 0;
+  if (hasSupabase) {
+    try {
+      const { count } = await supabase!.from('messages').select('*', { count: 'exact', head: true }).eq('private', false);
+      totalMessages = count ?? 0;
+    } catch (err) {}
+  }
+  // 建站天数：从最早一篇文章算起
+  let siteDays = 0;
+  if (posts.length) {
+    const earliest = posts.map((p) => (p.date_added || '').trim().slice(0, 10)).filter(Boolean).sort()[0];
+    if (earliest) {
+      const diff = Date.now() - new Date(earliest).getTime();
+      siteDays = Math.max(0, Math.floor(diff / 86400000));
+    }
+  }
+  return { totalPosts, totalWords, totalMessages, siteDays };
 }

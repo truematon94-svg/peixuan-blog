@@ -1,3 +1,5 @@
+import BackButton from '@/components/BackButton';
+
 export default function Research() {
   return (
     <div className="page">
@@ -23,6 +25,9 @@ export default function Research() {
             <div className="name">机器学习</div>
             <div className="d">分类算法、概率模型、数据驱动方法</div>
           </div>
+        </div>
+        <div style={{ marginTop: '16px' }}>
+          <BackButton />
         </div>
       </div>
     </div>

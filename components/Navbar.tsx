@@ -14,8 +14,9 @@ const NAV = [
 ];
 
 const LEFT_NAV = [
-  { href: '/cv', key: 'cv', zh: '简历', en: 'CV', icon: 'file' },
+  { href: '/about', key: 'about', zh: '关于我', en: 'About', icon: 'file' },
   { href: '/stack', key: 'stack', zh: '技术栈', en: 'Stack', icon: 'book' },
+  { href: '/archive', key: 'archive', zh: '归档', en: 'Archive', icon: 'archive' },
   { href: '/friends', key: 'friends', zh: '友链', en: 'Links', icon: 'users' },
   { href: '/guestbook', key: 'guestbook', zh: '留言板', en: 'Guestbook', icon: 'chat' },
 ];
@@ -53,6 +54,13 @@ function Icon({ name }: { name: string | null }) {
     return (
       <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8M8 17h5" />
+      </svg>
+    );
+  }
+  if (name === 'archive') {
+    return (
+      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="18" height="5" rx="1" /><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" /><path d="M10 12h4" />
       </svg>
     );
   }

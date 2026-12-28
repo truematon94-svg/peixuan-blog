@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPost } from '@/lib/data';
 import { renderHtml, readingTime, formatDateCn, extractToc, wordCount } from '@/lib/render';
@@ -7,6 +6,7 @@ import Toc from '@/components/Toc';
 import ReadingTracker from '@/components/ReadingTracker';
 import AdminReadingBar from '@/components/AdminReadingBar';
 import PrivateGate from '@/components/PrivateGate';
+import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +52,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
         <AdminReadingBar postId={id} />
       </article>
       <div className="post-nav">
-        <Link className="btn" href="/" data-i18n="post.back">← 返回</Link>
+        <BackButton />
       </div>
       <ReadingTracker postId={id} />
     </main>

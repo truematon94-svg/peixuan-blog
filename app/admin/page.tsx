@@ -13,11 +13,13 @@ import {
   getAlbumCategories, addAlbumCategory, deleteAlbumCategory,
   getSiteProfile, saveSiteProfile,
   getReadingStats,
-  getMessages, deleteMessage, markMessageRead, markAllMessagesRead,
+  getChangelogs, upsertChangelog, deleteChangelog,
+  getCollections, upsertCollection, deleteCollection,
+  getFriendLinks, setFriendLinkStatus, deleteFriendLink,
 } from '@/lib/data';
-import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile, ReadingStat, Message } from '@/lib/data';
+import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile, ReadingStat, Changelog, CollectionItem, FriendLink } from '@/lib/data';
 
-type Tab = 'intro' | 'edu' | 'paper' | 'tag' | 'news' | 'photo' | 'stats' | 'msg';
+type Tab = 'intro' | 'edu' | 'paper' | 'news' | 'photo' | 'stats' | 'log' | 'collect' | 'friend';
 
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -33,7 +35,9 @@ export default function AdminPage() {
   const [albumCategories, setAlbumCategories] = useState<AlbumCategory[]>([]);
   const [profile, setProfile] = useState<SiteProfile | null>(null);
   const [readingStats, setReadingStats] = useState<ReadingStat[]>([]);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [changelogs, setChangelogs] = useState<Changelog[]>([]);
+  const [collections, setCollections] = useState<CollectionItem[]>([]);
+  const [friendLinks, setFriendLinks] = useState<FriendLink[]>([]);
 
   // 登录态
   useEffect(() => {
@@ -46,8 +50,8 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
-    const [e, p, t, n, al, ac, pr, rs, ms] = await Promise.all([getEducations(), getPapers(), getTags(), getNews(), getAlbumPosts(), getAlbumCategories(), getSiteProfile(), getReadingStats(), getMessages(true)]);
-    setEducations(e); setPapers(p); setTags(t); setNews(n); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr); setReadingStats(rs); setMessages(ms);
+    const [e, p, t, n, al, ac, pr, rs, cl, co, fl] = await Promise.all([getEducations(), getPapers(), getTags(), getNews(), getAlbumPosts(), getAlbumCategories(), getSiteProfile(), getReadingStats(), getChangelogs(), getCollections(), getFriendLinks(false)]);
+    setEducations(e); setPapers(p); setTags(t); setNews(n); setAlbumPosts(al); setAlbumCategories(ac); setProfile(pr); setReadingStats(rs); setChangelogs(cl); setCollections(co); setFriendLinks(fl);
     setLoading(false);
   }, []);
 
@@ -87,12 +91,12 @@ export default function AdminPage() {
         </div>
 
         <div className="admin-tabs">
-          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['tag', '标签云'], ['news', '个人新闻'], ['photo', '照片'], ['msg', '留言管理'], ['stats', '阅读统计']] as [Tab, string][]).map(([k, label]) => {
-            const unread = k === 'msg' ? messages.filter((m) => !m.is_read).length : 0;
+          {([['intro', '首页介绍'], ['edu', '教育经历'], ['paper', '论文与研究'], ['news', '个人新闻'], ['photo', '照片'], ['log', '版本更新'], ['collect', '书斋·个人空间'], ['friend', '友链审核'], ['stats', '阅读统计']] as [Tab, string][]).map(([k, label]) => {
+            const pendingLinks = k === 'friend' ? friendLinks.filter((f) => f.status === 'pending').length : 0;
             return (
               <button key={k} className={tab === k ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(k)}>
                 {label}
-                {unread > 0 ? <span className="admin-unread">{unread}</span> : null}
+                {pendingLinks > 0 ? <span className="admin-unread">{pendingLinks}</span> : null}
               </button>
             );
           })}
@@ -102,13 +106,14 @@ export default function AdminPage() {
 
         {loading ? <div className="card" style={{ padding: '30px' }}>加载中…</div> : (
           <>
-            {tab === 'intro' && <IntroManager profile={profile} onReload={loadAll} flash={flash} />}
+            {tab === 'intro' && <IntroManager profile={profile} tags={tags} onReload={loadAll} flash={flash} />}
             {tab === 'edu' && <EduManager items={educations} onReload={loadAll} flash={flash} />}
             {tab === 'paper' && <PaperManager items={papers} onReload={loadAll} flash={flash} />}
-            {tab === 'tag' && <TagManager items={tags} onReload={loadAll} flash={flash} />}
             {tab === 'news' && <NewsManager items={news} onReload={loadAll} flash={flash} />}
             {tab === 'photo' && <AlbumManager items={albumPosts} categories={albumCategories} onReload={loadAll} flash={flash} />}
-            {tab === 'msg' && <MessageManager items={messages} onReload={loadAll} flash={flash} />}
+            {tab === 'log' && <ChangelogManager items={changelogs} onReload={loadAll} flash={flash} />}
+            {tab === 'collect' && <CollectionManager items={collections} onReload={loadAll} flash={flash} />}
+            {tab === 'friend' && <FriendLinkManager items={friendLinks} onReload={loadAll} flash={flash} />}
             {tab === 'stats' && <ReadingStatsManager items={readingStats} onReload={loadAll} />}
           </>
         )}
@@ -117,10 +122,11 @@ export default function AdminPage() {
   );
 }
 
-/* ---------- 首页介绍 ---------- */
-function IntroManager({ profile, onReload, flash }: { profile: SiteProfile | null; onReload: () => void; flash: (m: string) => void }) {
+/* ---------- 首页介绍（含标签云） ---------- */
+function IntroManager({ profile, tags, onReload, flash }: { profile: SiteProfile | null; tags: Tag[]; onReload: () => void; flash: (m: string) => void }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [newTag, setNewTag] = useState('');
 
   // 数据加载后回填表单
   useEffect(() => {
@@ -135,6 +141,13 @@ function IntroManager({ profile, onReload, flash }: { profile: SiteProfile | nul
     const ok = await saveSiteProfile({ title: title.trim(), body });
     flash(ok ? '已保存' : '保存失败');
     if (ok) onReload();
+  }
+
+  async function handleAddTag() {
+    if (!newTag.trim()) { flash('请输入标签名'); return; }
+    const ok = await addTag(newTag.trim());
+    flash(ok ? '已添加' : '添加失败');
+    if (ok) { setNewTag(''); onReload(); }
   }
 
   return (
@@ -153,6 +166,24 @@ function IntroManager({ profile, onReload, flash }: { profile: SiteProfile | nul
       />
       <div className="admin-actions">
         <button className="btn btn-primary" onClick={save}>保存</button>
+      </div>
+
+      <hr style={{ margin: '24px 0', border: 'none', borderTop: '1px solid var(--border)' }} />
+
+      <h3 className="admin-panel-title">标签云</h3>
+      <div className="admin-hint">展示在首页介绍下方的个人标签。</div>
+      <div className="admin-inline">
+        <input placeholder="新标签名" value={newTag} onChange={(e) => setNewTag(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleAddTag()} />
+        <button className="btn btn-primary" onClick={handleAddTag}>添加标签</button>
+      </div>
+      <div className="tags" style={{ marginTop: '14px' }}>
+        {tags.map((t) => (
+          <span className="tag admin-tag" key={t.id}>
+            {t.name}
+            <button className="tag-x" onClick={async () => { await deleteTag(t.id); flash('已删除'); onReload(); }} title="删除">×</button>
+          </span>
+        ))}
+        {tags.length === 0 ? <span className="admin-hint" style={{ margin: 0 }}>还没有标签，添加一个吧。</span> : null}
       </div>
     </div>
   );
@@ -308,72 +339,6 @@ function NewsManager({ items, onReload, flash }: { items: News[]; onReload: () =
   );
 }
 
-/* ---------- 留言管理（查看/删除/标记已读） ---------- */
-function MessageManager({ items, onReload, flash }: { items: Message[]; onReload: () => void; flash: (m: string) => void }) {
-  const unread = items.filter((m) => !m.is_read).length;
-
-  async function onMarkRead(id: number) {
-    const ok = await markMessageRead(id);
-    if (ok) { flash('已标记为已读'); onReload(); }
-  }
-
-  async function onMarkAll() {
-    const ok = await markAllMessagesRead();
-    if (ok) { flash('已全部标记为已读'); onReload(); }
-  }
-
-  async function onDelete(id: number) {
-    if (!window.confirm('确定删除这条留言？')) return;
-    const ok = await deleteMessage(id);
-    if (ok) { flash('已删除'); onReload(); } else { flash('删除失败'); }
-  }
-
-  const sorted = [...items].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-
-  return (
-    <div className="card admin-panel">
-      <h3 className="admin-panel-title">留言管理</h3>
-      <div className="admin-hint">
-        共 {items.length} 条留言{unread > 0 ? `，其中 ${unread} 条未读` : '，全部已读'}。这里能看到包括「仅博主可见」在内的所有留言。
-      </div>
-
-      <div className="admin-actions" style={{ marginTop: '10px' }}>
-        <button className="btn-ghost" onClick={onReload}>刷新</button>
-        <button className="btn-ghost" onClick={onMarkAll} disabled={unread === 0}>全部标记已读</button>
-      </div>
-
-      {sorted.length === 0 ? (
-        <div className="admin-hint" style={{ marginTop: '16px' }}>还没有留言。</div>
-      ) : (
-        <div className="admin-list">
-          {sorted.map((m) => (
-            <div className="admin-row" key={m.id} style={!m.is_read ? { background: 'var(--accent-soft)', borderRadius: '8px' } : undefined}>
-              <div className="admin-row-main">
-                <strong>
-                  {m.is_author ? '👑 ' : ''}{m.name || '匿名'}
-                  {m.private ? <span className="gb-private-tag" style={{ marginLeft: '6px' }}>私密</span> : null}
-                  {!m.is_read ? <span style={{ marginLeft: '6px', fontSize: '.7rem', color: '#e11', fontWeight: 600 }}>● 未读</span> : null}
-                </strong>
-                <span className="admin-row-sub">
-                  {m.parent_id ? '↳ 回复：' : ''}{m.message}
-                  {m.contact ? <em>（联系方式：{m.contact}）</em> : null}
-                </span>
-                <span className="admin-row-sub" style={{ fontSize: '.72rem', color: 'var(--ink-3)' }}>
-                  {new Date(m.created_at).toLocaleString('zh-CN')} · {m.like_count} 赞
-                </span>
-              </div>
-              <div className="admin-row-btns">
-                {!m.is_read ? <button className="btn-ghost" onClick={() => onMarkRead(m.id)}>标记已读</button> : null}
-                <button className="btn-ghost" onClick={() => onDelete(m.id)}>删除</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 /* ---------- 阅读统计（管理员查看读者停留时长） ---------- */
 function fmtDur(s: number): string {
   if (s < 60) return s + ' 秒';
@@ -415,36 +380,6 @@ function ReadingStatsManager({ items, onReload }: { items: ReadingStat[]; onRelo
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-/* ---------- 标签云 ---------- */
-function TagManager({ items, onReload, flash }: { items: Tag[]; onReload: () => void; flash: (m: string) => void }) {
-  const [name, setName] = useState('');
-
-  async function add() {
-    if (!name.trim()) { flash('请输入标签名'); return; }
-    const ok = await addTag(name.trim());
-    flash(ok ? '已添加' : '添加失败');
-    if (ok) { setName(''); onReload(); }
-  }
-
-  return (
-    <div className="card admin-panel">
-      <h3 className="admin-panel-title">标签云</h3>
-      <div className="admin-inline">
-        <input placeholder="新标签名" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <button className="btn btn-primary" onClick={add}>添加标签</button>
-      </div>
-      <div className="tags" style={{ marginTop: '14px' }}>
-        {items.map((t) => (
-          <span className="tag admin-tag" key={t.id}>
-            {t.name}
-            <button className="tag-x" onClick={async () => { await deleteTag(t.id); flash('已删除'); onReload(); }} title="删除">×</button>
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
@@ -608,6 +543,182 @@ function AlbumManager({ items, categories, onReload, flash }: { items: AlbumPost
             <div className="admin-row-btns">
               <button className="btn-ghost" onClick={() => startEdit(p)}>编辑</button>
               <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这条动态？')) { await deleteAlbumPost(p.id); flash('已删除'); onReload(); } }}>删除</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 版本更新说明 ---------- */
+function ChangelogManager({ items, onReload, flash }: { items: Changelog[]; onReload: () => void; flash: (m: string) => void }) {
+  const empty = { version: '', title: '', date: '', body: '' };
+  const [form, setForm] = useState(empty);
+  const [editId, setEditId] = useState<number | null>(null);
+
+  function set(f: string, v: string) { setForm((s) => ({ ...s, [f]: v })); }
+  function reset() { setForm(empty); setEditId(null); }
+
+  async function save() {
+    if (!form.version.trim() || !form.title.trim()) { flash('请填写版本号和标题'); return; }
+    const ok = await upsertChangelog(editId ? { ...form, id: editId } : form);
+    flash(ok ? '已保存' : '保存失败');
+    if (ok) { reset(); onReload(); }
+  }
+
+  return (
+    <div className="card admin-panel">
+      <h3 className="admin-panel-title">{editId ? '编辑更新说明' : '新增更新说明'}</h3>
+      <div className="admin-hint">发布新版本后，这里新增一条更新说明；用户首次打开首页会弹出展示（看过一次后不再弹，直到下一条）。</div>
+      <div className="admin-grid">
+        <input placeholder="版本号（如 1.2.0）" value={form.version} onChange={(e) => set('version', e.target.value)} />
+        <input placeholder="标题（如 新增书斋与个人空间）" value={form.title} onChange={(e) => set('title', e.target.value)} />
+        <input placeholder="日期（如 2026.12.28）" value={form.date} onChange={(e) => set('date', e.target.value)} />
+      </div>
+      <textarea className="admin-textarea" style={{ minHeight: '120px' }} placeholder="更新内容（空行分隔多条，只写用户端可见的更新）" value={form.body} onChange={(e) => set('body', e.target.value)} />
+      <div className="admin-actions">
+        <button className="btn btn-primary" onClick={save}>{editId ? '保存修改' : '添加'}</button>
+        {editId ? <button className="btn-ghost" onClick={reset}>取消</button> : null}
+      </div>
+
+      <div className="admin-list">
+        {items.length === 0 ? <div className="admin-hint" style={{ margin: 0 }}>还没有更新说明。</div> : items.map((c) => (
+          <div className="admin-row" key={c.id}>
+            <div className="admin-row-main">
+              <strong>v{c.version} · {c.title}</strong>
+              <span className="admin-row-sub">{c.date}</span>
+            </div>
+            <div className="admin-row-btns">
+              <button className="btn-ghost" onClick={() => { setEditId(c.id); setForm({ version: c.version, title: c.title, date: c.date, body: c.body }); }}>编辑</button>
+              <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这条更新说明？')) { await deleteChangelog(c.id); flash('已删除'); onReload(); } }}>删除</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 个性化收藏（书斋/片单/歌单/心动墙/足迹/追剧） ---------- */
+const COLLECT_TYPES: { key: string; label: string }[] = [
+  { key: 'book', label: '书斋' },
+  { key: 'movie', label: '片单' },
+  { key: 'music', label: '歌单' },
+  { key: 'star', label: '心动墙' },
+  { key: 'travel', label: '足迹' },
+  { key: 'drama', label: '追剧' },
+];
+
+function CollectionManager({ items, onReload, flash }: { items: CollectionItem[]; onReload: () => void; flash: (m: string) => void }) {
+  const empty = { type: 'book', title: '', subtitle: '', category: '', note: '', cover: '', link: '', rating: '' };
+  const [form, setForm] = useState(empty);
+  const [editId, setEditId] = useState<number | null>(null);
+
+  function set(f: string, v: string) { setForm((s) => ({ ...s, [f]: v })); }
+  function reset() { setForm(empty); setEditId(null); }
+
+  async function save() {
+    if (!form.title.trim()) { flash('请填写标题'); return; }
+    const ok = await upsertCollection(editId ? { ...form, id: editId } : form);
+    flash(ok ? '已保存' : '保存失败');
+    if (ok) { reset(); onReload(); }
+  }
+
+  return (
+    <div className="card admin-panel">
+      <h3 className="admin-panel-title">{editId ? '编辑收藏' : '新增收藏'}</h3>
+      <div className="admin-hint">书斋里的书籍，以及个人空间里的片单/歌单/心动墙/足迹/追剧，都从这里维护。图片用外链 URL，不占数据库空间。</div>
+      <div className="admin-grid">
+        <select value={form.type} onChange={(e) => set('type', e.target.value)}>
+          {COLLECT_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+        </select>
+        <input placeholder="标题（书名/片名/歌名/地名等，必填）" value={form.title} onChange={(e) => set('title', e.target.value)} />
+        <input placeholder="副标题（作者/导演/歌手/领域，选填）" value={form.subtitle} onChange={(e) => set('subtitle', e.target.value)} />
+        <input placeholder="分类（书斋可填，如 数学/文学）" value={form.category} onChange={(e) => set('category', e.target.value)} />
+        <input placeholder="封面图 URL（选填）" value={form.cover} onChange={(e) => set('cover', e.target.value)} />
+        <input placeholder="跳转链接（选填）" value={form.link} onChange={(e) => set('link', e.target.value)} />
+        <input placeholder="评分（选填，如 ★★★★★ 或 9.0）" value={form.rating} onChange={(e) => set('rating', e.target.value)} />
+      </div>
+      <textarea className="admin-textarea" placeholder="一句话点评（选填）" value={form.note} onChange={(e) => set('note', e.target.value)} />
+      <div className="admin-actions">
+        <button className="btn btn-primary" onClick={save}>{editId ? '保存修改' : '添加'}</button>
+        {editId ? <button className="btn-ghost" onClick={reset}>取消</button> : null}
+      </div>
+
+      <div className="admin-list">
+        {items.length === 0 ? <div className="admin-hint" style={{ margin: 0 }}>还没有收藏内容。</div> : items.map((it) => (
+          <div className="admin-row" key={it.id}>
+            {it.cover ? <img className="admin-thumb" src={it.cover} alt="" /> : null}
+            <div className="admin-row-main">
+              <strong>{COLLECT_TYPES.find((t) => t.key === it.type)?.label || it.type} · {it.title}</strong>
+              <span className="admin-row-sub">{it.subtitle}{it.category ? ' · ' + it.category : ''}</span>
+            </div>
+            <div className="admin-row-btns">
+              <button className="btn-ghost" onClick={() => { setEditId(it.id); setForm({ type: it.type, title: it.title, subtitle: it.subtitle, category: it.category, note: it.note, cover: it.cover, link: it.link, rating: it.rating }); }}>编辑</button>
+              <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这条收藏？')) { await deleteCollection(it.id); flash('已删除'); onReload(); } }}>删除</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 友链审核 ---------- */
+function FriendLinkManager({ items, onReload, flash }: { items: FriendLink[]; onReload: () => void; flash: (m: string) => void }) {
+  async function approve(id: number) {
+    const ok = await setFriendLinkStatus(id, 'approved');
+    flash(ok ? '已通过' : '操作失败');
+    if (ok) onReload();
+  }
+  async function reject(id: number) {
+    const ok = await setFriendLinkStatus(id, 'pending');
+    flash(ok ? '已设为待审核' : '操作失败');
+    if (ok) onReload();
+  }
+  async function del(id: number) {
+    if (!window.confirm('删除这条友链？')) return;
+    const ok = await deleteFriendLink(id);
+    flash(ok ? '已删除' : '删除失败');
+    if (ok) onReload();
+  }
+
+  const pending = items.filter((f) => f.status === 'pending');
+  const approved = items.filter((f) => f.status === 'approved');
+
+  return (
+    <div className="card admin-panel">
+      <h3 className="admin-panel-title">友链审核</h3>
+      <div className="admin-hint">访客提交的友链申请在这里审核，通过后才会展示在友链页。</div>
+
+      <h4 style={{ margin: '16px 0 8px', fontSize: '.95rem' }}>待审核（{pending.length}）</h4>
+      <div className="admin-list">
+        {pending.length === 0 ? <div className="admin-hint" style={{ margin: 0 }}>没有待审核的申请。</div> : pending.map((f) => (
+          <div className="admin-row" key={f.id}>
+            <div className="admin-row-main">
+              <strong>{f.name}</strong>
+              <span className="admin-row-sub">{f.url}{f.descr ? ' · ' + f.descr : ''}</span>
+            </div>
+            <div className="admin-row-btns">
+              <button className="btn-ghost" onClick={() => approve(f.id)}>通过</button>
+              <button className="btn-ghost admin-del" onClick={() => del(f.id)}>删除</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h4 style={{ margin: '20px 0 8px', fontSize: '.95rem' }}>已通过（{approved.length}）</h4>
+      <div className="admin-list">
+        {approved.length === 0 ? <div className="admin-hint" style={{ margin: 0 }}>还没有已通过的友链。</div> : approved.map((f) => (
+          <div className="admin-row" key={f.id}>
+            <div className="admin-row-main">
+              <strong>{f.name}</strong>
+              <span className="admin-row-sub">{f.url}{f.descr ? ' · ' + f.descr : ''}</span>
+            </div>
+            <div className="admin-row-btns">
+              <button className="btn-ghost" onClick={() => reject(f.id)}>撤回</button>
+              <button className="btn-ghost admin-del" onClick={() => del(f.id)}>删除</button>
             </div>
           </div>
         ))}

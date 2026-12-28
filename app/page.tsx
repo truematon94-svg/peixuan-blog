@@ -1,13 +1,16 @@
 import Link from 'next/link';
-import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getNews, getSiteProfile, getAlbumHomeCards } from '@/lib/data';
+import { getPosts, getEducations, getStats, getCategories, getPapers, getTags, getNews, getSiteProfile, getAlbumHomeCards, getPublicStats } from '@/lib/data';
 import { formatDateDot } from '@/lib/render';
 import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
+import SiteStats from '@/components/SiteStats';
+import HomePanel from '@/components/HomePanel';
+import ChangelogPopup from '@/components/ChangelogPopup';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [posts, educations, albumCats, stats, categories, papers, tags, news, profile] = await Promise.all([
+  const [posts, educations, albumCats, stats, categories, papers, tags, news, profile, pubStats] = await Promise.all([
     getPosts(6),
     getEducations(),
     getAlbumHomeCards(),
@@ -17,11 +20,13 @@ export default async function Home() {
     getTags(),
     getNews(),
     getSiteProfile(),
+    getPublicStats(),
   ]);
 
   return (
     <>
       <Hero />
+      <ChangelogPopup />
       <div className="layout">
         {/* 左栏 */}
         <aside className="left-col">
@@ -122,6 +127,13 @@ export default async function Home() {
               )) : <div className="card" data-i18n="home.noPosts">还没有文章。</div>}
             </div>
           </section>
+
+          <SiteStats
+            totalPosts={pubStats.totalPosts}
+            totalWords={pubStats.totalWords}
+            totalMessages={pubStats.totalMessages}
+            siteDays={pubStats.siteDays}
+          />
         </main>
 
         {/* 右栏 */}
@@ -186,6 +198,7 @@ export default async function Home() {
               </div>
             )}
           </div>
+          <HomePanel />
         </aside>
       </div>
     </>

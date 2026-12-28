@@ -4,6 +4,7 @@ import { formatDateDot, readingTime, wordCount } from '@/lib/render';
 import DonutChart from '@/components/DonutChart';
 import Heatmap from '@/components/Heatmap';
 import AdminBar from '@/components/AdminBar';
+import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,6 +64,9 @@ export default async function Articles() {
               </Link>
             )) : <div className="card" data-i18n="articles.noPosts">还没有文章。</div>}
           </div>
+        </div>
+        <div style={{ marginTop: '16px' }}>
+          <BackButton />
         </div>
       </div>
     </div>

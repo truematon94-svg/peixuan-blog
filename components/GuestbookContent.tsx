@@ -5,6 +5,7 @@ import { getMessages, addMessage, deleteMessage, toggleLike, getLikedMessageIds,
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { useLanguage } from '@/lib/i18n';
 import { formatDateCn } from '@/lib/render';
+import BackButton from '@/components/BackButton';
 
 function esc(s: string) {
   return String(s || '').replace(/[&<>"']/g, (c) =>
@@ -388,6 +389,9 @@ export default function GuestbookContent() {
               )}
             </div>
           </div>
+        </div>
+        <div style={{ marginTop: '16px' }}>
+          <BackButton />
         </div>
       </div>
     </div>

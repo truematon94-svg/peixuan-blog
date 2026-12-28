@@ -1,4 +1,5 @@
 import { getEducations } from '@/lib/data';
+import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +57,10 @@ export default async function CV() {
             <span className="skill">随机过程</span>
             <span className="skill">机器学习</span>
           </div>
+        </div>
+
+        <div style={{ marginTop: '16px' }}>
+          <BackButton />
         </div>
       </div>
     </div>

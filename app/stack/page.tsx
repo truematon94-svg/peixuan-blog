@@ -1,3 +1,5 @@
+import BackButton from '@/components/BackButton';
+
 const GROUPS = [
   {
     id: 'lang', icon: '⌨️', iconBg: '#e6f0f4', iconColor: '#4a7c94', title: '编程语言',
@@ -104,6 +106,9 @@ export default function Stack() {
               </div>
             </div>
           ))}
+          <div style={{ marginTop: '16px' }}>
+            <BackButton />
+          </div>
         </div>
       </div>
     </div>

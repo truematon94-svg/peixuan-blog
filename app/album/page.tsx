@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getAlbumCategories, getAlbumPosts } from '@/lib/data';
 import type { AlbumPost } from '@/lib/data';
+import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,6 +86,9 @@ export default async function Album() {
             ) : null}
           </div>
         )}
+        <div style={{ marginTop: '16px' }}>
+          <BackButton />
+        </div>
       </div>
     </div>
   );
