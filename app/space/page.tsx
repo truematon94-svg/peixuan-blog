@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import BackButton from '@/components/BackButton';
+import FootprintMap from '@/components/FootprintMap';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,9 @@ const MUSIC = [
   { title: 'I Blame You', artist: 'Ledisi', img: '/static/space/music/13_ledisi_iblameyou.jpg' },
   { title: 'Call On Me', artist: 'Janet Jackson ft. Nelly', img: '/static/space/music/14_janet_callonme.jpg' },
 ];
+
+// 自担墙（爱豆照片，按你放进文件夹的顺序）
+const IDOLS = Array.from({ length: 17 }, (_, i) => `/static/space/idols/idol_${String(i + 1).padStart(2, '0')}.jpg`);
 
 export default function SpacePage() {
   const [activeSong, setActiveSong] = useState(0);
@@ -92,19 +96,28 @@ export default function SpacePage() {
           </div>
         </section>
 
-        {/* 心动墙 —— 占位，等爱豆图 */}
+        {/* 自担墙 —— 爱豆照片 */}
         <section className="space-section">
           <div className="space-section-head">
-            <h2 className="space-section-title">心动墙</h2>
-            <span className="space-section-hint">爱豆海报</span>
+            <h2 className="space-section-title">自担墙</h2>
+            <span className="space-section-hint">我的爱豆</span>
           </div>
-          <div className="scroll-rail">
-            {['NMIXX 雪允', 'ITZY 有娜', 'A2O Vora', 'tripleS 金琉然', 'tripleS 孔裕彬', 'tripleS 金拏炅'].map((n) => (
-              <div className="star-card" key={n}>
-                <div className="star-card-ph">{n}</div>
+          <div className="scroll-rail idol-rail">
+            {IDOLS.map((p) => (
+              <div className="idol-card" key={p}>
+                <img className="idol-img" src={p} alt="自担" loading="lazy" />
               </div>
             ))}
           </div>
+        </section>
+
+        {/* 足迹地图 */}
+        <section className="space-section">
+          <div className="space-section-head">
+            <h2 className="space-section-title">足迹地图</h2>
+            <span className="space-section-hint">我去过的地方</span>
+          </div>
+          <FootprintMap />
         </section>
 
         <div style={{ marginTop: '20px' }}>
