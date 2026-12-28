@@ -14,8 +14,8 @@ const GROUPS = [
     id: 'writing', icon: '📝', iconBg: '#f3eee2', iconColor: '#8a6d3b', title: '学术写作',
     items: [
       { name: 'LaTeX', badge: '排版', d: '论文与公式排版。' },
+      { name: 'Liii STEM', badge: '科技写作', d: '所见即所得的科学写作平台，公式编辑与自动排版。' },
       { name: 'Zotero', badge: '文献', d: '文献管理与引用，配合 LaTeX 写论文。' },
-      { name: 'Litmaps', badge: '文献图谱', d: '文献引用网络可视化与相关论文推荐。' },
       { name: 'Origin', badge: '科研绘图', d: '实验数据可视化与科研图表制作。' },
     ],
   },
@@ -49,21 +49,13 @@ const GROUPS = [
       { name: 'Next.js', badge: 'Web', d: '这个网站的前端框架，基于 React + TypeScript。' },
       { name: 'React', badge: '前端', d: '组件化 UI 开发。' },
       { name: 'TypeScript', badge: '前端', d: '类型安全的前端开发。' },
+      { name: 'Django', badge: '后端', d: 'Python Web 框架，本博客初版的构建基础。' },
       { name: 'Supabase', badge: '后端', d: '这个网站的数据、认证与存储后端。' },
       { name: 'Vercel', badge: '部署', d: '静态与全栈应用的托管与自动部署。' },
       { name: 'Git / GitHub', badge: '版本管理', d: '代码托管、协作与 Vercel 自动部署。' },
-      { name: '数据库管理', badge: '数据库', d: 'Navicat / DBeaver 可视化连接与管理。' },
       { name: 'Jupyter', badge: '交互', d: '探索性分析与演示。' },
       { name: 'Markdown', badge: '写作', d: '轻量标记语言，博客与笔记书写。' },
       { name: 'Excel', badge: '办公', d: '快速数据处理与建模。' },
-    ],
-  },
-  {
-    id: 'fin', icon: '💹', iconBg: '#e6f2e6', iconColor: '#2e7d32', title: '金融理论',
-    items: [
-      { name: '期权定价', badge: '衍生品', d: 'Black-Scholes 与 Merton 跳扩散模型。' },
-      { name: '因子模型', badge: '资产定价', d: 'Fama-French 多因子与截面收益。' },
-      { name: '随机过程', badge: '数学', d: '布朗运动、鞅与伊藤引理。' },
     ],
   },
 ];
@@ -73,7 +65,6 @@ const TOC = [
   { id: 'data', color: '#2aa198', label: '数据 & 量化' },
   { id: 'writing', color: '#8a6d3b', label: '学术写作' },
   { id: 'ml', color: '#8b5cf6', label: '机器学习' },
-  { id: 'fin', color: '#2e7d32', label: '金融理论' },
   { id: 'eng', color: '#d97706', label: '工程 & 工具' },
 ];
 
