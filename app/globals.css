@@ -1615,6 +1615,64 @@ button.mood-dot:hover { transform: scale(1.2); }
     font-family: var(--serif); font-size: 1.3rem; color: var(--accent); background: var(--bg-2);
 }
 
+/* ===== 个人空间（一页式 + 横向滚动画廊） ===== */
+.space-hero { padding: 30px 4px 26px; }
+.space-hero .path-badge { display: inline-block; margin-bottom: 14px; }
+.space-hero-title { font-family: var(--serif); font-size: 2.4rem; font-weight: 700; color: var(--ink); margin: 0 0 10px; letter-spacing: .02em; }
+.space-hero-sub { font-size: .95rem; color: var(--ink-2); margin: 0; line-height: 1.7; }
+
+.space-section { margin-top: 26px; }
+.space-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.space-section-title { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--ink); margin: 0; }
+.space-section-title::before { content: '·'; color: var(--accent); font-weight: 900; margin-right: 8px; }
+.space-section-hint { font-size: .74rem; color: var(--ink-3); }
+
+/* 横向滚动画廊 */
+.scroll-rail {
+    display: flex; gap: 16px; overflow-x: auto; padding: 6px 2px 14px;
+    scroll-snap-type: x mandatory; scrollbar-width: thin;
+}
+.scroll-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+.scroll-rail::-webkit-scrollbar { height: 8px; }
+.scroll-rail::-webkit-scrollbar-track { background: var(--bg-2); border-radius: 999px; }
+.scroll-rail::-webkit-scrollbar-thumb { background: var(--ink-3); border-radius: 999px; opacity: .5; }
+
+/* 电影卡片 */
+.movie-card { margin: 0; width: 160px; }
+.movie-poster-wrap { border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm, 0 2px 8px rgba(16,24,40,.08)); aspect-ratio: 2/3; background: var(--bg-2); }
+.movie-poster { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.movie-card:hover .movie-poster { transform: scale(1.05); }
+.movie-meta { margin-top: 10px; }
+.movie-title { font-size: .9rem; font-weight: 600; color: var(--ink); }
+.movie-sub { font-size: .74rem; color: var(--ink-3); margin-top: 2px; }
+.movie-note { font-size: .72rem; color: var(--ink-2); margin-top: 4px; font-style: italic; }
+
+/* 音乐卡片 */
+.music-rail { align-items: flex-start; }
+.music-card {
+    width: 130px; background: none; border: none; cursor: pointer; padding: 0;
+    text-align: left; transition: transform .18s ease;
+}
+.music-card:hover { transform: translateY(-4px); }
+.music-cover {
+    width: 130px; height: 130px; border-radius: 12px; object-fit: cover; display: block;
+    box-shadow: var(--shadow-sm, 0 2px 8px rgba(16,24,40,.1)); transition: box-shadow .18s;
+}
+.music-card.active .music-cover { box-shadow: 0 0 0 3px var(--accent); }
+.music-meta { margin-top: 8px; }
+.music-title { font-size: .82rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-artist { font-size: .72rem; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-card.active .music-title { color: var(--accent); }
+
+/* 心动墙占位 */
+.star-card { width: 160px; }
+.star-card-ph {
+    aspect-ratio: 3/4; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(160deg, var(--bg-2), var(--accent-soft));
+    color: var(--ink-2); font-size: .84rem; font-family: var(--serif);
+    text-align: center; padding: 10px;
+}
+
 /* 深色模式微调 */
 [data-theme="dark"] .site-stat-num { text-shadow: 0 0 14px rgba(196,181,253,.35); }
 [data-theme="dark"] .hp-item:hover { box-shadow: 0 0 0 1px rgba(167,139,250,.4), var(--glow-md); }
