@@ -38,6 +38,7 @@ const GROUPS = [
     id: 'ml', icon: '🧠', iconBg: '#f0e9fb', iconColor: '#8b5cf6', title: '机器学习',
     items: [
       { name: 'PyTorch', badge: '深度学习', d: '神经网络建模与训练。' },
+      { name: 'Hugging Face / BERT', badge: 'NLP', d: '预训练语言模型微调，云端 GPU 训练与推理。' },
       { name: 'LightGBM', badge: '树模型', d: '梯度提升，选股与因子建模。' },
       { name: 'XGBoost', badge: '树模型', d: '集成学习分类与回归。' },
       { name: 'scikit-learn', badge: '通用', d: '经典机器学习算法实现。' },
