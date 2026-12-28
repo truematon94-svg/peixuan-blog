@@ -1503,6 +1503,38 @@ a.hp-item:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); 
 }
 .hobbies-note { background: linear-gradient(160deg, var(--surface), var(--accent-soft)); }
 .recent-note { background: linear-gradient(200deg, var(--surface), var(--bg-2)); }
+
+/* 心情/状态卡片 */
+.mood-card { padding: 20px 18px; text-align: left; }
+.mood-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.mood-title { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.mood-title::before { content: '·'; color: var(--accent); font-weight: 900; font-size: 1.2rem; }
+.mood-edit-btn { font-size: .76rem; color: var(--accent); background: none; border: none; cursor: pointer; padding: 2px 4px; }
+.mood-edit-btn:hover { text-decoration: underline; }
+.mood-rows { display: flex; flex-direction: column; gap: 11px; }
+.mood-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mood-row-label { font-size: .82rem; color: var(--ink-2); white-space: nowrap; }
+.mood-dots { display: flex; gap: 6px; align-items: center; }
+.mood-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--bg-2); border: 1px solid var(--border-soft);
+    cursor: default; transition: background .15s, transform .15s;
+}
+.mood-dots.read .mood-dot { cursor: default; }
+button.mood-dot { cursor: pointer; }
+button.mood-dot:hover { transform: scale(1.2); }
+.mood-dot.on { background: var(--accent-grad); border-color: transparent; }
+.mood-note { margin-top: 13px; font-size: .82rem; font-style: italic; color: var(--ink-2); line-height: 1.6; }
+.mood-time { margin-top: 10px; font-size: .7rem; color: var(--ink-3); }
+.mood-time-empty { font-style: italic; }
+.mood-edit { display: flex; flex-direction: column; gap: 11px; }
+.mood-note-input {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-soft);
+    background: var(--surface); font-size: .82rem; color: var(--ink); outline: none; margin-top: 2px;
+}
+.mood-note-input:focus { border-color: var(--accent); }
+.mood-actions { display: flex; justify-content: flex-end; }
+.mood-actions .btn { font-size: .8rem; padding: 6px 14px; }
 .about-empty { font-size: .86rem; color: var(--ink-3); padding: 8px 0; }
 .about-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .about-edit-btn { margin-left: auto; }

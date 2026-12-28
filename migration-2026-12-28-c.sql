@@ -9,6 +9,7 @@ alter table site_profile add column if not exists about_tags text not null defau
 alter table site_profile add column if not exists about_me text not null default '';
 alter table site_profile add column if not exists hobbies text not null default '';
 alter table site_profile add column if not exists recent text not null default '';
+alter table site_profile add column if not exists mood text not null default '';
 
 -- 填入新的"此刻的我"贴纸标签（替换旧的量化金融技术标签）
 update site_profile

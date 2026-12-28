@@ -6,6 +6,7 @@ import { getSiteProfile, getTags, saveSiteProfile } from '@/lib/data';
 import type { SiteProfile, Tag } from '@/lib/data';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import BackButton from '@/components/BackButton';
+import MoodCard from '@/components/MoodCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +75,15 @@ export default function AboutPage() {
       setProfile(p);
       setEditing(false);
     }
+  }
+
+  async function saveMood(moodJson: string) {
+    const ok = await saveSiteProfile({ mood: moodJson });
+    if (ok) {
+      const p = await getSiteProfile();
+      setProfile(p);
+    }
+    return ok;
   }
 
   if (loading) {
@@ -194,8 +204,14 @@ export default function AboutPage() {
             )}
           </div>
 
-          {/* 右栏：兴趣爱好 + 最近在做的事 */}
+          {/* 右栏：心情状态 + 兴趣爱好 + 最近在做的事 */}
           <aside className="about-aside">
+            <MoodCard
+              raw={profile?.mood || ''}
+              loggedIn={loggedIn}
+              onSave={saveMood}
+            />
+
             <div className="card aside-note hobbies-note">
               <div className="aside-note-title">兴趣爱好</div>
               {profile?.hobbies ? (

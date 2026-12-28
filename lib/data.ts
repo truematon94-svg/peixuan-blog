@@ -98,6 +98,7 @@ export type SiteProfile = {
   about_me: string;
   hobbies: string;
   recent: string;
+  mood: string;
 };
 // 版本更新记录
 export type Changelog = {
@@ -400,6 +401,7 @@ export const DEFAULT_SITE_PROFILE: SiteProfile = {
   about_me: '',
   hobbies: '',
   recent: '',
+  mood: '',
 };
 
 export async function getSiteProfile(): Promise<SiteProfile> {
@@ -417,6 +419,7 @@ export async function getSiteProfile(): Promise<SiteProfile> {
     about_me: data.about_me || '',
     hobbies: data.hobbies || '',
     recent: data.recent || '',
+    mood: data.mood || '',
   };
 }
 
@@ -432,6 +435,7 @@ export async function saveSiteProfile(p: Partial<SiteProfile>): Promise<boolean>
   if (p.about_me !== undefined) row.about_me = p.about_me;
   if (p.hobbies !== undefined) row.hobbies = p.hobbies;
   if (p.recent !== undefined) row.recent = p.recent;
+  if (p.mood !== undefined) row.mood = p.mood;
   const { error } = await supabase!.from('site_profile').upsert(row);
   return !error;
 }
