@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 // 足迹数据：省份 -> 照片列表
 type FootprintRegion = {
@@ -39,12 +39,42 @@ type Feature = {
   geometry: { type: string; coordinates: any };
 };
 
+function geoPath(feature: Feature, bounds: { minX: number; minY: number; maxX: number; maxY: number }) {
+  // GeoJSON 坐标 -> SVG 坐标（含 1 度边界留白）
+  const toXY = (lon: number, lat: number) => {
+    const pad = 1;
+    const w = bounds.maxX - bounds.minX;
+    const h = bounds.maxY - bounds.minY;
+    const x = ((lon - (bounds.minX - pad)) / (w + pad * 2)) * 1000;
+    const y = ((bounds.maxY + pad - lat) / (h + pad * 2)) * 900;
+    return [x, y];
+  };
+
+  const geom = feature.geometry;
+  if (!geom) return '';
+  const parts: string[] = [];
+  const polygon = (rings: any[][]) => {
+    rings.forEach((ring) => {
+      let d = '';
+      ring.forEach((pt, i) => {
+        const [x, y] = toXY(pt[0], pt[1]);
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+      });
+      d += 'Z';
+      parts.push(d);
+    });
+  };
+  if (geom.type === 'Polygon') polygon(geom.coordinates);
+  else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(polygon);
+  return parts.join(' ');
+}
+
 export default function FootprintMap() {
   const [features, setFeatures] = useState<Feature[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [bounds, setBounds] = useState({ minX: 0, minY: 0, maxX: 1, maxY: 1 });
   const [loaded, setLoaded] = useState(false);
-  const svgRef = useRef<SVGSVGElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     (async () => {
@@ -76,99 +106,85 @@ export default function FootprintMap() {
     })();
   }, []);
 
-  // GeoJSON 坐标 -> SVG 坐标（含 6 度边界留白）
-  const toXY = (lon: number, lat: number) => {
-    const pad = 6;
-    const w = bounds.maxX - bounds.minX;
-    const h = bounds.maxY - bounds.minY;
-    const x = ((lon - (bounds.minX - pad)) / (w + pad * 2)) * 1000;
-    const y = ((bounds.maxY + pad - lat) / (h + pad * 2)) * 900;
-    return [x, y];
-  };
+  const paths = useMemo(() => features.map((feature) => ({
+    name: feature.properties.name || '南海诸岛',
+    d: geoPath(feature, bounds),
+  })), [features, bounds]);
 
-  const geoPath = (feature: Feature) => {
-    const geom = feature.geometry;
-    if (!geom) return '';
-    const parts: string[] = [];
-    const polygon = (rings: any[][]) => {
-      rings.forEach((ring) => {
-        let d = '';
-        ring.forEach((pt, i) => {
-          const [x, y] = toXY(pt[0], pt[1]);
-          d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
-        });
-        d += 'Z';
-        parts.push(d);
-      });
-    };
-    if (geom.type === 'Polygon') polygon(geom.coordinates);
-    else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(polygon);
-    return parts.join(' ');
-  };
-
-  const isFootprint = (name: string) => name in REGION_INDEX;
-  const totalRegions = FOOTPRINTS.length;
-  const totalPhotos = FOOTPRINTS.reduce((s, r) => s + r.photos.length, 0);
+  function renderMap(interactive: boolean) {
+    return (
+      <svg viewBox="0 0 1000 900" className="fp-svg" aria-label="中国足迹地图">
+        {paths.map(({ name, d }) => {
+          const index = REGION_INDEX[name];
+          const clickable = interactive && index !== undefined;
+          const selected = clickable && active === index;
+          const toggle = () => setActive(selected ? null : index);
+          return (
+            <path
+              key={name}
+              d={d}
+              className={`fp-province${index !== undefined ? ' on' : ''}${selected ? ' active' : ''}`}
+              tabIndex={clickable ? 0 : undefined}
+              role={clickable ? 'button' : undefined}
+              aria-label={clickable ? name : undefined}
+              onClick={clickable ? toggle : undefined}
+              onKeyDown={clickable ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  toggle();
+                }
+              } : undefined}
+            >
+              {interactive && <title>{name}</title>}
+            </path>
+          );
+        })}
+      </svg>
+    );
+  }
 
   return (
-    <div className="footprint-wrap">
-      <div className="footprint-stats">
-        <span>已点亮 <b>{totalRegions}</b> 个省市</span>
-        <span className="dot">·</span>
-        <span><b>{totalPhotos}</b> 张影像</span>
-      </div>
-
-      <div className="footprint-body">
-        <div className="footprint-map">
-          {loaded && (
-            <svg ref={svgRef} viewBox="0 0 1000 900" className="fp-svg" role="img" aria-label="中国足迹地图">
-              {features.map((f, i) => {
-                const name = f.properties?.name || '';
-                const on = isFootprint(name);
-                const d = geoPath(f);
-                if (!d) return null;
-                return (
-                  <path
-                    key={i}
-                    d={d}
-                    className={`fp-province${on ? ' on' : ''}${active === REGION_INDEX[name] ? ' active' : ''}`}
-                    onClick={() => (on ? setActive(active === REGION_INDEX[name] ? null : REGION_INDEX[name]) : null)}
-                    style={on ? { cursor: 'pointer' } : undefined}
-                  >
-                    <title>{name || '南海诸岛'}</title>
-                  </path>
-                );
-              })}
-            </svg>
-          )}
-          {!loaded && <div className="fp-loading">地图加载中…</div>}
+    <>
+      <button
+        type="button"
+        className="space-rug"
+        aria-label="查看足迹地图"
+        onClick={() => dialog.current?.showModal()}
+      >
+        {loaded && renderMap(false)}
+      </button>
+      <dialog
+        className="space-viewer footprint-wrap"
+        ref={dialog}
+        aria-label="足迹地图"
+        onClose={() => setActive(null)}
+        onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}
+      >
+        <div className="footprint-body">
+          <button type="button" className="space-close" aria-label="关闭地图" onClick={() => dialog.current?.close()}>×</button>
+          <div className="footprint-map">
+            <h2>足迹地图</h2>
+            {loaded ? renderMap(true) : <p>地图加载中…</p>}
+          </div>
+          <div className="footprint-side">
+            {active === null ? (
+              <p>点击高亮省份查看照片</p>
+            ) : (
+              <>
+                <h3>{FOOTPRINTS[active].label}</h3>
+                <div className="fp-grid">
+                  {FOOTPRINTS[active].photos.map((photo) => (
+                    <figure key={photo.src}>
+                      <img src={photo.src} alt={photo.caption} loading="lazy" />
+                      <figcaption>{photo.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
-
-        {/* 右侧照片栏 */}
-        <div className="footprint-side">
-          {active === null ? (
-            <div className="fp-side-empty">
-              <div className="fp-side-title">影像掠影</div>
-              <p>点击地图上高亮的省份，查看当时的照片。</p>
-            </div>
-          ) : (
-            <div className="fp-side-album">
-              <div className="fp-side-head">
-                <span className="fp-side-title">{FOOTPRINTS[active].label}</span>
-                <button className="fp-close" onClick={() => setActive(null)} aria-label="关闭">×</button>
-              </div>
-              <div className="fp-grid">
-                {FOOTPRINTS[active].photos.map((p, i) => (
-                  <figure className="fp-card" key={i}>
-                    <img src={p.src} alt={p.caption} loading="lazy" />
-                    <figcaption>{p.caption}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+      </dialog>
+    </>
   );
 }

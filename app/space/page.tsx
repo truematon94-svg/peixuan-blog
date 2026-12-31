@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import BackButton from '@/components/BackButton';
+import { useRef, useState } from 'react';
+import Image from 'next/image';
+
 import FootprintMap from '@/components/FootprintMap';
 
 export const dynamic = 'force-dynamic';
@@ -56,137 +57,202 @@ const MUSIC = [
 // 自担墙（爱豆照片，乱序贴纸）
 const IDOLS = Array.from({ length: 17 }, (_, i) => `/static/space/idols/idol_${String(i + 1).padStart(2, '0')}.jpg`);
 
+const posterStreams = Array.from({ length: 7 }, (_, column) =>
+  POSTERS.filter((_, index) => index % 7 === column)
+);
+
+type Gallery = { images: string[]; label: string; index: number };
+
 export default function SpacePage() {
   const [activeSong, setActiveSong] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [curtainsClosed, setCurtainsClosed] = useState(false);
+  const [gallery, setGallery] = useState<Gallery | null>(null);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const catalog = useRef<HTMLDialogElement>(null);
+  const song = MUSIC[activeSong];
+
+  function changeRecord(step: number) {
+    setActiveSong((index) => (index + step + MUSIC.length) % MUSIC.length);
+  }
+
+  function openCatalog() {
+    catalog.current?.showModal();
+    catalog.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+  }
+
+  function openGallery(images: string[], index: number, label: string) {
+    setGallery({ images, index, label });
+    viewer.current?.showModal();
+  }
+
+  function browse(step: number) {
+    setGallery((current) => current && {
+      ...current,
+      index: (current.index + step + current.images.length) % current.images.length,
+    });
+  }
 
   return (
-    <div className="space-stage">
-      {/* 背景墙面 + 光晕 */}
-      <div className="space-bg" aria-hidden="true">
-        <div className="space-bg-light a" />
-        <div className="space-bg-light b" />
-        <div className="space-bg-grid" />
-      </div>
-
-      <div className="space-inner">
-        {/* 抬头 */}
-        <header className="space-hero">
-          <span className="path-badge">/space</span>
-          <h1 className="space-hero-title">自留地</h1>
-          <p className="space-hero-sub">一面属于我的墙，唱片、海报、拍立得，和走过的路，都钉在这儿。</p>
-        </header>
-
-        {/* ===== 真实空间：两侧墙(海报廊道) + 地面(地图地毯) ===== */}
-        <div className="collage">
-          {/* 地面地板：透视网格，暗示脚下地面 */}
-          <div className="collage-floor" aria-hidden="true" />
-
-          {/* ---- 上层：两侧海报廊道（侧式，越靠两侧越侧转） ---- */}
-          <div className="poster-river">
-            {POSTERS.map((img, i) => {
-              const n = POSTERS.length;
-              const side = Math.ceil(n / 2);
-              const isLeft = i % 2 === 0;
-              const idx = Math.floor(i / 2);
-              // 深度：该侧最外(0) → 中间(1)
-              const depth = idx / Math.max(1, side - 1);
-              // 水平：左列从边缘向中间靠，右列从边缘向中间靠，中间留白
-              const x = isLeft ? 1 + depth * 30 : 99 - depth * 30;
-              // 垂直：沿墙错落（上半区），用稳定的交错避免整齐堆叠
-              const y = 8 + ((i * 47) % 100) / 100 * 55;
-              return (
-                <div
-                  className="poster"
-                  key={img}
-                  style={{
-                    '--depth': depth,
-                    '--x': `${x}%`,
-                    '--y': `${y}%`,
-                    '--side': isLeft ? 1 : -1,
-                  } as React.CSSProperties}
-                >
-                  <div className="poster-img" style={{ backgroundImage: `url(${img})` }} />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* ---- 中层过渡：左唱机 / 右自担墙（左右分置，互不遮挡） ---- */}
-          <div className="collage-mid">
-            <div className="collage-turntable">
-              <div className="tt-player">
-                <div className="tt-platter">
-                  <div className="tt-record" style={{ backgroundImage: `url(${MUSIC[activeSong].img})` }}>
-                    <div className="tt-label">
-                      <span className="tt-label-title">{MUSIC[activeSong].title}</span>
-                      <span className="tt-label-artist">{MUSIC[activeSong].artist}</span>
+    <main className="space-stage">
+      <div className="space-scroll">
+        <div className={`space-room${paused ? ' paused' : ''}${curtainsClosed ? ' shaded' : ''}`}>
+          <div className="space-world">
+            <div className="space-ceiling" aria-hidden="true" />
+            <div className="space-back-wall">
+              <button
+                type="button"
+                className="space-window"
+                aria-label={curtainsClosed ? '拉开窗帘' : '拉上窗帘'}
+                title={curtainsClosed ? '拉开窗帘' : '拉上窗帘'}
+                onClick={() => setCurtainsClosed(!curtainsClosed)}
+              >
+                <span className="space-snow" aria-hidden="true" />
+                <span className="space-curtain" />
+                <span className="space-curtain" />
+              </button>
+            </div>
+            <div className="space-floor">
+              <div className="space-planks" aria-hidden="true">
+                {Array.from({ length: 16 }, (_, i) => <span key={i} />)}
+              </div>
+              <FootprintMap />
+            </div>
+            <div className="space-left-wall">
+              {posterStreams.map((stream, column) => (
+                <div className="space-stream" key={column}>
+                  {[0, 1].map((copy) => (
+                    <div key={copy} className="space-strip" aria-hidden={copy === 1}>
+                      {stream.map((src) => {
+                        const index = POSTERS.indexOf(src);
+                        return (
+                          <button
+                            key={src}
+                            type="button"
+                            aria-label={`电影海报 ${index + 1}`}
+                            tabIndex={copy === 0 && index === 1 ? 0 : -1}
+                            onClick={() => openGallery(POSTERS, index, '电影海报')}
+                          >
+                            <Image src={src} alt="" width={256} height={384} loading="eager" />
+                          </button>
+                        );
+                      })}
                     </div>
-                    <div className="tt-hole" />
-                  </div>
+                  ))}
                 </div>
-                <div className="tt-tonearm">
-                  <div className="tt-arm" />
-                  <div className="tt-head" />
-                </div>
-                <div className="tt-knob" />
-              </div>
-              <div className="tt-now">
-                <span className="tt-eq"><i /><i /><i /><i /></span>
-                <div className="tt-now-meta">
-                  <div className="tt-now-title">{MUSIC[activeSong].title}</div>
-                  <div className="tt-now-artist">{MUSIC[activeSong].artist}</div>
-                </div>
-              </div>
-              <div className="tt-queue">
-                {MUSIC.map((s, i) => (
+              ))}
+            </div>
+            <div className="space-right-wall">
+              <div className="space-photos">
+                {IDOLS.map((src, index) => (
                   <button
-                    key={s.title}
                     type="button"
-                    className={`tt-queue-item${i === activeSong ? ' active' : ''}`}
-                    onClick={() => setActiveSong(i)}
+                    key={src}
+                    tabIndex={index === 0 ? 0 : -1}
+                    aria-label={`拍立得 ${index + 1}`}
+                    onClick={() => openGallery(IDOLS, index, '拍立得')}
                   >
-                    <span className="tt-q-num">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="tt-q-cover" style={{ backgroundImage: `url(${s.img})` }} />
-                    <span className="tt-q-meta">
-                      <span className="tt-q-title">{s.title}</span>
-                      <span className="tt-q-artist">{s.artist}</span>
-                    </span>
+                    <Image src={src} alt="" width={256} height={256} loading="eager" />
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="corkboard">
-              {IDOLS.map((p, i) => (
-                <div
-                  className="idol-pola"
-                  key={p}
-                  style={{
-                    '--depth': 0.82 + ((i * 13) % 20) / 24,
-                    '--tilt': ((i % 7) - 3) * 2.2,
-                    '--x': ((i * 37) % 92) - 46,
-                    '--y': ((i * 23) % 72) - 36,
-                    '--tape': (i % 3) + 1,
-                  } as React.CSSProperties}
-                >
-                  <span className="idol-tape" />
-                  <img src={p} alt="自担" loading="lazy" />
-                  <span className="idol-tape b" />
-                </div>
-              ))}
+            <div className="space-cabinet-side" aria-hidden="true" />
+            <div className="space-cabinet">
+              <button
+                type="button"
+                className="space-albums"
+                aria-label="展开唱片目录"
+                title="展开唱片目录"
+                aria-haspopup="dialog"
+                onClick={openCatalog}
+              >
+                {MUSIC.map((record, index) => (
+                  <span key={record.title} className={index === activeSong ? 'selected' : ''}>
+                    <img src={record.img} alt="" />
+                  </span>
+                ))}
+              </button>
+            </div>
+            <div className="space-counter" aria-hidden="true" />
+            <div className="space-player">
+              <button className="space-vinyl" type="button" aria-label="换下一张唱片" onClick={() => changeRecord(1)}>
+                <img src={song.img} alt="" />
+              </button>
+              <div className="space-tonearm" aria-hidden="true" />
+              <div className="space-dial" aria-hidden="true" />
+            </div>
+            <div className="space-console">
+              <button type="button" aria-label="上一张唱片" onClick={() => changeRecord(-1)}>‹</button>
+              <button className="space-track" type="button" aria-haspopup="dialog" onClick={openCatalog}>
+                <strong>{song.title}</strong>
+                <span>{song.artist}</span>
+              </button>
+              <button type="button" aria-label="下一张唱片" onClick={() => changeRecord(1)}>›</button>
             </div>
           </div>
-
-          {/* ---- 下层：地图地毯（俯视梯形，躺在地上） ---- */}
-          <div className="collage-map">
-            <FootprintMap />
-          </div>
-        </div>
-
-        <div className="space-back">
-          <BackButton />
         </div>
       </div>
-    </div>
+
+      <div className="space-tools">
+        <h1>自留地</h1>
+        <button type="button" onClick={() => setPaused(!paused)}>{paused ? '继续特效' : '暂停特效'}</button>
+      </div>
+
+      <dialog
+        className="space-viewer space-catalog"
+        ref={catalog}
+        aria-labelledby="catalog-title"
+        onClick={(event) => { if (event.target === catalog.current) catalog.current.close(); }}
+      >
+        <div className="space-catalog-body">
+          <div className="space-catalog-head">
+            <h2 id="catalog-title">唱片目录</h2>
+            <button type="button" className="space-close" aria-label="关闭目录" onClick={() => catalog.current?.close()}>×</button>
+          </div>
+          <div className="space-records">
+            {MUSIC.map((record, index) => (
+              <button
+                type="button"
+                key={record.title}
+                aria-pressed={activeSong === index}
+                onClick={() => {
+                  setActiveSong(index);
+                  catalog.current?.close();
+                }}
+              >
+                <img src={record.img} alt="" />
+                <span><strong>{record.title}</strong>{record.artist}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </dialog>
+
+      <dialog
+        className="space-viewer"
+        ref={viewer}
+        aria-label={gallery?.label}
+        onClose={() => setGallery(null)}
+        onClick={(event) => { if (event.target === viewer.current) viewer.current.close(); }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') browse(-1);
+          if (event.key === 'ArrowRight') browse(1);
+        }}
+      >
+        {gallery && (
+          <div className="space-preview">
+            <button type="button" className="space-close" aria-label="关闭" onClick={() => viewer.current?.close()}>×</button>
+            <img src={gallery.images[gallery.index]} alt={`${gallery.label} ${gallery.index + 1}`} />
+            <div className="space-browse">
+              <button type="button" aria-label="上一张图片" onClick={() => browse(-1)}>‹</button>
+              <span>{gallery.index + 1} / {gallery.images.length}</span>
+              <button type="button" aria-label="下一张图片" onClick={() => browse(1)}>›</button>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </main>
   );
 }

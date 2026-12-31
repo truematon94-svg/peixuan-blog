@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { useLanguage, setLang } from '@/lib/i18n';
-import CollectionDropdown from '@/components/CollectionDropdown';
+import CollectionDropdown, { SPACE_LINK } from '@/components/CollectionDropdown';
 
 const NAV = [
   { href: '/', key: 'home', zh: '首页', en: 'Home', icon: 'home' },
@@ -179,6 +179,9 @@ export default function Navbar() {
               <span>{t(n.zh, n.en)}</span>
             </Link>
           ))}
+          <Link href={SPACE_LINK.href} className={isActive(SPACE_LINK.href) ? 'active' : ''}>
+            {SPACE_LINK.label}
+          </Link>
           {loggedIn ? (
             <>
               <Link href="/posts/new" className="nav-login"><span>{t('写文章', 'Write')}</span></Link>

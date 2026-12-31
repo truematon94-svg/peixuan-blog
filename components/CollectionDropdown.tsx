@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+export const SPACE_LINK = { href: '/space', label: '马桶小窝' };
+
 const ITEMS = [
   { href: '/collection', label: '书斋' },
-  // { href: '/space', label: '个人空间' }, // 暂不公开，待与用户确认设计后再上线
+  SPACE_LINK,
   { href: '/changelog', label: '版本更新记录' },
 ];
 
