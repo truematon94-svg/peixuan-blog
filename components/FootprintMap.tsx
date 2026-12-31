@@ -1,37 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-
-// 足迹数据：省份 -> 照片列表
-type FootprintRegion = {
-  name: string; // 省份名（与 GeoJSON properties.name 匹配）
-  label: string; // 展示标签
-  photos: { src: string; caption: string }[];
-};
-
-const FOOTPRINTS: FootprintRegion[] = [
-  {
-    name: '广东省',
-    label: '广东 · 广州 / 深圳',
-    photos: [
-      { src: '/static/space/footprints/guangdong/gz_01.jpg', caption: '广州 · 在一起' },
-      { src: '/static/space/footprints/guangdong/gz_02.jpg', caption: '广州' },
-      { src: '/static/space/footprints/guangdong/gz_03.jpg', caption: '广州' },
-      { src: '/static/space/footprints/guangdong/gz_04.jpg', caption: '广州' },
-      { src: '/static/space/footprints/guangdong/gz_05.jpg', caption: '广州' },
-      { src: '/static/space/footprints/guangdong/gz_06.jpg', caption: '广州 · 街拍' },
-      { src: '/static/space/footprints/guangdong/gz_07.jpg', caption: '广州 · 画室' },
-      { src: '/static/space/footprints/guangdong/gz_08.jpg', caption: '广州' },
-      { src: '/static/space/footprints/guangdong/gz_09.jpg', caption: '广州' },
-      { src: '/static/space/footprints/shenzhen/nanshan.jpg', caption: '深圳 · 南山' },
-      { src: '/static/space/footprints/shenzhen/nanshan-day.jpg', caption: '深圳 · 南山' },
-    ],
-  },
-];
-
-// 省份 -> 照片索引映射（用于高亮与点击）
-const REGION_INDEX: Record<string, number> = {};
-FOOTPRINTS.forEach((r, i) => (REGION_INDEX[r.name] = i));
+import Link from 'next/link';
+import { getAlbumPosts, type AlbumPost } from '@/lib/data';
+import { ALBUM_UPDATES, annualFootprints, currentAlbumYear } from '@/lib/album';
 
 type Feature = {
   type: string;
@@ -71,7 +43,9 @@ function geoPath(feature: Feature, bounds: { minX: number; minY: number; maxX: n
 
 export default function FootprintMap() {
   const [features, setFeatures] = useState<Feature[]>([]);
-  const [active, setActive] = useState<number | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [year, setYear] = useState('');
+  const [posts, setPosts] = useState<AlbumPost[] | null>(null);
   const [bounds, setBounds] = useState({ minX: 0, minY: 0, maxX: 1, maxY: 1 });
   const [loaded, setLoaded] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -106,24 +80,54 @@ export default function FootprintMap() {
     })();
   }, []);
 
+  useEffect(() => {
+    let request = 0;
+    async function refresh() {
+      if (document.hidden) return;
+      const latest = ++request;
+      setYear(currentAlbumYear());
+      const albums = await getAlbumPosts();
+      if (request === latest) setPosts(albums);
+    }
+
+    // 相册发布后同步已打开的页面，切回页面或跨年时重新读取。
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(ALBUM_UPDATES) : null;
+    channel?.addEventListener('message', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, 60000);
+    refresh();
+    return () => {
+      request++;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      channel?.close();
+    };
+  }, []);
+
   const paths = useMemo(() => features.map((feature) => ({
     name: feature.properties.name || '南海诸岛',
     d: geoPath(feature, bounds),
   })), [features, bounds]);
 
+  const regions = useMemo(
+    () => annualFootprints(posts ?? [], year, paths.map(({ name }) => name)),
+    [posts, year, paths]
+  );
+  const selectedPosts = active ? regions.get(active) : undefined;
+
   function renderMap(interactive: boolean) {
     return (
       <svg viewBox="0 0 1000 900" className="fp-svg" aria-label="中国足迹地图">
         {paths.map(({ name, d }) => {
-          const index = REGION_INDEX[name];
-          const clickable = interactive && index !== undefined;
-          const selected = clickable && active === index;
-          const toggle = () => setActive(selected ? null : index);
+          const visited = regions.has(name);
+          const clickable = interactive && visited;
+          const selected = clickable && active === name;
+          const toggle = () => setActive(selected ? null : name);
           return (
             <path
               key={name}
               d={d}
-              className={`fp-province${index !== undefined ? ' on' : ''}${selected ? ' active' : ''}`}
+              className={`fp-province${visited ? ' on' : ''}${selected ? ' active' : ''}`}
               tabIndex={clickable ? 0 : undefined}
               role={clickable ? 'button' : undefined}
               aria-label={clickable ? name : undefined}
@@ -163,24 +167,24 @@ export default function FootprintMap() {
         <div className="footprint-body">
           <button type="button" className="space-close" aria-label="关闭地图" onClick={() => dialog.current?.close()}>×</button>
           <div className="footprint-map">
-            <h2>足迹地图</h2>
+            <h2>{year} 年足迹地图</h2>
             {loaded ? renderMap(true) : <p>地图加载中…</p>}
           </div>
           <div className="footprint-side">
-            {active === null ? (
-              <p>点击高亮省份查看照片</p>
-            ) : (
+            {selectedPosts ? (
               <>
-                <h3>{FOOTPRINTS[active].label}</h3>
+                <h3>{active}</h3>
                 <div className="fp-grid">
-                  {FOOTPRINTS[active].photos.map((photo) => (
-                    <figure key={photo.src}>
-                      <img src={photo.src} alt={photo.caption} loading="lazy" />
-                      <figcaption>{photo.caption}</figcaption>
-                    </figure>
-                  ))}
+                  {selectedPosts.map((post) => post.photos.filter((photo) => photo.image).map((photo) => (
+                    <Link key={photo.id} href={`/album/${post.id}`} onClick={() => dialog.current?.close()}>
+                      <img src={photo.image} alt={post.caption || post.location} loading="lazy" decoding="async" />
+                      <span>{post.location}</span>
+                    </Link>
+                  )))}
                 </div>
               </>
+            ) : (
+              <p>{!posts || !loaded ? '正在读取相册…' : regions.size ? '点击高亮省份查看照片' : '今年还没有足迹'}</p>
             )}
           </div>
         </div>

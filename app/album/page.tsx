@@ -1,15 +1,10 @@
 import Link from 'next/link';
 import { getAlbumCategories, getAlbumPosts } from '@/lib/data';
 import type { AlbumPost } from '@/lib/data';
+import { extractAlbumYear } from '@/lib/album';
 import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
-
-// 从 date_taken 提取年份（如 "2024.05.29" → 2024）
-function extractYear(date: string): string | null {
-  const m = date.match(/(20\d{2})/);
-  return m ? m[1] : null;
-}
 
 function PostCard({ p }: { p: AlbumPost }) {
   return (
@@ -99,7 +94,7 @@ function YearEntries({ posts }: { posts: AlbumPost[] }) {
   const yearMap = new Map<string, AlbumPost[]>();
   const uncounted: AlbumPost[] = [];
   for (const p of posts) {
-    const y = extractYear(p.date_taken);
+    const y = extractAlbumYear(p.date_taken);
     if (y) {
       if (!yearMap.has(y)) yearMap.set(y, []);
       yearMap.get(y)!.push(p);

@@ -1693,15 +1693,13 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
 .space-scroll { overflow: auto hidden; }
 .space-room {
     container-type: inline-size;
-    --room-width: 100vw;
     aspect-ratio: 100 / 55;
     overflow: hidden;
     background: var(--wall-shadow);
-    perspective: calc(var(--room-width) * .57);
-    perspective-origin: 50% calc(var(--room-width) * .15);
     position: relative;
 }
 .space-room::after {
+    z-index: 3;
     content: "";
     position: absolute;
     inset: 0;
@@ -1718,8 +1716,7 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     top: 15cqw;
     width: 0;
     height: 0;
-    transform-style: preserve-3d;
-    transform: rotateY(6deg);
+    --camera: perspective(57cqw) rotateY(6deg);
     --grain-lines: repeating-linear-gradient(92deg, var(--grain) 0 .06cqw, transparent .14cqw .44cqw, var(--grain) .6cqw .65cqw);
     --wood: var(--grain-lines), linear-gradient(105deg, var(--wood-mid), var(--wood-light) 50%, var(--wood-mid));
     --plaster: repeating-linear-gradient(123deg, #ffffff06 0 .08cqw, #00000005 .1cqw .22cqw, transparent .25cqw .4cqw);
@@ -1733,18 +1730,20 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     height: 140cqw;
 }
 .space-ceiling {
-    transform: translate3d(-57cqw, -36cqw, -128cqw) rotateX(90deg);
+    transform: var(--camera) translate3d(-57cqw, -36cqw, -128cqw) rotateX(90deg);
     background: linear-gradient(var(--wall-light), var(--wall));
     box-shadow: inset 0 0 4cqw var(--wall-shadow);
 }
 .space-back-wall {
-    width: 124cqw;
-    height: 82cqw;
-    transform: translate3d(-57cqw, -36cqw, -128cqw);
+    width: 38.3cqw;
+    height: 25.6cqw;
+    left: -22.4cqw;
+    top: -11.5cqw;
+    z-index: 1;
     background: var(--wall);
     display: grid;
     grid-template-columns: 1fr;
-    padding: 2cqw 3cqw 1cqw;
+    padding: .6cqw .9cqw .3cqw;
 }
 .space-stage .space-window {
     grid-area: 1 / 1;
@@ -1755,8 +1754,8 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
         radial-gradient(ellipse 85% 55% at 90% 126%, var(--snow-bank) 75%, var(--snow-shadow) 99%, transparent 100%),
         radial-gradient(ellipse 85% 45% at 6% 109%, var(--snow-shadow) 99%, transparent 100%),
         linear-gradient(175deg, var(--sky), var(--horizon) 73%);
-    border: .85cqw solid var(--frame);
-    box-shadow: 0 0 0 .6cqw var(--trim), 0 0 4cqw var(--sunlight);
+    border: .25cqw solid var(--frame);
+    box-shadow: 0 0 0 .18cqw var(--trim), 0 0 1.2cqw var(--sunlight);
     position: relative;
     display: flex;
     justify-content: space-between;
@@ -1769,46 +1768,46 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     inset: 0;
     background:
         linear-gradient(115deg, transparent 22%, #fff2 30%, transparent 42%, #fff1 55%, transparent 70%),
-        repeating-linear-gradient(90deg, transparent 0 calc(25% - .44cqw), var(--frame) calc(25% - .44cqw) calc(25% + .44cqw), transparent calc(25% + .44cqw) 25%),
+        repeating-linear-gradient(90deg, transparent 0 calc(25% - .14cqw), var(--frame) calc(25% - .14cqw) calc(25% + .14cqw), transparent calc(25% + .14cqw) 25%),
         linear-gradient(transparent 85%, var(--frame) 85% 86%, transparent 86%);
-    box-shadow: inset 0 0 2cqw var(--shade);
+    box-shadow: inset 0 0 .6cqw var(--shade);
 }
-/* 三层雪花的大小、速度与飘落方向各有差异，玻璃和窗帘在雪景前面。 */
-.space-snow, .space-snow::before, .space-snow::after {
+/* 用平移带动两层雪花，避免逐帧重画渐变背景。 */
+.space-snow {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background:
-        radial-gradient(circle at 12% 22%, #fff 0 .32cqw, transparent .48cqw),
-        radial-gradient(circle at 54% 7%, #fff 0 .19cqw, transparent .36cqw),
-        radial-gradient(circle at 80% 47%, #fff 0 .37cqw, transparent .55cqw),
-        radial-gradient(circle at 32% 69%, #fff 0 .24cqw, transparent .4cqw),
-        radial-gradient(circle at 66% 88%, #fff 0 .25cqw, transparent .42cqw);
-    --snow-width: 25cqw;
-    --snow-height: 33cqw;
-    background-size: var(--snow-width) var(--snow-height);
-    animation: space-snowfall 54s linear infinite;
+    overflow: hidden;
 }
-.space-snow { opacity: .96; }
-.space-snow::before, .space-snow::after { content: ""; }
+.space-snow::before, .space-snow::after {
+    content: "";
+    position: absolute;
+    inset: -14cqw 0 0 -11cqw;
+    background:
+        radial-gradient(circle at 12% 22%, #fff 0 .1cqw, transparent .15cqw),
+        radial-gradient(circle at 54% 7%, #fff 0 .06cqw, transparent .12cqw),
+        radial-gradient(circle at 80% 47%, #fff 0 .12cqw, transparent .17cqw),
+        radial-gradient(circle at 32% 69%, #fff 0 .08cqw, transparent .13cqw),
+        radial-gradient(circle at 66% 88%, #fff 0 .08cqw, transparent .14cqw);
+    --snow-width: 8cqw;
+    --snow-height: 10cqw;
+    background-size: var(--snow-width) var(--snow-height);
+    animation: space-snowfall 17s linear infinite;
+    will-change: transform;
+}
 .space-snow::before {
-    --snow-width: 34cqw;
-    --snow-height: 41cqw;
-    opacity: .72;
-    animation-duration: 82s;
-    animation-delay: -23s;
+    opacity: .88;
 }
 .space-snow::after {
-    --snow-width: 46cqw;
-    --snow-height: 60cqw;
-    opacity: .9;
-    filter: blur(.12cqw);
-    animation-duration: 65s;
-    animation-delay: -37s;
+    --snow-width: 11cqw;
+    --snow-height: 14cqw;
+    opacity: .76;
+    animation-duration: 24s;
+    animation-delay: -9s;
 }
 @keyframes space-snowfall {
-    from { background-position: 0 0; }
-    to { background-position: var(--snow-width) calc(var(--snow-height) * 4); }
+    from { transform: translate(0, 0); }
+    to { transform: translate(var(--snow-width), var(--snow-height)); }
 }
 [data-theme="dark"] .space-snow { opacity: .85; }
 .space-room.paused .space-snow, .space-room.paused .space-snow::before, .space-room.paused .space-snow::after,
@@ -1833,7 +1832,6 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     opacity: .97;
     clip-path: polygon(0 0, 100% 0, 100% 42%, 100% 66%, 100% 100%, 0 100%);
 }
-.space-window:hover .space-curtain { filter: brightness(1.05); }
 .space-left-wall, .space-right-wall {
     width: 140cqw;
     height: 82cqw;
@@ -1842,7 +1840,7 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     box-shadow: inset 0 -2cqw var(--trim), inset 0 -2.25cqw var(--wall-shadow), inset 0 2cqw 3cqw var(--shade);
 }
 .space-left-wall {
-    transform: translate3d(-57cqw, -36cqw, 12cqw) rotateY(90deg);
+    transform: var(--camera) translate3d(-57cqw, -36cqw, 12cqw) rotateY(90deg);
     display: flex;
     gap: 1.3cqw;
     overflow: hidden;
@@ -1852,16 +1850,18 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    contain: paint;
 }
 .space-strip {
     display: grid;
     gap: 1.25cqw;
     padding-bottom: 1.25cqw;
-    animation: space-fall 58s linear infinite;
+    animation: space-fall 116s linear infinite;
+    will-change: transform;
 }
-.space-stream:nth-child(even) .space-strip { animation-duration: 74s; animation-delay: -17s; }
-.space-stream:nth-child(3n) .space-strip { animation-delay: -35s; }
-.space-stream:nth-child(3n + 1) .space-strip { animation-delay: -9s; }
+.space-stream:nth-child(even) .space-strip { animation-duration: 148s; animation-delay: -34s; }
+.space-stream:nth-child(3n) .space-strip { animation-delay: -70s; }
+.space-stream:nth-child(3n + 1) .space-strip { animation-delay: -18s; }
 @keyframes space-fall {
     from { transform: translateY(-100%); }
     to { transform: translateY(0); }
@@ -1888,7 +1888,7 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
 .space-strip button:hover { filter: brightness(1.25); }
 
 .space-right-wall {
-    transform: translate3d(67cqw, -36cqw, -128cqw) rotateY(-90deg);
+    transform: var(--camera) translate3d(67cqw, -36cqw, -128cqw) rotateY(-90deg);
     background: var(--plaster), linear-gradient(105deg, var(--wall-light), var(--wall) 46%, var(--wall-shadow));
     padding: 10cqw 0 0 7cqw;
 }
@@ -1947,7 +1947,7 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
 
 /* 木地板，错开的板缝和落地窗投影 */
 .space-floor {
-    transform: translate3d(-57cqw, 46cqw, -128cqw) rotateX(90deg);
+    transform: var(--camera) translate3d(-57cqw, 46cqw, -128cqw) rotateX(90deg);
     padding: 31cqw 0 0 23cqw;
     background: var(--wood-dark);
 }
@@ -2021,22 +2021,24 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     transform: translateY(7%) scaleY(1.35);
     pointer-events: none;
 }
-.space-rug:hover { filter: brightness(1.13); }
+.space-rug:focus-visible { border-color: var(--map-accent); }
 .space-rug .fp-province { fill: var(--map); stroke: var(--rug); stroke-width: 2.5; }
 .space-rug .fp-province.on { fill: var(--map-accent); stroke: var(--rug-line); stroke-width: 4; }
 
 /* 唱片柜在房间前方，柜顶和背后的照片之间留出墙面 */
+/* 每个平面独立投影，让海报与唱片的动画不必重绘整间房。 */
+.space-cabinet-side, .space-cabinet, .space-counter, .space-player, .space-console { z-index: 2; }
 .space-cabinet-side {
     width: 23cqw;
     height: 19.5cqw;
-    transform: translate3d(20cqw, 26.5cqw, -10cqw) rotateY(90deg);
+    transform: var(--camera) translate3d(20cqw, 26.5cqw, -10cqw) rotateY(90deg);
     background: linear-gradient(90deg, transparent, var(--shade)), var(--wood);
     box-shadow: inset 0 .25cqw var(--wood-light), inset 0 -.65cqw var(--wood-dark);
 }
 .space-cabinet {
     width: 34cqw;
     height: 19.5cqw;
-    transform: translate3d(20cqw, 26.5cqw, -10cqw);
+    transform: var(--camera) translate3d(20cqw, 26.5cqw, -10cqw);
     background: var(--wood);
     box-shadow: inset 0 .25cqw var(--wood-light), inset 0 -.65cqw var(--wood-dark), 0 .9cqw 1.1cqw var(--shade);
     padding: 5.5cqw 1.15cqw 1.2cqw;
@@ -2089,14 +2091,14 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
 .space-counter {
     width: 34cqw;
     height: 23cqw;
-    transform: translate3d(20cqw, 26.5cqw, -33cqw) rotateX(90deg);
+    transform: var(--camera) translate3d(20cqw, 26.5cqw, -33cqw) rotateX(90deg);
     background: var(--wood);
     box-shadow: inset 0 -.35cqw var(--wood-light);
 }
 .space-player {
     width: 24cqw;
     height: 19cqw;
-    transform: translate3d(25cqw, 20.5cqw, -30cqw) rotateX(72deg);
+    transform: var(--camera) translate3d(25cqw, 20.5cqw, -30cqw) rotateX(72deg);
     background: linear-gradient(150deg, var(--deck), var(--deck-edge));
     border: .35cqw solid var(--deck-edge);
     border-radius: .6cqw;
@@ -2175,7 +2177,7 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
 .space-console {
     width: 31.6cqw;
     height: 4.4cqw;
-    transform: translate3d(21.2cqw, 27.15cqw, -9.9cqw);
+    transform: var(--camera) translate3d(21.2cqw, 27.15cqw, -9.9cqw);
     display: flex;
     align-items: center;
     background: linear-gradient(#2c3140, #161825);
@@ -2282,6 +2284,10 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
     background: #101424ed;
     backdrop-filter: blur(9px);
 }
+.space-viewer.footprint-wrap::backdrop {
+    background: #101424c4;
+    backdrop-filter: none;
+}
 .space-preview { display: grid; justify-items: center; }
 .space-preview img {
     max-width: 90vw;
@@ -2346,12 +2352,14 @@ body:has(.space-stage dialog[open]) { overflow: hidden; }
 }
 .fp-grid img {
     width: 100%;
+    height: auto;
     display: block;
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: 5px;
 }
-.fp-grid figcaption { margin-top: 4px; font-size: .8rem; }
+.fp-grid span { display: block; margin-top: 4px; font-size: .8rem; }
+.fp-grid a:hover { color: var(--accent); }
 @media (max-width: 760px) {
     .space-tools h1 { font-size: 1.1rem; }
     .footprint-body { grid-template-columns: 1fr; padding: 22px; }

@@ -2,13 +2,9 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { getAlbumPosts } from '@/lib/data';
 import type { AlbumPost } from '@/lib/data';
+import { extractAlbumYear } from '@/lib/album';
 
 export const dynamic = 'force-dynamic';
-
-function extractYear(date: string): string | null {
-  const m = date.match(/(20\d{2})/);
-  return m ? m[1] : null;
-}
 
 export default async function LifeYear({ params }: { params: Promise<{ year: string }> }) {
   const { year } = await params;
@@ -18,7 +14,7 @@ export default async function LifeYear({ params }: { params: Promise<{ year: str
   const lifePosts = posts.filter((p) => {
     // 分类名是「生活」（category_name 来自关联查询）
     if (p.category_name !== '生活') return false;
-    return extractYear(p.date_taken) === year;
+    return extractAlbumYear(p.date_taken) === year;
   });
 
   // 按日期倒序排（同一年内，日期越新越靠前）

@@ -18,6 +18,7 @@ import {
   getFriendLinks, setFriendLinkStatus, deleteFriendLink,
 } from '@/lib/data';
 import type { Paper, Tag, News, Education, AlbumPost, AlbumCategory, SiteProfile, ReadingStat, Changelog, CollectionItem, FriendLink } from '@/lib/data';
+import { notifyAlbumUpdate } from '@/lib/album';
 
 type Tab = 'intro' | 'edu' | 'paper' | 'news' | 'photo' | 'stats' | 'log' | 'collect' | 'friend';
 
@@ -459,7 +460,20 @@ function AlbumManager({ items, categories, onReload, flash }: { items: AlbumPost
       : await createAlbumPost({ ...payload, images });
     setPublishing(false);
     flash(ok ? '已发布' : '发布失败');
-    if (ok) { resetForm(); onReload(); }
+    if (ok) {
+      notifyAlbumUpdate();
+      resetForm();
+      onReload();
+    }
+  }
+
+  async function removePost(id: number) {
+    if (!confirm('删除这条动态？')) return;
+    if (await deleteAlbumPost(id)) {
+      notifyAlbumUpdate();
+      flash('已删除');
+      onReload();
+    }
   }
 
   async function addCat() {
@@ -498,8 +512,8 @@ function AlbumManager({ items, categories, onReload, flash }: { items: AlbumPost
           <option value="">选择分类…</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <input placeholder="地点（选填）" value={location} onChange={(e) => setLocation(e.target.value)} />
-        <input placeholder="时间（如 2026.09，选填）" value={dateTaken} onChange={(e) => setDateTaken(e.target.value)} />
+        <input placeholder="地点（如 广东·广州，选填）" value={location} onChange={(e) => setLocation(e.target.value)} />
+        <input placeholder="时间（如 2027.01，选填）" value={dateTaken} onChange={(e) => setDateTaken(e.target.value)} />
       </div>
 
       <div className="admin-actions">
@@ -542,7 +556,7 @@ function AlbumManager({ items, categories, onReload, flash }: { items: AlbumPost
             </div>
             <div className="admin-row-btns">
               <button className="btn-ghost" onClick={() => startEdit(p)}>编辑</button>
-              <button className="btn-ghost admin-del" onClick={async () => { if (confirm('删除这条动态？')) { await deleteAlbumPost(p.id); flash('已删除'); onReload(); } }}>删除</button>
+              <button className="btn-ghost admin-del" onClick={() => removePost(p.id)}>删除</button>
             </div>
           </div>
         ))}
