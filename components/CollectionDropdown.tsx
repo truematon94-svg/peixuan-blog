@@ -27,21 +27,34 @@ export default function CollectionDropdown() {
   }, []);
 
   return (
-    <div className="more-wrap" ref={wrapRef}>
+    <div
+      className="more-wrap"
+      ref={wrapRef}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) {
+          setOpen(false);
+          wrapRef.current?.querySelector('button')?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         className="nav-login more-trigger"
         onClick={() => setOpen((v) => !v)}
         type="button"
         aria-expanded={open}
+        aria-controls="more-links"
       >
         <span>更多</span>
         <span className="more-caret">{open ? '▲' : '▼'}</span>
       </button>
 
-      <div className={open ? 'more-panel open' : 'more-panel'}>
+      <div id="more-links" className={open ? 'more-panel open' : 'more-panel'} inert={!open}>
         {ITEMS.map((it) => (
           <Link key={it.href} href={it.href} className="more-item" onClick={() => setOpen(false)}>
-            {it.label}
+            {it.href === '/changelog' ? <><span>版本</span><span>更新记录</span></> : it.label}
           </Link>
         ))}
       </div>
