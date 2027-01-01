@@ -49,7 +49,7 @@ export default function ChangelogPopup() {
     <div className="changelog-overlay" onClick={close}>
       <div className="changelog-modal" onClick={(e) => e.stopPropagation()}>
         <div className="changelog-modal-head">
-          <span className="changelog-badge">更新 v{changelog.version}</span>
+          <span className="changelog-badge">更新到 v{changelog.version}</span>
           <button className="changelog-close" onClick={close} aria-label="关闭">×</button>
         </div>
         <h2 className="changelog-title">{changelog.title}</h2>
