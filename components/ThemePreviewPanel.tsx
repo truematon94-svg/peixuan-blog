@@ -24,9 +24,9 @@ function formatDay(date: number) {
 }
 
 export default function ThemePreviewPanel() {
-  const { scene, mode } = useSiteTheme();
+  const { scene } = useSiteTheme();
   const [manual, setSelection] = useState<ThemePreview | null>(null);
-  const selection = manual ?? { ...scene, mode };
+  const selection = manual ?? scene;
   const [url, setUrl] = useState('/');
   const frame = useRef<HTMLIFrameElement>(null);
   const periods = useMemo(() => scene.year ? festivalPeriods(scene.year) : [], [scene.year]);

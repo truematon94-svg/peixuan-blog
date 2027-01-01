@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export const SPACE_LINK = { href: '/space', label: '马桶小窝' };
 
-const ITEMS = [
+export const MORE_LINKS = [
   { href: '/collection', label: '书斋' },
   SPACE_LINK,
   { href: '/changelog', label: '版本更新记录' },
@@ -52,7 +52,7 @@ export default function CollectionDropdown() {
       </button>
 
       <div id="more-links" className={open ? 'more-panel open' : 'more-panel'} inert={!open}>
-        {ITEMS.map((it) => (
+        {MORE_LINKS.map((it) => (
           <Link key={it.href} href={it.href} className="more-item" onClick={() => setOpen(false)}>
             {it.href === '/changelog' ? <><span>版本</span><span>更新记录</span></> : it.label}
           </Link>

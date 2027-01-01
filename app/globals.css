@@ -163,6 +163,35 @@ a { color: var(--ink); text-decoration: none; transition: color .18s; }
 .nav-links a.active { color: #101828; background: #fff; font-weight: 600; }
 .nav-en { padding: 6px 13px; border-radius: 999px; font-size: .86rem; border: 1px solid rgba(255,255,255,.4); color: #fff; font-weight: 600; letter-spacing: .02em; cursor: pointer; }
 .nav-en:hover { border-color: #fff; }
+.nav-theme {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    border: 1px solid currentColor;
+    color: var(--ink);
+    border-radius: 999px;
+    font-size: .86rem;
+    white-space: nowrap;
+}
+.nav-theme button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.nav-theme button:hover, .nav-theme button:focus-visible { background: var(--accent-soft); }
+.nav-theme button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nav-dark [aria-hidden] { font-size: 1.15rem; line-height: 1; }
+.nav-theme .nav-auto { border-left: 1px solid var(--border); border-radius: 0 999px 999px 0; }
+.nav-links .nav-theme { color: #fff; border-color: #fff6; }
+[data-theme="light"] .nav-links .nav-theme { color: var(--ink); border-color: #22364a66; }
 .nav-login { margin-left: 4px; padding: 7px 15px; border-radius: 999px; font-size: .9rem;
     border: 1px solid rgba(255,255,255,.34); color: rgba(255,255,255,.86); font-weight: 500; }
 .nav-login:hover { color: #fff; border-color: #fff; }
@@ -1135,9 +1164,28 @@ article.post .body h2, article.post .body h3, article.post .body h4 { scroll-mar
 .nav-mobile-menu .nav-mobile-actions { display: flex; gap: 10px; margin-top: 8px; padding: 0 6px; }
 .nav-mobile-menu .nav-mobile-actions .nav-en {
     flex: 1; text-align: center; padding: 9px 0;
+    color: var(--ink); border-color: var(--border);
 }
+.nav-mobile-actions .nav-theme { flex: 2; border-color: var(--border); }
+.nav-mobile-actions .nav-theme button { flex: 1; height: 100%; }
+.nav-mobile-menu { max-height: calc(100dvh - 92px); overflow-y: auto; }
 
-@media (max-width: 720px) {
+@media (max-width: 1450px) {
+    .navbar-inner { padding-inline: 16px; gap: 8px; }
+    .nav-left { gap: 5px; }
+    .nav-links { gap: 2px; }
+    .nav-links a, .nav-login, .nav-theme button { padding-inline: 8px; }
+    .nav-brand { padding-inline: 12px; }
+}
+@media (max-width: 1350px) {
+    .nav-logged-in .nav-desktop { display: none; }
+    .nav-logged-in .nav-burger, .nav-logged-in .nav-mobile-menu { display: flex; }
+}
+@media (max-width: 1140px) {
+    html:lang(en) .nav-desktop { display: none; }
+    html:lang(en) .nav-burger, html:lang(en) .nav-mobile-menu { display: flex; }
+}
+@media (max-width: 1000px) {
     .nav-desktop { display: none !important; }
     .nav-burger { display: flex; }
     .nav-mobile-menu { display: flex; }
@@ -2926,7 +2974,8 @@ html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-ba
 html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-banner) .nav-brand svg,
 html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-banner) .nav-links a,
 html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-banner) .nav-login,
-html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-banner) .nav-en {
+html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-banner) .nav-en,
+html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-banner) .nav-theme {
     color: var(--season-ink);
 }
 html[data-theme="light"][data-festival]:not([data-festival=""]) body:has(.top-banner) .nav-links a.active {

@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { useLanguage, setLang } from '@/lib/i18n';
-import CollectionDropdown, { SPACE_LINK } from '@/components/CollectionDropdown';
-import { FestivalMark } from '@/components/ThemeProvider';
+import CollectionDropdown, { MORE_LINKS } from '@/components/CollectionDropdown';
+import { FestivalMark, useSiteTheme } from '@/components/ThemeProvider';
 
 const NAV = [
   { href: '/', key: 'home', zh: '首页', en: 'Home', icon: 'home' },
@@ -72,6 +72,24 @@ function Icon({ name }: { name: string | null }) {
 export default function Navbar() {
   const pathname = usePathname();
   const [lang, t] = useLanguage();
+  const { mode, preference, setPreference, preview } = useSiteTheme();
+  const nextMode = mode === 'dark' ? 'light' : 'dark';
+  const modeLabel = nextMode === 'dark' ? t('深色', 'Dark') : t('浅色', 'Light');
+  const themeButtons = !preview && (
+    <div className="nav-theme">
+      <button type="button" className="nav-dark" onClick={() => setPreference(nextMode)}
+        aria-label={t('切换至', 'Switch to ') + modeLabel} title={t('切换至', 'Switch to ') + modeLabel}>
+        <span aria-hidden="true">{nextMode === 'dark' ? '☾' : '☀'}</span>
+        <span>{modeLabel}</span>
+      </button>
+      {preference !== 'auto' && (
+        <button type="button" className="nav-auto" onClick={() => setPreference('auto')}
+          title={t('恢复按北京时间自动切换', 'Follow Beijing time')}>
+          {t('自动', 'Auto')}
+        </button>
+      )}
+    </div>
+  );
   const [loggedIn, setLoggedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -97,7 +115,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar">
+    <nav className={loggedIn ? 'navbar nav-logged-in' : 'navbar'}>
       <div className="navbar-inner">
         <div className="nav-left">
           <Link className="nav-brand" href="/">
@@ -143,6 +161,7 @@ export default function Navbar() {
           <span className="nav-en" id="nav-en" role="button" tabIndex={0} title="Switch language" onClick={toggleLang}>
             {lang === 'en' ? '中文' : 'EN'}
           </span>
+          {themeButtons}
         </div>
 
         {/* 移动端汉堡按钮 */}
@@ -162,9 +181,11 @@ export default function Navbar() {
               <span>{t(n.zh, n.en)}</span>
             </Link>
           ))}
-          <Link href={SPACE_LINK.href} className={isActive(SPACE_LINK.href) ? 'active' : ''}>
-            {SPACE_LINK.label}
-          </Link>
+          {MORE_LINKS.map(item => (
+            <Link key={item.href} href={item.href} className={isActive(item.href) ? 'active' : ''}>
+              {item.label}
+            </Link>
+          ))}
           {loggedIn ? (
             <>
               <Link href="/posts/new" className="nav-login"><span>{t('写文章', 'Write')}</span></Link>
@@ -177,6 +198,7 @@ export default function Navbar() {
             <span className="nav-en" role="button" tabIndex={0} onClick={toggleLang}>
               {lang === 'en' ? '中文' : 'EN'}
             </span>
+            {themeButtons}
           </div>
         </div>
       ) : null}

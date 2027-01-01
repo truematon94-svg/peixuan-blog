@@ -1,12 +1,27 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { festivalPicture, festivals, seasonForMonth, seasons, shanghaiTime, timeTheme, type Mode, type ThemePreview, type ThemeScene } from '@/lib/theme';
+import { festivalPicture, festivals, seasonForMonth, seasons, shanghaiTime, timeTheme, type Mode, type ThemePreview } from '@/lib/theme';
+
+type ModePreference = Mode | 'auto';
+const modeKey = 'theme';
+
+function readModePreference(): ModePreference {
+  try {
+    const saved = localStorage.getItem(modeKey);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // 浏览器限制存储时仍可在当前页面切换。
+  }
+  return 'auto';
+}
 
 const ThemeContext = createContext<{
-  scene: ThemeScene;
+  scene: ThemePreview;
   mode: Mode;
   preview: boolean;
+  preference: ModePreference;
+  setPreference: (value: ModePreference) => void;
 } | null>(null);
 
 export function useSiteTheme() {
@@ -18,6 +33,32 @@ export function useSiteTheme() {
 export default function ThemeProvider({ children }: { children: ReactNode }) {
   const [automatic, setAutomatic] = useState<ThemePreview>({ season: 'winter', festival: '', year: 0, mode: 'light' });
   const [preview, setPreview] = useState<ThemePreview | null>(null);
+  const [preference, setPreference] = useState<ModePreference>('auto');
+
+  function chooseMode(value: ModePreference) {
+    if (preview) return;
+    setPreference(value);
+    try {
+      if (value === 'auto') localStorage.removeItem(modeKey);
+      else localStorage.setItem(modeKey, value);
+    } catch {
+      // 当前页面保留手动选择。
+    }
+  }
+
+  useEffect(() => {
+    const restore = () => setPreference(readModePreference());
+    const sync = (event: StorageEvent) => {
+      if (event.key === modeKey || event.key === null) restore();
+    };
+    restore();
+    window.addEventListener('storage', sync);
+    window.addEventListener('pageshow', restore);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('pageshow', restore);
+    };
+  }, []);
 
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -66,7 +107,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const scene = preview ?? automatic;
-  const activeMode = scene.mode;
+  const activeMode = preview || preference === 'auto' ? scene.mode : preference;
   const holiday = festivals.find((item) => item.id === scene.festival);
 
   useEffect(() => {
@@ -87,7 +128,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   }, [activeMode, scene, preview, holiday]);
 
   return (
-    <ThemeContext.Provider value={{ scene, mode: activeMode, preview: Boolean(preview) }}>
+    <ThemeContext.Provider value={{ scene, mode: activeMode, preview: Boolean(preview), preference, setPreference: chooseMode }}>
       {children}
     </ThemeContext.Provider>
   );
