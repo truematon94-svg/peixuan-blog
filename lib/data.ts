@@ -107,6 +107,7 @@ export type Changelog = {
   title: string;
   date: string;
   body: string;
+  admin_note: string;
   created_at: string;
 };
 // 个性化收藏（书斋/片单/歌单/心动墙/足迹/追剧等，type 区分）
@@ -724,7 +725,7 @@ export async function getLatestChangelog(): Promise<Changelog | null> {
 
 export async function upsertChangelog(c: Partial<Changelog> & { id?: number }): Promise<boolean> {
   if (!hasSupabase) return false;
-  const row = { version: c.version || '', title: c.title || '', date: c.date || '', body: c.body || '' };
+  const row = { version: c.version || '', title: c.title || '', date: c.date || '', body: c.body || '', admin_note: c.admin_note || '' };
   if (c.id) {
     const { error } = await supabase!.from('changelogs').update(row).eq('id', c.id);
     return !error;
@@ -746,6 +747,10 @@ export async function getCollections(type?: string): Promise<CollectionItem[]> {
     let q = supabase!.from('collections').select('*').order('order', { ascending: false }).order('id', { ascending: false });
     if (type) q = q.eq('type', type);
     const { data, error } = await q;
+    if (error) {
+      console.error('读取收藏失败:', error.code);
+      return [];
+    }
     return (data as CollectionItem[]) || [];
   } catch (err) {
     console.error('getCollections 失败:', err);

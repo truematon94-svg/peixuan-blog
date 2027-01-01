@@ -50,34 +50,34 @@ export default function Heatmap({ data }: { data: { date: string; count: number 
     }
   }
 
-  const max = Math.max(1, ...data.map((d) => d.count));
-
   return (
     <div className="heatmap-wrap">
-      <svg viewBox={`0 0 ${W} ${H + 16}`} className="heatmap-svg" role="img" aria-label="文章发布热力图">
-        {monthLabels.map((ml, i) => (
-          <text key={i} x={ml.week * cellStep} y={H + 12} className="heatmap-month" textAnchor="start">
-            {ml.label}
-          </text>
-        ))}
-        {days.map((d) => {
-          const c = countMap.get(d.date) || 0;
-          const lv = levelFor(c);
-          return (
-            <rect
-              key={d.date}
-              x={d.week * cellStep}
-              y={d.dow * cellStep}
-              width={cell}
-              height={cell}
-              rx={2.5}
-              className={`heat-cell lv${lv}`}
-            >
-              <title>{`${d.date}：${c} 篇`}</title>
-            </rect>
-          );
-        })}
-      </svg>
+      <div className="heatmap-scroll">
+        <svg viewBox={`0 0 ${W} ${H + 16}`} className="heatmap-svg" role="img" aria-label="文章发布热力图">
+          {monthLabels.map((ml, i) => (
+            <text key={i} x={Math.min(ml.week * cellStep, W - 32)} y={H + 12} className="heatmap-month" textAnchor="start">
+              {ml.label}
+            </text>
+          ))}
+          {days.map((d) => {
+            const c = countMap.get(d.date) || 0;
+            const lv = levelFor(c);
+            return (
+              <rect
+                key={d.date}
+                x={d.week * cellStep}
+                y={d.dow * cellStep}
+                width={cell}
+                height={cell}
+                rx={2.5}
+                className={`heat-cell lv${lv}`}
+              >
+                <title>{`${d.date}：${c} 篇`}</title>
+              </rect>
+            );
+          })}
+        </svg>
+      </div>
       <div className="heatmap-legend">
         <span>少</span>
         {[0, 1, 2, 3, 4].map((lv) => (

@@ -11,14 +11,6 @@ export default function GlobalScripts() {
   pathRef.current = pathname;
 
   useEffect(() => {
-    // 主题初始化：默认浅色，读取持久化
-    try {
-      const t = localStorage.getItem('theme');
-      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-    } catch (e) {
-      document.documentElement.setAttribute('data-theme', 'light');
-    }
-
     // 语言初始化：读取持久化语言并应用翻译
     const initLang = getInitialLang();
     document.documentElement.setAttribute('lang', initLang === 'en' ? 'en' : 'zh-hans');

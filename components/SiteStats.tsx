@@ -52,26 +52,25 @@ function ReadTimeStat({ seconds }: { seconds: number }) {
 }
 
 // 写作热力图（GitHub 贡献日历风格）：过去 26 周，每天一篇 = 一个格子
-function WriteHeatmap({ data }: { data: { date: string; count: number }[] }) {
+function WriteHeatmap({ data, today }: { data: { date: string; count: number }[]; today: string }) {
   const cells = useMemo(() => {
     // 生成最近 26 周（182 天）的格子，从周日起排列
-    const today = new Date();
     const days = [];
     // 往前推到最近的周日（列对齐）
     const start = new Date(today);
-    start.setDate(start.getDate() - start.getDay() - 25 * 7);
+    start.setUTCDate(start.getUTCDate() - start.getUTCDay() - 25 * 7);
     const map = new Map<string, number>();
     for (const d of data) map.set(d.date, d.count);
 
     for (let i = 0; i < 26 * 7; i++) {
       const d = new Date(start);
-      d.setDate(d.getDate() + i);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      d.setUTCDate(d.getUTCDate() + i);
+      const key = d.toISOString().slice(0, 10);
       const count = map.get(key) || 0;
-      days.push({ date: d, key, count, future: d > today });
+      days.push({ date: d, key, count, future: key > today });
     }
     return days;
-  }, [data]);
+  }, [data, today]);
 
   // 按列（周）分组成 7 行 × 26 列
   const weeks = useMemo(() => {
@@ -95,9 +94,9 @@ function WriteHeatmap({ data }: { data: { date: string; count: number }[] }) {
     let lastMonth = '';
     weeks.forEach((col, idx) => {
       const first = col.find((c) => !c.future) || col[0];
-      const m = first.date.getMonth();
+      const m = first.date.getUTCMonth();
       if (m !== lastMonth) {
-        labels.push({ idx, label: `${first.date.getMonth() + 1}月` });
+        labels.push({ idx, label: `${m + 1}月` });
         lastMonth = m;
       }
     });
@@ -112,24 +111,26 @@ function WriteHeatmap({ data }: { data: { date: string; count: number }[] }) {
         <span className="ss-heatmap-title">写作足迹</span>
         <span className="ss-heatmap-hint">{hasData ? '过去半年 · 每天一篇' : '还没有记录'}</span>
       </div>
-      <div className="ss-heatmap-scroll">
-        <div className="ss-heatmap-grid">
-          {weeks.map((col, ci) => (
-            <div className="ss-heatmap-week" key={ci}>
-              {col.map((c) => (
-                <div
-                  key={c.key}
-                  className={`ss-cell lv${level(c.count)}${c.future ? ' future' : ''}`}
-                  title={c.future ? '' : `${c.key} · ${c.count} 篇`}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className="ss-heatmap-months">
-          {monthLabels.map((m) => (
-            <span key={m.idx} style={{ gridColumnStart: m.idx + 1 }}>{m.label}</span>
-          ))}
+      <div className="heatmap-scroll ss-heatmap-scroll">
+        <div>
+          <div className="ss-heatmap-grid">
+            {weeks.map((col, ci) => (
+              <div className="ss-heatmap-week" key={ci}>
+                {col.map((c) => (
+                  <div
+                    key={c.key}
+                    className={`ss-cell lv${level(c.count)}${c.future ? ' future' : ''}`}
+                    title={c.future ? '' : `${c.key} · ${c.count} 篇`}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="ss-heatmap-months">
+            {monthLabels.map((m) => (
+              <span key={m.idx} style={{ gridColumnStart: m.idx + 1 }}>{m.label}</span>
+            ))}
+          </div>
         </div>
       </div>
       <div className="ss-heatmap-legend">
@@ -142,12 +143,14 @@ function WriteHeatmap({ data }: { data: { date: string; count: number }[] }) {
 }
 
 export default function SiteStats({
+  today,
   totalWords,
   totalMessages,
   siteDays,
   totalReadSeconds,
   heatmap,
 }: {
+  today: string;
   totalWords: number;
   totalMessages: number;
   siteDays: number;
@@ -165,7 +168,7 @@ export default function SiteStats({
         <span className="site-stat-sep" />
         <ReadTimeStat seconds={totalReadSeconds} />
       </div>
-      <WriteHeatmap data={heatmap} />
+      <WriteHeatmap data={heatmap} today={today} />
     </section>
   );
 }

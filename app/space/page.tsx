@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import Image from 'next/image';
 
 import FootprintMap from '@/components/FootprintMap';
+import { FestivalRoom } from '@/components/FestivalDetails';
 
 export const dynamic = 'force-dynamic';
 
@@ -112,6 +113,7 @@ export default function SpacePage() {
                 <span className="space-curtain" />
               </button>
             </div>
+            <FestivalRoom />
             <div className="space-floor">
               <div className="space-planks" aria-hidden="true">
                 {Array.from({ length: 16 }, (_, i) => <span key={i} />)}
@@ -180,8 +182,6 @@ export default function SpacePage() {
               <button className="space-vinyl" type="button" aria-label="换下一张唱片" onClick={() => changeRecord(1)}>
                 <img src={song.img} alt="" />
               </button>
-              <div className="space-tonearm" aria-hidden="true" />
-              <div className="space-dial" aria-hidden="true" />
             </div>
             <div className="space-console">
               <button type="button" aria-label="上一张唱片" onClick={() => changeRecord(-1)}>‹</button>

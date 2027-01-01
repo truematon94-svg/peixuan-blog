@@ -1,10 +1,23 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { getChangelogs } from '@/lib/data';
+import { supabase, hasSupabase } from '@/lib/supabase';
+import type { Changelog } from '@/lib/data';
 import BackButton from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ChangelogPage() {
-  const logs = await getChangelogs();
+export default function ChangelogPage() {
+  const [logs, setLogs] = useState<Changelog[]>([]);
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  useEffect(() => {
+    getChangelogs().then(setLogs);
+    if (hasSupabase && supabase) {
+      supabase.auth.getUser().then(({ data }) => setLoggedIn(Boolean(data.user)));
+    }
+  }, []);
 
   return (
     <div className="page">
@@ -32,9 +45,16 @@ export default async function ChangelogPage() {
                     ))}
                   </div>
                 ) : null}
+                {loggedIn && c.admin_note ? (
+                  <div className="changelog-item-admin">
+                    {c.admin_note.split(/\n+/).filter((p) => p.trim()).map((para, i) => (
+                      <p key={i}>{para.trim()}</p>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             ))}
-            <div className="changelog-admin-note">（管理员功能更新说明，请登录后查看）</div>
+            <div className="changelog-admin-note">{loggedIn ? '（已登录，可查看管理员功能说明）' : '（管理员功能说明，需管理员权限查看）'}</div>
           </div>
         )}
 

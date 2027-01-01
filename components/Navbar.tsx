@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { supabase, hasSupabase } from '@/lib/supabase';
 import { useLanguage, setLang } from '@/lib/i18n';
 import CollectionDropdown, { SPACE_LINK } from '@/components/CollectionDropdown';
+import { FestivalMark } from '@/components/ThemeProvider';
 
 const NAV = [
   { href: '/', key: 'home', zh: '首页', en: 'Home', icon: 'home' },
@@ -71,7 +72,6 @@ function Icon({ name }: { name: string | null }) {
 export default function Navbar() {
   const pathname = usePathname();
   const [lang, t] = useLanguage();
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [loggedIn, setLoggedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -81,26 +81,11 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    // 读取持久化的主题
-    try {
-      const t = localStorage.getItem('theme');
-      if (t === 'dark') setTheme('dark');
-    } catch (e) {}
     // 检测登录状态
     if (hasSupabase && supabase) {
       supabase.auth.getUser().then(({ data }) => setLoggedIn(Boolean(data.user)));
     }
   }, []);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
-  };
 
   const toggleLang = () => {
     setLang(lang === 'en' ? 'zh' : 'en');
@@ -128,6 +113,7 @@ export default function Navbar() {
               <path d="M54 50 C 58 52 60 56 58 60 C 56 64 50 64 48 60 C 46 56 50 52 54 52" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
             Peixuan Li
+            <FestivalMark className="nav-festival" />
           </Link>
           <div className="nav-links nav-left-links nav-desktop">
             {LEFT_NAV.map((n) => (
@@ -156,9 +142,6 @@ export default function Navbar() {
           <CollectionDropdown />
           <span className="nav-en" id="nav-en" role="button" tabIndex={0} title="Switch language" onClick={toggleLang}>
             {lang === 'en' ? '中文' : 'EN'}
-          </span>
-          <span className="nav-dark" id="nav-dark" role="button" tabIndex={0} title="切换深色模式" onClick={toggleTheme}>
-            {theme === 'dark' ? '☀️' : '🌙'} <span>{t(theme === 'dark' ? '浅色' : '深色', theme === 'dark' ? 'Light' : 'Dark')}</span>
           </span>
         </div>
 
@@ -193,9 +176,6 @@ export default function Navbar() {
           <div className="nav-mobile-actions">
             <span className="nav-en" role="button" tabIndex={0} onClick={toggleLang}>
               {lang === 'en' ? '中文' : 'EN'}
-            </span>
-            <span className="nav-dark" role="button" tabIndex={0} onClick={toggleTheme}>
-              {theme === 'dark' ? '☀️' : '🌙'} <span>{t(theme === 'dark' ? '浅色' : '深色', theme === 'dark' ? 'Light' : 'Dark')}</span>
             </span>
           </div>
         </div>

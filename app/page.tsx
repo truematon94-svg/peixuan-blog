@@ -5,6 +5,8 @@ import WeatherClock from '@/components/WeatherClock';
 import Hero from '@/components/Hero';
 import SiteStats from '@/components/SiteStats';
 import ChangelogPopup from '@/components/ChangelogPopup';
+import { CardOrnament, FestivalGreeting } from '@/components/FestivalDetails';
+import { shanghaiTime } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,9 +33,13 @@ export default async function Home() {
         {/* 左栏 */}
         <aside className="left-col">
           <div className="card profile-card reveal">
+            <CardOrnament card="profile" />
             <img className="avatar" src="/static/blogs/img/avatar.jpg" alt="Peixuan Li" />
             <div className="name">Peixuan Li<span className="zh">（李沛轩）</span></div>
-            <div className="sign">What the model misses is where I look.</div>
+            <div className="sign">
+              <span lang="en">Residual tells the truth.</span>
+              <span>（残差中藏有真相）</span>
+            </div>
             <div className="socials">
               <a href="https://github.com/truematon94-svg" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
@@ -56,6 +62,7 @@ export default async function Home() {
           </div>
 
           <div className="card side-card reveal">
+            <CardOrnament card="education" />
             <div className="card-title" data-i18n="home.edu">教育经历</div>
             <div className="edu-timeline">
               {educations.length ? educations.map((e) => (
@@ -77,6 +84,7 @@ export default async function Home() {
           </div>
 
           <SiteStats
+            today={shanghaiTime(new Date()).toISOString().slice(0, 10)}
             totalWords={pubStats.totalWords}
             totalMessages={pubStats.totalMessages}
             siteDays={pubStats.siteDays}
@@ -88,7 +96,9 @@ export default async function Home() {
         {/* 中栏 */}
         <main className="main-col">
           <section className="card intro-card reveal">
+            <CardOrnament card="intro" />
             <h1>{profile.title}</h1>
+            <FestivalGreeting />
             {profile.body.split(/\n+/).filter((p) => p.trim()).map((para, i) => (
               <p key={i}>{para.trim()}</p>
             ))}
@@ -102,6 +112,7 @@ export default async function Home() {
           <section className="card reveal">
             <div className="section-head">
               <h2 data-i18n="home.papers">论文与代表研究</h2>
+              <CardOrnament card="research" />
               <span className="en">Research</span>
               <a className="more" href="/research" data-i18n="home.allResearch">全部科研 →</a>
             </div>
@@ -122,6 +133,7 @@ export default async function Home() {
           <section className="card reveal">
             <div className="section-head">
               <h2 data-i18n="home.posts">最新随笔</h2>
+              <CardOrnament card="notes" />
               <span className="en">Posts</span>
               <a className="more" href="/articles" data-i18n="home.allPosts">全部文章 →</a>
             </div>
@@ -141,7 +153,7 @@ export default async function Home() {
         <aside className="side-col">
           <WeatherClock />
           <div className="card reveal">
-            <div className="card-title"><span data-i18n="home.photos">影像手记</span> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
+            <div className="card-title"><span data-i18n="home.photos">影像手记</span><CardOrnament card="gallery" /> <a className="more" href="/album" data-i18n="home.viewAll">查看全部 →</a></div>
             {albumCats.length === 0 ? (
               <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>作者还没更新呢，睡一觉起来就发啦 ^^</div>
             ) : (
@@ -177,7 +189,7 @@ export default async function Home() {
           </div>
 
           <div className="card reveal">
-            <div className="card-title"><span data-i18n="home.news">个人新闻</span> <a className="more" href="/news" data-i18n="home.allNews">全部新闻 →</a></div>
+            <div className="card-title"><span data-i18n="home.news">个人新闻</span><CardOrnament card="news" /> <a className="more" href="/news" data-i18n="home.allNews">全部新闻 →</a></div>
             {news.length === 0 ? (
               <div style={{ fontSize: '.84rem', color: 'var(--ink-3)' }}>还没有新闻，等有好消息第一时间更新 ^^</div>
             ) : (

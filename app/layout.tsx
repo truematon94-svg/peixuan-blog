@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
+import ThemeProvider from '@/components/ThemeProvider';
 import Footer from '@/components/Footer';
 import CursorParticles from '@/components/CursorParticles';
 import GlobalScripts from '@/components/GlobalScripts';
@@ -22,10 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link
           rel="preload"
           as="style"
-          href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
           rel="stylesheet"
         />
         <script
@@ -37,13 +37,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script defer src="/static/blogs/vendor/mathjax-tex-svg.js" />
       </head>
       <body>
-        <div className="progress" id="progress"></div>
-        <div className="toast" id="toast"></div>
-        <Navbar />
-        {children}
-        <Footer />
-        <CursorParticles />
-        <GlobalScripts />
+        <ThemeProvider>
+          <div className="progress" id="progress"></div>
+          <div className="toast" id="toast"></div>
+          <Navbar />
+          {children}
+          <Footer />
+          <CursorParticles />
+          <GlobalScripts />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getLatestChangelog } from '@/lib/data';
+import { supabase, hasSupabase } from '@/lib/supabase';
 import type { Changelog } from '@/lib/data';
 
 const SEEN_KEY = 'seen_changelog_version';
@@ -10,8 +11,10 @@ const SEEN_KEY = 'seen_changelog_version';
 export default function ChangelogPopup() {
   const [changelog, setChangelog] = useState<Changelog | null>(null);
   const [show, setShow] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
 
   useEffect(() => {
+    if (window.parent !== window) return;
     let cancelled = false;
     (async () => {
       const latest = await getLatestChangelog();
@@ -25,6 +28,9 @@ export default function ChangelogPopup() {
         setShow(true);
       }
     })();
+    if (hasSupabase && supabase) {
+      supabase.auth.getUser().then(({ data }) => setLoggedIn(Boolean(data.user)));
+    }
     return () => { cancelled = true; };
   }, []);
 
@@ -51,7 +57,12 @@ export default function ChangelogPopup() {
         <div className="changelog-body">
           {body.map((p, i) => <p key={i}>{p}</p>)}
         </div>
-        <div className="changelog-admin-note">（管理员功能更新说明，请登录后查看）</div>
+        {loggedIn && changelog.admin_note ? (
+          <div className="changelog-item-admin">
+            {changelog.admin_note.split(/\n+/).filter((p) => p.trim()).map((p, i) => <p key={i}>{p.trim()}</p>)}
+          </div>
+        ) : null}
+        <div className="changelog-admin-note">{loggedIn ? '（已登录，可查看管理员功能说明）' : '（管理员功能说明，需管理员权限查看）'}</div>
         <div className="changelog-foot">
           <button className="btn btn-primary" onClick={close}>知道了</button>
         </div>

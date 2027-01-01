@@ -118,6 +118,11 @@ export default function CursorParticles() {
     }
 
     function onMove(e: MouseEvent) {
+      if (e.target instanceof Element && e.target.closest('.card-ornament')) {
+        particles.length = 0;
+        mouse.active = false;
+        return;
+      }
       mouse.px = mouse.x; mouse.py = mouse.y;
       mouse.x = e.clientX; mouse.y = e.clientY;
       if (!mouse.active) { mouse.px = mouse.x; mouse.py = mouse.y; mouse.active = true; }

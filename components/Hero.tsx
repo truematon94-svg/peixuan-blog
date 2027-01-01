@@ -1,11 +1,22 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSiteTheme } from '@/components/ThemeProvider';
+import { festivals, shanghaiTime } from '@/lib/theme';
+import SceneEffects from '@/components/SceneEffects';
 
 export default function Hero({ banner }: { banner?: React.ReactNode }) {
+  const { scene, mode, preview } = useSiteTheme();
   const bannerRef = useRef<HTMLDivElement>(null);
+  const classicNight = scene.season === 'origin' && mode === 'dark';
+  const classicSnow = scene.season === 'winter' && !scene.festival && mode === 'light';
 
   useEffect(() => {
+    if ((!classicNight && !classicSnow) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cleanups: (() => void)[] = [];
+    let frame = 0;
+    let render: FrameRequestCallback = step;
+    // 只运行当前可见的画布，离开首页或切换主题时清理。
     // ============ 星空 canvas ============
     const cv = document.getElementById('star-canvas') as HTMLCanvasElement | null;
     let starCtx: CanvasRenderingContext2D | null = null;
@@ -157,7 +168,7 @@ export default function Hero({ banner }: { banner?: React.ReactNode }) {
         starCtx.fillStyle = cg;
         starCtx.beginPath(); starCtx.arc(cursor.x, cursor.y, 14, 0, Math.PI * 2); starCtx.fill();
       }
-      requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     }
 
     function resizeStar() {
@@ -173,25 +184,22 @@ export default function Hero({ banner }: { banner?: React.ReactNode }) {
     }
 
     if (cv) {
-      cv.parentElement?.addEventListener('mousemove', (e) => {
+      const moveStar = (e: MouseEvent) => {
         const rect = cv.getBoundingClientRect();
         cursor.tx = e.clientX - rect.left;
         cursor.ty = e.clientY - rect.top;
-      });
-      cv.parentElement?.addEventListener('mouseleave', () => { cursor.tx = -999; cursor.ty = -999; });
+      };
+      const leaveStar = () => { cursor.tx = -999; cursor.ty = -999; };
+      const parent = cv.parentElement;
+      parent?.addEventListener('mousemove', moveStar);
+      parent?.addEventListener('mouseleave', leaveStar);
       resizeStar();
       window.addEventListener('resize', resizeStar);
-      requestAnimationFrame(step);
-      // 主题切换后重新量尺寸
-      let starThemeTimer: ReturnType<typeof setTimeout>;
-      const reStar = () => { clearTimeout(starThemeTimer); starThemeTimer = setTimeout(resizeStar, 50); };
-      const smo = new MutationObserver((muts) => {
-        for (const m of muts) {
-          if (m.type === 'attributes' && m.attributeName === 'data-theme') { reStar(); }
-        }
+      cleanups.push(() => {
+        window.removeEventListener('resize', resizeStar);
+        parent?.removeEventListener('mousemove', moveStar);
+        parent?.removeEventListener('mouseleave', leaveStar);
       });
-      smo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      requestAnimationFrame(() => resizeStar());
     }
 
     // ============ 雪景 canvas ============
@@ -243,6 +251,7 @@ export default function Hero({ banner }: { banner?: React.ReactNode }) {
 
       function shatter(f: any) {
         f.dead = true;
+        f.reappear = performance.now() + 480 + Math.random() * 1200;
         const n = 8 + Math.floor(Math.random() * 4);
         for (let i = 0; i < n; i++) {
           const ang = Math.random() * Math.PI * 2;
@@ -378,7 +387,12 @@ export default function Hero({ banner }: { banner?: React.ReactNode }) {
         sctx.clearRect(0, 0, sW, sH);
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
-          if (f.dead) continue;
+          if (f.dead) {
+            if (ts < f.reappear) continue;
+            f.x = Math.random() * sW;
+            f.y = -8;
+            f.dead = false;
+          }
           f.y += f.speed;
           f.x += Math.sin(ts * 0.0006 + f.phase) * f.swing * 0.03 + f.drift * 0.15;
           if (f.y > sH + 20) { f.y = -20; f.x = Math.random() * sW; f.dead = false; }
@@ -449,7 +463,7 @@ export default function Hero({ banner }: { banner?: React.ReactNode }) {
           sctx.fillStyle = 'rgba(180,205,225,' + (tr.life * 0.35).toFixed(3) + ')';
           sctx.fill();
         }
-        requestAnimationFrame(stepSnow);
+        frame = requestAnimationFrame(stepSnow);
       }
 
       function resizeSnow() {
@@ -462,47 +476,63 @@ export default function Hero({ banner }: { banner?: React.ReactNode }) {
         initFlakes(); initDrops();
       }
 
-      scv.parentElement?.addEventListener('mousemove', (e) => {
+      const moveSnow = (e: MouseEvent) => {
         const rect = scv.getBoundingClientRect();
         mouse.px = mouse.x; mouse.py = mouse.y;
         mouse.x = e.clientX - rect.left;
         mouse.y = e.clientY - rect.top;
         if (!mouse.active) { mouse.px = mouse.x; mouse.py = mouse.y; mouse.active = true; }
         poke(mouse.x, mouse.y, mouse.px, mouse.py);
-      });
-      scv.parentElement?.addEventListener('mouseleave', () => {
+      };
+      const leaveSnow = () => {
         mouse.x = -999; mouse.y = -999; mouse.active = false;
-      });
+      };
+      const parent = scv.parentElement;
+      parent?.addEventListener('mousemove', moveSnow);
+      parent?.addEventListener('mouseleave', leaveSnow);
 
       resizeSnow();
       window.addEventListener('resize', resizeSnow);
-      requestAnimationFrame(stepSnow);
+      render = stepSnow;
 
-      // 主题切换后重新量尺寸（否则 display:none 时拿到 0×0，雪花画不出来）
-      let snowThemeTimer: ReturnType<typeof setTimeout>;
-      const reSnow = () => { clearTimeout(snowThemeTimer); snowThemeTimer = setTimeout(resizeSnow, 50); };
-      const mo = new MutationObserver((muts) => {
-        for (const m of muts) {
-          if (m.type === 'attributes' && m.attributeName === 'data-theme') { reSnow(); }
-        }
+      cleanups.push(() => {
+        window.removeEventListener('resize', resizeSnow);
+        parent?.removeEventListener('mousemove', moveSnow);
+        parent?.removeEventListener('mouseleave', leaveSnow);
       });
-      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      // 首次挂载时也延迟一帧，确保 data-theme 已由 GlobalScripts 设置
-      requestAnimationFrame(() => resizeSnow());
     }
-  }, []);
+    const visibility = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) frame = requestAnimationFrame(render);
+    });
+    if (bannerRef.current) visibility.observe(bannerRef.current);
+    return () => {
+      visibility.disconnect();
+      cancelAnimationFrame(frame);
+      cleanups.forEach((cleanup) => cleanup());
+    };
+  }, [classicNight, classicSnow]);
+
+  const holiday = festivals.find((item) => item.id === scene.festival);
 
   return (
-    <header className="top-banner" ref={bannerRef}>
-      <div className="milkyway"></div>
-      <canvas className="star-canvas" id="star-canvas"></canvas>
-      <canvas className="snow-canvas" id="snow-canvas"></canvas>
+    <header className={classicNight || classicSnow ? 'top-banner classic-banner' : 'top-banner'} ref={bannerRef}>
+      {classicNight && <div className="milkyway" aria-hidden="true" />}
+      {!classicNight && !classicSnow && <div className="season-landscape" aria-hidden="true" />}
+      {!classicNight && !classicSnow && <SceneEffects key={scene.festival || scene.season} scene={scene} mode={mode} />}
+      {classicNight && <canvas className="star-canvas" id="star-canvas" aria-hidden="true" />}
+      {classicSnow && <canvas className="snow-canvas" id="snow-canvas" aria-hidden="true" />}
       {banner ? (
         banner
       ) : (
         <>
           <div className="banner-inner">
-            <div className="banner-title">Virgo<br /><span className="sub-line">Born Again</span></div>
+            <div className="banner-title">
+              Virgo<br /><span className="sub-line" lang="en">{holiday?.title ?? 'Born Again'}</span>
+              {scene.festival === 'countdown' && (
+                <div className="festival-caption"><Countdown preview={preview} /></div>
+              )}
+            </div>
           </div>
           <button className="scroll-down" id="scroll-down" aria-label="向下滚动" title="继续浏览">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
@@ -511,4 +541,24 @@ export default function Hero({ banner }: { banner?: React.ReactNode }) {
       )}
     </header>
   );
+}
+
+
+function Countdown({ preview }: { preview: boolean }) {
+  const [seconds, setSeconds] = useState(6 * 3600);
+  useEffect(() => {
+    const start = Date.now();
+    const tick = () => {
+      if (preview) {
+        setSeconds(Math.max(0, 6 * 3600 - Math.floor((Date.now() - start) / 1000)));
+        return;
+      }
+      const time = shanghaiTime(new Date());
+      setSeconds(86400 - time.getUTCHours() * 3600 - time.getUTCMinutes() * 60 - time.getUTCSeconds());
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [preview]);
+  return <span>{[Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => String(n).padStart(2, '0')).join(' : ')}</span>;
 }
